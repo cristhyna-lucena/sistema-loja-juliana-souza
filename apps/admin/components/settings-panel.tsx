@@ -196,6 +196,23 @@ export function SettingsPanel() {
                 />
               </div>
             ))}
+            <div>
+              <label htmlFor="proximoNumeroDps">Próximo número da DPS (NFS-e)</label>
+              <input
+                id="proximoNumeroDps"
+                type="number"
+                min={1}
+                max={999999999}
+                required
+                value={config.proximoNumeroDps}
+                onChange={(event) =>
+                  alterar("proximoNumeroDps", Number(event.target.value))
+                }
+              />
+              <small>
+                Série 1. Use um número ainda não emitido; ele só pode aumentar.
+              </small>
+            </div>
           </div>
           <h2>Pagamentos e integrações</h2>
           <p className="muted">

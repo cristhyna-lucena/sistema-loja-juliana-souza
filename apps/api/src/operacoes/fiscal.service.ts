@@ -546,10 +546,14 @@ export class FiscalService {
       throw new BadRequestException(
         "Confira voucher, documento do cliente, código de tributação nacional (00.00.00) e código NBS.",
       );
-    // Numeração própria da DPS do sistema (série 1); notas recusadas também consomem número (lacunas são permitidas).
-    const anteriores = await tx.notaEmitida.count({
-      where: { empresaId, modelo: "NFSE", payload: { path: ["provedor"], equals: "NFSE_NACIONAL" } },
+    // Numeração própria da DPS (série 1), reservada de forma atômica: o UPDATE trava a linha da configuração,
+    // então duas emissões simultâneas não pegam o mesmo número. Notas recusadas também consomem número (lacunas são permitidas).
+    const { proximoNumeroDps } = await tx.configuracaoEmpresa.update({
+      where: { empresaId },
+      data: { proximoNumeroDps: { increment: 1 } },
+      select: { proximoNumeroDps: true },
     });
+    const numeroDps = proximoNumeroDps - 1;
     const percentual = input.aliquotaIss ? Number(input.aliquotaIss).toFixed(2) : null;
     const dados: Omit<DadosDps, "ambiente" | "numero"> & { numero: { serie: string; numero: number } } = {
       prestador: {
@@ -562,7 +566,7 @@ export class FiscalService {
         telefone: config.telefone,
         email: config.email,
       },
-      numero: { serie: "1", numero: anteriores + 1 },
+      numero: { serie: "1", numero: numeroDps },
       tomador: { documento: cliente.cpfCnpj, nome: cliente.nome, email: cliente.email },
       servico: {
         codigoMunicipioPrestacao: codigoIbge,

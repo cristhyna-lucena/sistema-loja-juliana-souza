@@ -40,6 +40,8 @@ export const configuracaoSchema = z.strictObject({
     .default(null),
   serieNfe: z.number().int().min(1).max(999),
   serieNfce: z.number().int().min(1).max(999),
+  // Próximo número da DPS da NFS-e Nacional (não pode repetir um número já usado na SEFIN).
+  proximoNumeroDps: z.number().int().min(1).max(999_999_999).default(1),
   ambienteFiscal: z.enum(["homologacao", "producao"]),
   integracoes: z.strictObject({
     mercadoPago: z.boolean(),

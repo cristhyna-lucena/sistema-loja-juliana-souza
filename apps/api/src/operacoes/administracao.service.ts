@@ -47,6 +47,7 @@ export class AdministracaoService {
       cepOrigem: null,
       serieNfe: 1,
       serieNfce: 1,
+      proximoNumeroDps: 1,
       ambienteFiscal: "homologacao",
       freteGratisAtivo: false,
       correiosAtivo: false,
@@ -121,6 +122,11 @@ export class AdministracaoService {
             "Selecione uma conta financeira ativa.",
           );
         const { chaveOperacao, nome, cnpj, versao, endereco, ...data } = input;
+        // A numeração da DPS só avança: voltar repetiria um número já usado e a SEFIN recusaria a nota.
+        data.proximoNumeroDps = Math.max(
+          data.proximoNumeroDps,
+          atual?.proximoNumeroDps ?? 1,
+        );
         await tx.empresa.update({
           where: { id: user.empresaId },
           data: { nome, cnpj },

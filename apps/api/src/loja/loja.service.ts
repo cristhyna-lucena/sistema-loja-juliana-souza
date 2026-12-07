@@ -24,8 +24,11 @@ import {
 } from "@sistema/integracoes";
 import {
   lojaCadastroSchema,
+  enderecoSchema,
+  NOMES_FORMAS_PAGAMENTO_MANUAL,
   vendaSchema,
   type CheckoutLojaInput,
+  type FormaPagamentoManual,
   type LojaProdutoDTO,
   type CheckoutServicoInput,
 } from "@sistema/shared";
@@ -43,6 +46,19 @@ import {
 import { FiscalService } from "../operacoes/fiscal.service";
 import { dataLoja } from "../gestao/data-loja";
 
+// Pagamento combinado: a cliente tem 3 dias para pagar antes de o pedido expirar e o estoque voltar.
+const PRAZO_PAGAMENTO_MANUAL = 72 * 3600_000;
+const prazoPagamento = (gateway: string) =>
+  gateway === "MANUAL" ? PRAZO_PAGAMENTO_MANUAL : 30 * 60_000;
+function textoEndereco(valor: unknown) {
+  const endereco = enderecoSchema.safeParse(valor);
+  if (!endereco.success) return null;
+  const e = endereco.data;
+  return (
+    e.logradouro + ", " + e.numero + (e.complemento ? " - " + e.complemento : "") +
+    " · " + e.bairro + " · " + e.cidade + "/" + e.uf
+  );
+}
 type ClienteSession = { empresaId: string; clienteId: string; contaId: string };
 type ItemPedido = {
   produtoId: string;
@@ -149,7 +165,22 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
           nome: "Pagar.me",
           disponivel: !!flags?.pagarme && !!process.env.PAGARME_SECRET_KEY,
         },
+        {
+          codigo: "MANUAL",
+          nome: "Combinar o pagamento com a loja",
+          disponivel:
+            !!empresa.configuracao?.pagamentoManualAtivo &&
+            (empresa.configuracao?.pagamentoManualFormas.length ?? 0) > 0,
+        },
       ],
+      pagamentoManual: {
+        formas: (empresa.configuracao?.pagamentoManualFormas ??
+          []) as FormaPagamentoManual[],
+        instrucoes: empresa.configuracao?.instrucoesPagamento ?? null,
+      },
+      retiradaAtiva: empresa.configuracao?.retiradaAtiva ?? false,
+      entregaCombinarAtiva: empresa.configuracao?.entregaCombinarAtiva ?? false,
+      enderecoRetirada: textoEndereco(empresa.configuracao?.endereco),
       freteGratisAtivo: empresa.configuracao?.freteGratisAtivo ?? false,
       freteGratisMinimo:
         empresa.configuracao?.freteGratisMinimo.toFixed(2) ?? "0.00",
@@ -620,6 +651,20 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
         valor: "0.00",
         prazoDias: null,
       });
+    if (config?.retiradaAtiva)
+      fretes.push({
+        codigo: "RETIRADA",
+        nome: "Retirar na loja",
+        valor: "0.00",
+        prazoDias: null,
+      });
+    if (config?.entregaCombinarAtiva)
+      fretes.push({
+        codigo: "COMBINAR",
+        nome: "Entrega a combinar com a loja",
+        valor: "0.00",
+        prazoDias: null,
+      });
     if (config?.correiosAtivo && config.cepOrigem) {
       const pacotes = produtos.map((produto) => ({
         produto,
@@ -733,6 +778,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException(
         "Este provedor de pagamento precisa ser configurado pela loja.",
       );
+    this.conferirFormaManual(providers, input);
     const cotacao = await this.cotacao(
       sessao.empresaId,
       input.itens,
@@ -815,7 +861,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
         const total = cotacao.subtotal.plus(frete.valor);
         if (total.greaterThan("9999999999.99"))
           throw new BadRequestException("O total excede o limite permitido.");
-        const expiresAt = new Date(Date.now() + 30 * 60_000);
+        const expiresAt = new Date(Date.now() + prazoPagamento(input.gateway));
         const pedido = await tx.pedidoOnline.create({
           data: {
             empresaId: sessao.empresaId,
@@ -830,6 +876,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
             servicoFrete: frete.codigo,
             prazoDias: frete.prazoDias,
             gateway: input.gateway,
+            formaPagamento: input.formaPagamento ?? null,
             cpfNaNota: input.cpfNaNota,
             notaPorEmail: input.notaPorEmail,
             expiresAt,
@@ -844,14 +891,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
             expiresAt,
           })),
         });
-        await tx.integracaoJob.create({
-          data: {
-            empresaId: sessao.empresaId,
-            tipo: "PAGAMENTO_CRIAR",
-            referencia: pedido.id,
-            payload: {},
-          },
-        });
+        await this.iniciarPagamento(tx, sessao, pedido, input.formaPagamento);
         await tx.auditLog.create({
           data: {
             empresaId: sessao.empresaId,
@@ -870,11 +910,86 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
       { timeout: 30000 },
     );
   }
+  private conferirFormaManual(
+    config: { pagamentoManual: { formas: FormaPagamentoManual[] } },
+    input: { gateway: string; formaPagamento?: FormaPagamentoManual },
+  ) {
+    if (input.gateway === "MANUAL") {
+      if (
+        !input.formaPagamento ||
+        !config.pagamentoManual.formas.includes(input.formaPagamento)
+      )
+        throw new ConflictException(
+          "Essa forma de pagamento não está disponível. Escolha outra.",
+        );
+    } else if (input.formaPagamento)
+      throw new BadRequestException("Forma de pagamento só vale para pagamento combinado.");
+  }
+  // Provedor online: o worker cria a cobrança. Pagamento combinado: só avisa a cliente por e-mail.
+  private async iniciarPagamento(
+    tx: Prisma.TransactionClient,
+    sessao: ClienteSession,
+    pedido: { id: string; numero: number; total: Prisma.Decimal; gateway: string },
+    forma?: FormaPagamentoManual,
+  ) {
+    if (pedido.gateway !== "MANUAL") {
+      await tx.integracaoJob.create({
+        data: {
+          empresaId: sessao.empresaId,
+          tipo: "PAGAMENTO_CRIAR",
+          referencia: pedido.id,
+          payload: {},
+        },
+      });
+      return;
+    }
+    const [cliente, config] = await Promise.all([
+      tx.cliente.findFirst({
+        where: { empresaId: sessao.empresaId, id: sessao.clienteId },
+        select: { email: true },
+      }),
+      tx.configuracaoEmpresa.findUnique({
+        where: { empresaId: sessao.empresaId },
+        select: { instrucoesPagamento: true },
+      }),
+    ]);
+    if (!cliente?.email || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
+      return;
+    await tx.integracaoJob.create({
+      data: {
+        empresaId: sessao.empresaId,
+        tipo: "EMAIL",
+        referencia: "pedido-manual-" + pedido.id,
+        payload: {
+          para: cliente.email,
+          assunto: "Recebemos seu pedido " + pedido.numero,
+          texto:
+            "Recebemos o pedido " + pedido.numero + ", no total de R$ " +
+            pedido.total.toFixed(2).replace(".", ",") + ".\n\n" +
+            "Forma de pagamento escolhida: " +
+            (forma ? NOMES_FORMAS_PAGAMENTO_MANUAL[forma] : "a combinar") + ".\n\n" +
+            (config?.instrucoesPagamento
+              ? "Como pagar:\n" + config.instrucoesPagamento + "\n\n"
+              : "") +
+            "Os itens ficam reservados por 3 dias. Assim que a loja confirmar o pagamento, você recebe um aviso e pode acompanhar tudo na área Minha conta.",
+        },
+      },
+    });
+  }
   async pedido(sessao: ClienteSession, id: string) {
     const row = await this.db.client.pedidoOnline.findFirst({
       where: { empresaId: sessao.empresaId, clienteId: sessao.clienteId, id },
     });
     if (!row) throw new NotFoundException("Pedido não encontrado.");
+    const instrucoes =
+      row.gateway === "MANUAL" && row.status === "AGUARDANDO_PAGAMENTO"
+        ? ((
+            await this.db.client.configuracaoEmpresa.findUnique({
+              where: { empresaId: sessao.empresaId },
+              select: { instrucoesPagamento: true },
+            })
+          )?.instrucoesPagamento ?? null)
+        : null;
     const itens = (row.itens as unknown as (ItemPedido | ItemServico)[]).map(
       (item) => ({
         nome: item.nome,
@@ -898,6 +1013,9 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
       itens,
       endereco: row.endereco,
       gateway: row.gateway,
+      formaPagamento: row.formaPagamento,
+      instrucoesPagamento: instrucoes,
+      servicoFrete: row.servicoFrete,
       checkoutUrl:
         row.status === "AGUARDANDO_PAGAMENTO" && row.expiresAt > new Date()
           ? row.checkoutUrl
@@ -966,6 +1084,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException(
         "O provedor de pagamento precisa ser configurado pela loja.",
       );
+    this.conferirFormaManual(config, input);
     return this.db.client.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${"comercial:" + sessao.empresaId}, 0))`;
       const anterior = await tx.pedidoOnline.findUnique({
@@ -1040,18 +1159,12 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
           total,
           servicoFrete: "SEM_ENTREGA",
           gateway: input.gateway,
-          expiresAt: new Date(Date.now() + 30 * 60000),
+          formaPagamento: input.formaPagamento ?? null,
+          expiresAt: new Date(Date.now() + prazoPagamento(input.gateway)),
           notaPorEmail: input.notaPorEmail,
         },
       });
-      await tx.integracaoJob.create({
-        data: {
-          empresaId: sessao.empresaId,
-          tipo: "PAGAMENTO_CRIAR",
-          referencia: pedido.id,
-          payload: {},
-        },
-      });
+      await this.iniciarPagamento(tx, sessao, pedido, input.formaPagamento);
       return { id: pedido.id };
     });
   }
@@ -1065,9 +1178,36 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
       skipDuplicates: true,
     });
   }
+  // A loja recebeu o pagamento combinado (Pix, cartão na maquininha, dinheiro...) e confirma no painel.
+  async confirmarPagamentoManual(usuario: Identity, pedidoId: string) {
+    const pedido = await this.db.client.pedidoOnline.findFirst({
+      where: { empresaId: usuario.empresaId, id: pedidoId },
+    });
+    if (!pedido) throw new NotFoundException("Pedido não encontrado.");
+    if (pedido.gateway !== "MANUAL")
+      throw new ConflictException(
+        "Este pedido é pago pelo provedor online; a confirmação chega sozinha.",
+      );
+    if (pedido.status !== "AGUARDANDO_PAGAMENTO" || pedido.pagamentoId)
+      throw new ConflictException("Este pedido não está aguardando pagamento.");
+    await this.confirmarPagamento(
+      "MANUAL",
+      {
+        id: "manual-" + pedido.id,
+        referencia: pedido.id,
+        pago: true,
+        estornado: false,
+        valor: pedido.total.toFixed(2),
+        moeda: "BRL",
+        forma: (pedido.formaPagamento ?? "PIX") as PaymentResult["forma"],
+      },
+      usuario,
+    );
+  }
   private async confirmarPagamento(
-    gateway: GatewayName,
+    gateway: GatewayName | "MANUAL",
     pagamento: PaymentResult,
+    usuarioManual?: Identity,
   ) {
     const pedido = await this.db.client.pedidoOnline.findFirst({
       where: { id: pagamento.referencia, gateway },
@@ -1079,7 +1219,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
     )
       throw new BadRequestException("O pagamento não corresponde ao pedido.");
     if (!pagamento.pago && !pagamento.estornado) return;
-    const user: Identity = {
+    const user: Identity = usuarioManual ?? {
       id: "",
       empresaId: pedido.empresaId,
       nome: "Loja online",
@@ -1170,6 +1310,8 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
             }
             return;
           }
+          if (usuarioManual && (atual.pagamentoId || atual.status !== "AGUARDANDO_PAGAMENTO"))
+            throw new ConflictException("Este pedido não está aguardando pagamento.");
           if (atual.pagamentoId) {
             if (atual.pagamentoId !== pagamento.id)
               await tx.integracaoJob.createMany({
@@ -1301,7 +1443,11 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
                   texto:
                     "O pagamento do pedido " +
                     atual.numero +
-                    " foi confirmado. Acompanhe sua entrega na área Minha conta da loja.",
+                    (atual.servicoFrete === "RETIRADA"
+                      ? " foi confirmado. Avisaremos quando estiver pronto para retirar na loja."
+                      : atual.servicoFrete === "COMBINAR"
+                        ? " foi confirmado. A loja vai entrar em contato para combinar a entrega."
+                        : " foi confirmado. Acompanhe sua entrega na área Minha conta da loja."),
                 },
               },
             });
@@ -1309,6 +1455,8 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
         { timeout: 30000 },
       );
     } catch (error) {
+      // No pagamento combinado nada foi cobrado por provedor: o erro volta para quem confirmou no painel.
+      if (usuarioManual) throw error;
       if (
         !(error instanceof HttpException) ||
         ![400, 409].includes(error.getStatus())

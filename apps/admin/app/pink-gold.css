@@ -171,3 +171,7 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .produto-form .form-grid>.span-full:has(>p.muted){grid-column:1/-1;order:1}
 .produto-form .form-grid>.span-full:has(#descricao),.produto-form .form-grid>.span-full:has(.checkbox-label){order:2}
 }
+/* Formas do pagamento combinado em Configurações */
+.config-formas { border: 1px solid var(--line, #ead7d1); border-radius: 12px; padding: .6rem .9rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .5rem 0 .8rem; }
+.config-formas legend { padding: 0 .3rem; font-weight: 600; font-size: .9rem; }
+.config-formas[disabled] { opacity: .55; }

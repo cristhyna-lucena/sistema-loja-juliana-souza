@@ -544,6 +544,11 @@ model ConfiguracaoEmpresa {
   freteGratisAtivo Boolean @default(false)
   freteGratisMinimo Decimal @default(0) @db.Decimal(12,2)
   correiosAtivo Boolean @default(false)
+  retiradaAtiva Boolean @default(false)
+  entregaCombinarAtiva Boolean @default(false)
+  pagamentoManualAtivo Boolean @default(false)
+  pagamentoManualFormas String[] @default([])
+  instrucoesPagamento String?
   contaOnlineId String?
   /// Último NSU lido na Distribuição DF-e da SEFAZ (busca gratuita das notas recebidas).
   ultimoNsuDfe BigInt @default(0)
@@ -694,6 +699,7 @@ model PedidoOnline {
   servicoFrete String
   prazoDias Int?
   gateway String
+  formaPagamento String?
   gatewayId String?
   checkoutUrl String?
   pagamentoId String? @unique

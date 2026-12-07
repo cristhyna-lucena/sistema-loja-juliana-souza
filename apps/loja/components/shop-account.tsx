@@ -2,7 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { formatPrice } from "@sistema/shared";
+import {
+  formatPrice,
+  NOMES_FORMAS_PAGAMENTO_MANUAL,
+  type FormaPagamentoManual,
+} from "@sistema/shared";
 import { ShopFrame, shopRequest, useShopData } from "./shop-common";
 
 const statusPedido: Record<string, string> = {
@@ -313,6 +317,10 @@ type Pedido = {
   subtotal: string;
   frete: string;
   checkoutUrl: string | null;
+  gateway: string;
+  formaPagamento: FormaPagamentoManual | null;
+  instrucoesPagamento: string | null;
+  servicoFrete: string;
   expiresAt: string;
   rastreio: string | null;
   itens: {
@@ -328,9 +336,13 @@ export function ShopOrder({ id }: { id: string }) {
   const data = useShopData<Pedido>("pedidos/" + encodeURIComponent(id));
   useEffect(() => {
     if (data.data?.status !== "AGUARDANDO_PAGAMENTO") return;
-    const timer = setInterval(data.reload, 5000);
+    // Pagamento combinado depende da loja confirmar: atualiza com menos frequência.
+    const timer = setInterval(
+      data.reload,
+      data.data?.gateway === "MANUAL" ? 60000 : 5000,
+    );
     return () => clearInterval(timer);
-  }, [data.data?.status]);
+  }, [data.data?.status, data.data?.gateway]);
   const pedido = data.data;
   return (
     <ShopFrame>
@@ -359,7 +371,24 @@ export function ShopOrder({ id }: { id: string }) {
           {pedido.status === "AGUARDANDO_PAGAMENTO" && (
             <section>
               <h2>Pagamento</h2>
-              {pedido.checkoutUrl ? (
+              {pedido.gateway === "MANUAL" ? (
+                <>
+                  <p>
+                    Forma escolhida:{" "}
+                    {pedido.formaPagamento
+                      ? NOMES_FORMAS_PAGAMENTO_MANUAL[pedido.formaPagamento]
+                      : "a combinar"}
+                    . Assim que a loja confirmar o recebimento, você recebe um
+                    aviso por e-mail.
+                  </p>
+                  {pedido.instrucoesPagamento && (
+                    <div className="shop-card shop-instrucoes">
+                      <strong>Como pagar</strong>
+                      <p>{pedido.instrucoesPagamento}</p>
+                    </div>
+                  )}
+                </>
+              ) : pedido.checkoutUrl ? (
                 <a
                   className="shop-button"
                   href={pedido.checkoutUrl}
@@ -374,7 +403,9 @@ export function ShopOrder({ id }: { id: string }) {
                 </p>
               )}
               <p>
-                Pagamento disponível até{" "}
+                {pedido.gateway === "MANUAL"
+                  ? "Itens reservados até "
+                  : "Pagamento disponível até "}
                 {new Date(pedido.expiresAt).toLocaleString("pt-BR", {
                   timeZone: "America/Cuiaba",
                 })}
@@ -382,6 +413,14 @@ export function ShopOrder({ id }: { id: string }) {
               </p>
             </section>
           )}
+          {["PAGO", "FATURADO"].includes(pedido.status) &&
+            ["RETIRADA", "COMBINAR"].includes(pedido.servicoFrete) && (
+              <p role="status">
+                {pedido.servicoFrete === "RETIRADA"
+                  ? "Pagamento confirmado. Seu pedido será separado para retirada na loja."
+                  : "Pagamento confirmado. A loja vai entrar em contato para combinar a entrega."}
+              </p>
+            )}
           {pedido.rastreio && (
             <section>
               <h2>Acompanhe a entrega</h2>

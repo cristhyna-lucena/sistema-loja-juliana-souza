@@ -2,6 +2,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
   configuracaoSchema,
+  FORMAS_PAGAMENTO_MANUAL,
+  NOMES_FORMAS_PAGAMENTO_MANUAL,
   type ConfiguracaoInput,
   type ContaFinanceiraDTO,
 } from "@sistema/shared";
@@ -319,7 +321,81 @@ export function SettingsPanel() {
               </option>
             ))}
           </select>
+          <h2>Pagamento combinado com a loja</h2>
+          <p className="muted">
+            Sem provedor online: a cliente escolhe como vai pagar, o pedido
+            chega em Pedidos como &quot;aguardando pagamento&quot; e você
+            confirma lá quando receber. Os itens ficam reservados por 3 dias.
+          </p>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={config.pagamentoManualAtivo}
+              onChange={(event) =>
+                alterar("pagamentoManualAtivo", event.target.checked)
+              }
+            />
+            Oferecer pagamento combinado na loja online
+          </label>
+          <fieldset className="config-formas" disabled={!config.pagamentoManualAtivo}>
+            <legend>Formas que a cliente pode escolher</legend>
+            {FORMAS_PAGAMENTO_MANUAL.map((forma) => (
+              <label className="checkbox-label" key={forma}>
+                <input
+                  type="checkbox"
+                  checked={config.pagamentoManualFormas.includes(forma)}
+                  onChange={(event) =>
+                    alterar(
+                      "pagamentoManualFormas",
+                      event.target.checked
+                        ? [...config.pagamentoManualFormas, forma]
+                        : config.pagamentoManualFormas.filter(
+                            (item) => item !== forma,
+                          ),
+                    )
+                  }
+                />
+                {NOMES_FORMAS_PAGAMENTO_MANUAL[forma]}
+              </label>
+            ))}
+          </fieldset>
+          <label htmlFor="instrucoes-pagamento">
+            Instruções que a cliente recebe (ex.: chave Pix, dados bancários,
+            WhatsApp para enviar o comprovante)
+          </label>
+          <textarea
+            id="instrucoes-pagamento"
+            rows={4}
+            maxLength={1000}
+            value={config.instrucoesPagamento ?? ""}
+            disabled={!config.pagamentoManualAtivo}
+            onChange={(event) =>
+              alterar("instrucoesPagamento", event.target.value || null)
+            }
+          />
           <h2>Entrega</h2>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={config.retiradaAtiva}
+              onChange={(event) =>
+                alterar("retiradaAtiva", event.target.checked)
+              }
+            />
+            Oferecer &quot;Retirar na loja&quot; (sem custo; usa o endereço da
+            aba Empresa)
+          </label>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={config.entregaCombinarAtiva}
+              onChange={(event) =>
+                alterar("entregaCombinarAtiva", event.target.checked)
+              }
+            />
+            Oferecer &quot;Entrega a combinar&quot; (você combina com a cliente
+            depois)
+          </label>
           <label className="checkbox-label">
             <input
               type="checkbox"

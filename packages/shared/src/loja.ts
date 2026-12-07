@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { clienteSchema, gestaoId } from "./gestao";
-import { enderecoSchema } from "./administracao";
+import { enderecoSchema, FORMAS_PAGAMENTO_MANUAL } from "./administracao";
 import { operacaoId } from "./operacoes";
 export const lojaLoginSchema = z.strictObject({
   email: z
@@ -41,14 +41,23 @@ export const freteConsultaSchema = z.strictObject({
   itens: carrinhoSchema,
   cep: z.string().regex(/^\d{8}$/),
 });
+const gatewayCheckout = z.enum(["MERCADO_PAGO", "ASAAS", "PAGARME", "MANUAL"]);
+const exigeFormaNoManual = (value: {
+  gateway: string;
+  formaPagamento?: string | undefined;
+}) => value.gateway !== "MANUAL" || Boolean(value.formaPagamento);
 export const checkoutSchema = z.strictObject({
   chaveOperacao: operacaoId,
   itens: carrinhoSchema,
   endereco: enderecoSchema,
-  gateway: z.enum(["MERCADO_PAGO", "ASAAS", "PAGARME"]),
-  servicoFrete: z.string().regex(/^(GRATIS|\d{5})$/),
+  gateway: gatewayCheckout,
+  formaPagamento: z.enum(FORMAS_PAGAMENTO_MANUAL).optional(),
+  servicoFrete: z.string().regex(/^(GRATIS|RETIRADA|COMBINAR|\d{5})$/),
   cpfNaNota: z.boolean(),
   notaPorEmail: z.boolean(),
+}).refine(exigeFormaNoManual, {
+  message: "Escolha a forma de pagamento.",
+  path: ["formaPagamento"],
 });
 export type CheckoutLojaInput = z.infer<typeof checkoutSchema>;
 export const lojaCatalogoSchema = z.strictObject({
@@ -71,7 +80,11 @@ export const checkoutServicoSchema = z.strictObject({
   chaveOperacao: operacaoId,
   servicoId: gestaoId,
   quantidade: z.number().int().min(1).max(10),
-  gateway: z.enum(["MERCADO_PAGO", "ASAAS", "PAGARME"]),
+  gateway: gatewayCheckout,
+  formaPagamento: z.enum(FORMAS_PAGAMENTO_MANUAL).optional(),
   notaPorEmail: z.boolean(),
+}).refine(exigeFormaNoManual, {
+  message: "Escolha a forma de pagamento.",
+  path: ["formaPagamento"],
 });
 export type CheckoutServicoInput = z.infer<typeof checkoutServicoSchema>;

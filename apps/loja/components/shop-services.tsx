@@ -2,14 +2,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { formatPrice, type CheckoutServicoInput } from "@sistema/shared";
+import {
+  formatPrice,
+  type CheckoutServicoInput,
+  type FormaPagamentoManual,
+} from "@sistema/shared";
 import {
   ShopFrame,
   ShopError,
   shopRequest,
   useShopData,
-  ShopPaymentMethods,
 } from "./shop-common";
+import {
+  ShopEscolhaPagamento,
+  pagamentoPronto,
+  type ConfigPagamento,
+} from "./shop-pagamento";
 type Servico = {
   id: string;
   nome: string;
@@ -47,11 +55,12 @@ export function ShopServices() {
 export function ShopService({ id }: { id: string }) {
   const router = useRouter(),
     data = useShopData<Servico>("servicos/" + encodeURIComponent(id)),
-    config = useShopData<{
-      gateways: { codigo: string; nome: string; disponivel: boolean }[];
-    }>("configuracao");
+    config = useShopData<ConfigPagamento>("configuracao");
   const [quantidade, setQuantidade] = useState(1),
-    [gateway, setGateway] = useState("MERCADO_PAGO"),
+    [gateway, setGateway] = useState(""),
+    [formaPagamento, setFormaPagamento] = useState<FormaPagamentoManual | "">(
+      "",
+    ),
     [notaPorEmail, setNotaPorEmail] = useState(true),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -66,6 +75,7 @@ export function ShopService({ id }: { id: string }) {
         setPending(input);
         setQuantidade(input.quantidade);
         setGateway(input.gateway);
+        setFormaPagamento(input.formaPagamento ?? "");
         setNotaPorEmail(input.notaPorEmail);
       }
     } catch {
@@ -85,6 +95,7 @@ export function ShopService({ id }: { id: string }) {
       servicoId: id,
       quantidade,
       gateway: gateway as CheckoutServicoInput["gateway"],
+      ...(gateway === "MANUAL" && formaPagamento ? { formaPagamento } : {}),
       notaPorEmail,
     };
     try {
@@ -147,31 +158,13 @@ export function ShopService({ id }: { id: string }) {
                 value={quantidade}
                 onChange={(event) => setQuantidade(Number(event.target.value))}
               />
-              <label htmlFor="gateway-servico">Provedor de pagamento</label>
-              <select
+              <ShopEscolhaPagamento
                 id="gateway-servico"
-                value={gateway}
-                onChange={(event) => setGateway(event.target.value)}
-              >
-                {config.data?.gateways.map((provider) => (
-                  <option
-                    key={provider.codigo}
-                    value={provider.codigo}
-                    disabled={!provider.disponivel}
-                  >
-                    {provider.nome}
-                    {!provider.disponivel ? " · Em configuração" : ""}
-                  </option>
-                ))}
-              </select>
-              <ShopPaymentMethods
-                configurado={
-                  config.data
-                    ? config.data.gateways.some(
-                        (provider) => provider.disponivel,
-                      )
-                    : null
-                }
+                config={config.data}
+                gateway={gateway}
+                setGateway={setGateway}
+                forma={formaPagamento}
+                setForma={setFormaPagamento}
               />
               <label className="shop-checkbox">
                 <input
@@ -191,10 +184,7 @@ export function ShopService({ id }: { id: string }) {
               disabled={
                 busy ||
                 (!pending &&
-                  !config.data?.gateways.some(
-                    (provider) =>
-                      provider.codigo === gateway && provider.disponivel,
-                  ))
+                  !pagamentoPronto(config.data, gateway, formaPagamento))
               }
             >
               {busy

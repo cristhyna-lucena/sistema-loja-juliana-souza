@@ -60,15 +60,19 @@ export function useShopData<T>(path: string) {
 }
 export function ShopPaymentMethods({
   configurado,
+  manual = false,
 }: {
   configurado: boolean | null;
+  manual?: boolean;
 }) {
   return (
     <>
-      <p>
-        Pix, boleto e cartões de crédito ou débito, conforme as opções
-        habilitadas no provedor escolhido.
-      </p>
+      {!manual && configurado && (
+        <p>
+          Pix, boleto e cartões de crédito ou débito, conforme as opções
+          habilitadas no provedor escolhido.
+        </p>
+      )}
       {configurado === false && (
         <p role="status">
           As opções de pagamento estão em configuração. A loja ativará as

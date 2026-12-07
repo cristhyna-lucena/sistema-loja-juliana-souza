@@ -154,3 +154,11 @@ export const parcelasVendaSchema = z.strictObject({
   chaveOperacao: operacaoId,
   parcelas: z.array(parcelaSchema).min(2).max(120),
 });
+// Pedido com pagamento combinado: a loja confirma no painel quando receber.
+export const confirmarPagamentoPedidoSchema = z.strictObject({
+  chaveOperacao: operacaoId,
+});
+// Pedido com retirada na loja ou entrega combinada: a loja marca como entregue.
+export const entregarPedidoSchema = z.strictObject({
+  chaveOperacao: operacaoId,
+});

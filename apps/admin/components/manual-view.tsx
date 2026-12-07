@@ -39,6 +39,8 @@ export function ManualView() {
         </div>
         <button type="button" className="secondary" onClick={() => window.print()}>Imprimir manual</button>
       </div>
+      <div className="manual-corpo">
+      <aside className="manual-lateral">
       <div className="manual-busca">
         <label htmlFor="busca-manual">Buscar no manual</label>
         <input id="busca-manual" type="search" placeholder="Ex.: foto, NFC-e, cancelar venda, estoque" value={busca} onChange={(e) => setBusca(e.target.value)} />
@@ -48,14 +50,18 @@ export function ManualView() {
         <h2>Índice</h2>
         <ol>{visiveis.map((secao) => <li key={secao.id} value={MANUAL.indexOf(secao) + 1}><a href={"#" + secao.id}>{secao.titulo}</a></li>)}</ol>
       </nav>
+      </aside>
+      <div className="manual-conteudo">
       {visiveis.map((secao) => (
         <section className="manual-secao" id={secao.id} key={secao.id} aria-labelledby={"titulo-" + secao.id}>
           <h2 id={"titulo-" + secao.id}>{MANUAL.indexOf(secao) + 1}. {secao.titulo}</h2>
           <p className="muted">{secao.resumo}</p>
           {secao.blocos.map((bloco) => <Bloco key={bloco.titulo} bloco={bloco} />)}
-          <p><a className="manual-topo" href="#conteudo-principal">↑ Voltar ao índice</a></p>
+          <p><a className="manual-topo" href="#conteudo-principal">↑ Voltar ao topo</a></p>
         </section>
       ))}
+      </div>
+      </div>
     </div>
   );
 }

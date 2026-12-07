@@ -10,3 +10,4 @@ export * from "./fiscal-sefaz";
 export * from "./nfse-nacional";
 export * from "./danfse";
 export * from "./nfse-rotinas";
+export * from "./nfe-direta";

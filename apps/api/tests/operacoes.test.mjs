@@ -453,7 +453,7 @@ test(
             const publica = await loja.configuracao();
             assert.deepEqual(
               publica.gateways.map((provider) => provider.codigo),
-              ["MERCADO_PAGO", "ASAAS", "PAGARME"],
+              ["MERCADO_PAGO", "ASAAS", "PAGARME", "MANUAL"],
             );
             assert.ok(
               publica.gateways.every((provider) => !provider.disponivel),
@@ -481,6 +481,7 @@ test(
                         codigoIbge: "5103403",
                       },
                       gateway,
+                      ...(gateway === "MANUAL" ? { formaPagamento: "PIX" } : {}),
                       servicoFrete: "GRATIS",
                       cpfNaNota: false,
                       notaPorEmail: false,
@@ -989,6 +990,114 @@ test(
             for (const key of keys)
               if (previous[key] === undefined) delete process.env[key];
               else process.env[key] = previous[key];
+          }
+        },
+      );
+      // Por último: cria uma venda nova e os testes anteriores contam as vendas do banco.
+      await t.test(
+        "Pagamento combinado: cliente escolhe a forma e a loja confirma no painel",
+        async () => {
+          const avulso = await db.produto.create({
+            data: {
+              empresaId: empresa.id,
+              nome: "Produto combinado QA",
+              sku: "QA-COMBINADO",
+              unidade: "UN",
+              precoVenda: "30.00",
+              complemento: {
+                create: { publicadoLoja: true, slug: "produto-combinado-qa" },
+              },
+            },
+          });
+          await db.movimentoEstoque.create({
+            data: {
+              empresaId: empresa.id,
+              produtoId: avulso.id,
+              tipo: "ENTRADA",
+              quantidade: "5",
+              motivo: "Saldo inicial QA",
+              chaveOperacao: randomUUID(),
+            },
+          });
+          const config = await db.configuracaoEmpresa.findUniqueOrThrow({
+            where: { empresaId: empresa.id },
+          });
+          await db.configuracaoEmpresa.update({
+            where: { empresaId: empresa.id },
+            data: {
+              pagamentoManualAtivo: true,
+              pagamentoManualFormas: ["PIX"],
+              instrucoesPagamento: "Chave Pix QA",
+              retiradaAtiva: true,
+            },
+          });
+          try {
+            const base = {
+              itens: [{ produtoId: avulso.id, quantidade: 2 }],
+              endereco: {
+                cep: "78000000",
+                logradouro: "Rua QA",
+                numero: "1",
+                bairro: "Centro",
+                cidade: "Cuiabá",
+                uf: "MT",
+                codigoIbge: "5103403",
+              },
+              gateway: "MANUAL",
+              servicoFrete: "RETIRADA",
+              cpfNaNota: false,
+              notaPorEmail: false,
+            };
+            assert.equal(checkoutSchema.safeParse({ ...chave(), ...base }).success, false);
+            await assert.rejects(
+              loja.checkout(
+                sessao,
+                checkoutSchema.parse({ ...chave(), ...base, formaPagamento: "DINHEIRO" }),
+              ),
+              /não está disponível/,
+            );
+            const criado = await loja.checkout(
+              sessao,
+              checkoutSchema.parse({ ...chave(), ...base, formaPagamento: "PIX" }),
+            );
+            const visto = await loja.pedido(sessao, criado.id);
+            assert.equal(visto.formaPagamento, "PIX");
+            assert.equal(visto.instrucoesPagamento, "Chave Pix QA");
+            assert.equal(
+              await db.integracaoJob.count({
+                where: { tipo: "PAGAMENTO_CRIAR", referencia: criado.id },
+              }),
+              0,
+            );
+            await loja.confirmarPagamentoManual(user, criado.id);
+            await assert.rejects(
+              loja.confirmarPagamentoManual(user, criado.id),
+              /não está aguardando/,
+            );
+            const pago = await db.pedidoOnline.findUniqueOrThrow({
+              where: { id: criado.id },
+            });
+            assert.equal(pago.status, "PAGO");
+            assert.ok(pago.vendaId);
+            assert.equal(
+              await db.reservaEstoque.count({ where: { pedidoId: criado.id } }),
+              0,
+            );
+            const saldo = await db.movimentoEstoque.aggregate({
+              where: { produtoId: avulso.id },
+              _sum: { quantidade: true },
+            });
+            assert.equal(saldo._sum.quantidade.toFixed(0), "3");
+          } finally {
+            await db.configuracaoEmpresa.update({
+              where: { empresaId: empresa.id },
+              data: {
+                pagamentoManualAtivo: config.pagamentoManualAtivo,
+                pagamentoManualFormas: config.pagamentoManualFormas,
+                instrucoesPagamento: config.instrucoesPagamento,
+                retiradaAtiva: config.retiradaAtiva,
+              },
+            });
           }
         },
       );

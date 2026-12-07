@@ -345,4 +345,71 @@ export const MANUAL: SecaoManual[] = [
       ] },
     ],
   },
+  {
+    id: "servicos",
+    titulo: "Serviços e vouchers",
+    resumo: "Procedimentos da estética: cadastro, venda em voucher, atendimento e consumo de insumos.",
+    blocos: [
+      { titulo: "Cadastrar um serviço", passos: [
+        "Operação → Serviços → Cadastrar serviço.",
+        "Nome, Preço (R$), Duração em minutos e Descrição.",
+        "Validade do voucher em dias: prazo para a cliente usar o serviço comprado.",
+        "Dados para a NFS-e: Item da lista de serviços (00.00) e Alíquota ISS (%), informados pela contadora. Código municipal é opcional.",
+        "Ficha de insumos: busque os produtos do tipo Insumo usados em cada atendimento e a quantidade (ex.: 10 ML de máscara). Eles saem do estoque quando o atendimento é registrado.",
+        "Publicar serviço na loja: mostra o serviço no site.",
+        "Deixe Ativo e clique em Salvar serviço.",
+      ] },
+      { titulo: "Vender um serviço (voucher)", passos: [
+        "Operação → Vouchers (ou Serviços → Vender e acompanhar vouchers).",
+        "Em Vender serviço, escolha o serviço, a Cliente e o Vencimento da conta a receber.",
+        "Clique em Gerar voucher e conta a receber. O voucher recebe um Código e a cobrança vai para o Financeiro, onde você registra o pagamento.",
+      ] },
+      { titulo: "Registrar o atendimento", passos: [
+        "Em Vouchers, busque pelo código ou serviço.",
+        "Clique em Registrar atendimento e depois em Confirmar atendimento e consumir insumos. O voucher fica Atendido e os insumos saem do estoque.",
+        "Para emitir a nota do serviço, vá em Fiscal → Emitir nota fiscal → NFS-e de serviço.",
+      ] },
+      { titulo: "Cancelar um voucher", passos: [
+        "Clique em Cancelar voucher, escreva o Motivo ou observação e confirme em Cancelar voucher e estornar operações.",
+        "A conta a receber é cancelada e os recebimentos são estornados.",
+      ], dicas: ["Voucher não usado até a validade fica Expirado."] },
+    ],
+  },
+  {
+    id: "financeiro",
+    titulo: "Financeiro",
+    resumo: "Caixa, contas a pagar e receber, contas financeiras, transferências e fechamento do caixa.",
+    blocos: [
+      { titulo: "As três áreas do Financeiro", tabela: { cabecalho: ["Área", "Para que serve"], linhas: [
+        ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual."],
+        ["Pagar e receber", "Contas a pagar (fornecedores, aluguel, luz) e a receber (vendas a prazo, vouchers, parcelas)."],
+        ["Contas financeiras", "Onde o dinheiro fica: Caixa (dinheiro da loja) e Banco (conta bancária, Pix, maquininha)."],
+      ] } },
+      { titulo: "Criar uma conta financeira", passos: [
+        "Financeiro → Contas financeiras.",
+        "Nome da conta financeira (ex.: Caixa da loja, Banco Inter, Maquininha) e Tipo: Caixa ou Banco.",
+        "Deixe Conta ativa e salve. Ela passa a aparecer nas vendas e baixas.",
+      ] },
+      { titulo: "Lançar uma conta a pagar ou a receber", passos: [
+        "Financeiro → Nova conta a pagar ou receber.",
+        "Tipo da nova conta: A pagar ou A receber.",
+        "Valor da conta (R$), Descrição, Vencimento e, se quiser, Categoria financeira e o fornecedor ou cliente.",
+        "Clique em Salvar conta a pagar ou receber.",
+      ] },
+      { titulo: "Pagar ou receber (dar baixa)", passos: [
+        "Em Pagar e receber, filtre por tipo e situação (Em aberto, Parcial, Atrasada) e clique em Abrir conta.",
+        "Em Registrar pagamento ou Registrar recebimento, informe Valor da baixa, Data da baixa, conta financeira e forma. Taxa do recebimento é a tarifa da maquininha, se houver.",
+        "Marque a confirmação e clique em Registrar baixa. Pode baixar em partes.",
+        "Errou? No Histórico de lançamentos clique em Estornar lançamento e informe o motivo.",
+        "Para cancelar uma conta, estorne antes as baixas e clique em Cancelar conta.",
+      ] },
+      { titulo: "Conferência financeira", texto: "Financeiro → Conferência financeira reúne as rotinas de controle:", passos: [
+        "Transferir entre contas: ex.: depositar o dinheiro do caixa no banco. Escolha origem, destino, valor, data e motivo e clique em Registrar transferência.",
+        "Conferir e fechar caixa: no fim do dia, informe o Dinheiro contado (R$). O sistema mostra Esperado, Contado e Diferença.",
+        "Conciliar com extrato: marque os lançamentos que conferem com o extrato do banco (Referência do extrato).",
+        "Parcelar saldo de conta manual: divide uma conta em aberto em várias parcelas.",
+        "Categorias financeiras: crie categorias de Despesa e Receita (ex.: Aluguel, Energia, Venda de serviços) para os relatórios.",
+      ] },
+    ],
+  },
 ];

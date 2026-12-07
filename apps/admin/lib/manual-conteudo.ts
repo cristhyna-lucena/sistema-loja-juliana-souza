@@ -471,4 +471,105 @@ export const MANUAL: SecaoManual[] = [
       ], dicas: ["A carta corrige dados como endereço ou descrição. Não corrige valor, quantidade, preço, CPF/CNPJ nem data: nesses casos cancele e emita outra."] },
     ],
   },
+  {
+    id: "notas-recebidas",
+    titulo: "Fiscal: notas recebidas dos fornecedores",
+    resumo: "As notas emitidas contra o CNPJ da loja chegam sozinhas da SEFAZ, de graça, pelo certificado digital.",
+    blocos: [
+      { titulo: "Como as notas chegam", passos: [
+        "O sistema pergunta à SEFAZ a cada 2 horas se há notas novas contra o CNPJ da loja.",
+        "Para buscar na hora, vá em Fiscal → Notas recebidas → Buscar notas recebidas. Se clicar várias vezes seguidas, a SEFAZ bloqueia novas buscas por 1 hora: espere e tente depois.",
+        "A SEFAZ guarda as notas por cerca de 90 dias; notas mais antigas só pelo XML do fornecedor (veja Importar XML).",
+      ] },
+      { titulo: "Manifestar ciência e dar entrada", passos: [
+        "Nota com resumo apenas (situação Nova): clique em Manifestar ciência. É o aviso à SEFAZ de que a loja conhece a nota, e libera o XML completo. A situação muda para Ciência registrada.",
+        "Depois de alguns minutos o XML completo chega. Abra a nota e clique em Conferir produtos e dar entrada (veja Compras).",
+        "Com a entrada feita, a nota fica Entrada registrada e o botão Ver entrada (ou Ver compra registrada) abre a compra.",
+      ] },
+      { titulo: "Importar XML recebido por e-mail", passos: [
+        "Fiscal → Notas recebidas → Importar XML de NF-e recebida.",
+        "Em Arquivo XML completo, escolha o arquivo .xml que o fornecedor mandou (até 1,9 MB) e clique em Importar XML.",
+        "Confira os itens e dê entrada normalmente.",
+      ] },
+    ],
+  },
+  {
+    id: "contadora-fila",
+    titulo: "Fiscal: XMLs para a contadora e fila de integrações",
+    resumo: "Fechamento do mês e acompanhamento do que o sistema enviou para a SEFAZ.",
+    blocos: [
+      { titulo: "Mandar os XMLs do mês para a contadora", passos: [
+        "Fiscal → Exportar XMLs para a contadora.",
+        "Escolha o Mês de emissão e clique em Baixar XMLs do mês. Sai um arquivo .zip com o XML de todas as notas emitidas pela loja naquele mês. Avise à contadora quais foram canceladas (a lista está em Notas emitidas).",
+        "Envie o .zip para a contadora. Se ela tiver usuário de perfil Contadora, ela mesma pode baixar.",
+      ] },
+      { titulo: "Fila de integrações", texto: "Mostra cada pedido que o sistema fez a SEFAZ e ao emissor de NFS-e, com Operação, Situação e Tentativas. Os nomes das operações:", tabela: { cabecalho: ["Operação", "O que é"], linhas: [
+        ["Emitir nota", "Envio de uma NFC-e, NF-e ou NFS-e."],
+        ["Consultar nota na SEFAZ", "Pergunta se a nota foi autorizada."],
+        ["Cancelar nota", "Pedido de cancelamento."],
+        ["Carta de correção", "Envio de carta de correção da NF-e."],
+        ["Buscar notas recebidas", "Busca automática ou manual das notas dos fornecedores."],
+        ["Manifestar nota recebida", "Ciência da nota de fornecedor."],
+      ] }, dicas: [
+        "Concluído: deu certo. Na fila / Em processamento: aguarde.",
+        "Requer revisão: deu erro. Leia a mensagem; se foi queda de internet ou da SEFAZ, clique em Reenviar integração.",
+        "O sistema tenta de novo sozinho algumas vezes antes de mostrar erro.",
+      ] },
+    ],
+  },
+  {
+    id: "relatorios",
+    titulo: "Início e relatórios",
+    resumo: "Os números do negócio.",
+    blocos: [
+      { titulo: "Tela Início", texto: "Mostra o resumo do catálogo, atalhos (cadastrar produto, nova venda, alertas de estoque, categorias) e os indicadores do dia: Vendas de hoje, A receber hoje, A pagar hoje, Pedidos a enviar e Notas aguardando entrada." },
+      { titulo: "Relatórios por período", passos: [
+        "Menu Relatórios. Escolha Data inicial e Data final e clique em Consultar período.",
+        "Veja Vendas confirmadas, Ticket médio, Entradas, Saídas, Resultado de caixa, A pagar e A receber, Custo dos produtos vendidos e Valor atual do estoque avaliado.",
+        "Tabelas Vendas por dia e Caixa realizado por dia.",
+        "Exportar fluxo em CSV: baixa o caixa do período para abrir no Excel ou mandar à contadora.",
+      ], dicas: ["“Custo pendente” aparece quando há entradas de estoque sem custo: corrija a entrada para o lucro ficar certo."] },
+    ],
+  },
+  {
+    id: "loja-online",
+    titulo: "Loja online (julianasouzaoficial.com.br)",
+    resumo: "Como o que você cadastra no painel aparece no site.",
+    blocos: [
+      { titulo: "O que vem do painel", tabela: { cabecalho: ["No site", "Onde se cadastra no painel"], linhas: [
+        ["Produtos, preços e descrições", "Produtos (com Publicar produto na loja marcado)."],
+        ["Fotos dos produtos", "Produtos → Editar → Fotos do produto."],
+        ["Filtro por linha/categoria", "Categorias (a categoria precisa estar ativa)."],
+        ["Serviços", "Serviços (com Publicar serviço na loja marcado)."],
+        ["Disponibilidade para compra", "Saldo do Estoque."],
+        ["Frete e frete grátis", "Configurações → Entrega."],
+        ["Pagamento online", "Configurações → Pagamentos e integrações."],
+      ] } },
+      { titulo: "Conferir as mudanças", passos: [
+        "Depois de salvar no painel, abra o site e atualize a página (no celular, puxe a tela para baixo).",
+        "Se a mudança não aparecer, aguarde um minuto e atualize de novo.",
+      ] },
+    ],
+  },
+  {
+    id: "problemas",
+    titulo: "Problemas comuns",
+    resumo: "O que fazer quando algo não sai como esperado.",
+    blocos: [
+      { titulo: "Perguntas rápidas", tabela: { cabecalho: ["Problema", "Solução"], linhas: [
+        ["Não consigo entrar", "Confira o e-mail e use Esqueci minha senha. Se o usuário foi desativado, peça ao administrador."],
+        ["Uma área do menu não aparece", "Seu perfil não tem acesso a ela. Peça ao administrador para mudar o perfil."],
+        ["Produto não aparece no site", "Confira: Produto ativo, tipo Revenda, Publicar produto na loja marcado e categoria ativa."],
+        ["Foto ficou com faixas brancas", "A foto não era quadrada. Recorte em quadrado (1:1) antes de enviar."],
+        ["Foto com erro no envio", "Confira formato (JPG, PNG, WebP, HEIC) e tamanho (até 15 MB) e envie de novo."],
+        ["Venda não aparece para emitir nota", "Só aparecem vendas confirmadas. Confirme a venda primeiro."],
+        ["Nota em Requer revisão", "Leia o Retorno, corrija o cadastro (NCM, CFOP, CPF, endereço) e emita de novo."],
+        ["NF-e recusada com “Emissor não habilitado”", "O CNPJ ainda não está credenciado para NF-e na SEFAZ-MT. A contadora faz o credenciamento."],
+        ["Nota de fornecedor não chegou", "Aguarde a busca automática (a cada 2 horas) ou peça o XML ao fornecedor e use Importar XML."],
+        ["Apareceu botão Reenviar", "A internet caiu no meio da operação. Clique em Reenviar: nada é duplicado."],
+        ["Saldo de estoque errado", "Faça a contagem e registre um Ajuste em Estoque, com o motivo."],
+      ] } },
+      { titulo: "Ainda com dúvida?", texto: "Anote a tela, o que foi feito e a mensagem que apareceu (um print ajuda) e envie ao suporte técnico." },
+    ],
+  },
 ];

@@ -115,3 +115,40 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .recuperacao-card .login-form input+label{margin-top:16px;display:block}
 .recuperacao-voltar{display:inline-block;margin-top:20px}
 .recuperacao-card h1{font-family:Allura,'Brush Script MT',cursive;color:var(--brand-pink);font-weight:400;font-size:48px;line-height:1.16;letter-spacing:0}
+/* Configurações em abas */
+.config-abas{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #ecd3dc;padding-bottom:0}
+.config-aba-botao{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#8a6b74;font-weight:600;padding:12px 18px;margin-bottom:-1px;box-shadow:none;cursor:pointer}
+.config-aba-botao:hover{color:var(--brand-pink);background:#fdf3f6}
+.config-aba-botao.is-active{color:var(--brand-pink);border-bottom-color:var(--brand-pink);background:transparent}
+.panel-main .config-abas+*{margin-top:22px}
+.config-form{max-width:1180px}
+.config-form [hidden],.panel-main form[hidden]{display:none!important}
+.config-parte>h2:not(:first-child){margin-top:30px;padding-top:24px;border-top:1px solid #f1e3e8}
+@media (min-width:1180px){.config-form .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.config-integracoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.config-integracao{display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid #f0e3e6;border-radius:12px;padding:14px 16px;background:#fffafb;margin:0!important}
+.config-integracao.is-on{border-color:#e7b3c5;background:#fdf1f5}
+.config-integracao .checkbox-label{margin:0;padding:0;background:none;border:0;font-weight:600;align-items:flex-start;line-height:1.4}
+.config-ok,.config-pendente{font-size:12px;font-weight:600}
+.config-ok{color:#2f7a4f}.config-ok::before{content:"● "}
+.config-pendente{color:#a0707e}.config-pendente::before{content:"○ "}
+.config-parte .checkbox-label{display:inline-flex;margin-right:12px}
+.config-abas .config-aba-botao,.config-abas .config-aba-botao:hover{background:transparent!important;background-image:none!important;box-shadow:none!important;min-height:0}
+.config-abas .config-aba-botao.is-active{color:var(--brand-pink)!important;border-bottom-color:var(--brand-pink)}
+.config-abas .config-aba-botao:hover{color:var(--brand-pink)!important}
+.config-parte>select,.config-parte>input{max-width:460px}
+.config-parte>.checkbox-label{margin-top:10px}
+/* Manual: índice fixo na lateral */
+.manual{max-width:1400px}
+.manual-lateral>*+*,.manual-conteudo>*+*{margin-top:18px}
+@media (min-width:1100px){
+.manual-corpo{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start}
+.manual-lateral{position:sticky;top:96px;max-height:calc(100dvh - 116px);overflow:auto;padding-right:4px}
+.manual-indice ol{columns:1;line-height:1.55}
+.manual-indice li+li{margin-top:7px}
+.manual-indice{padding:18px 18px 18px 14px;font-size:14px}
+.manual-busca{padding:14px 16px}
+.manual-corpo+*,.manual>.manual-corpo{margin-top:20px}
+}
+@media (min-width:1500px){.manual-secao .manual-bloco{max-width:980px}}
+@media print{.manual-corpo{display:block}.manual-lateral{position:static;max-height:none;overflow:visible}}

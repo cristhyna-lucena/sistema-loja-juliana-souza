@@ -20,10 +20,19 @@ type Usuario = {
   ativo: boolean;
 };
 
+type Aba = "empresa" | "fiscal" | "pagamentos" | "usuarios";
+const ABAS: [Aba, string][] = [
+  ["empresa", "Empresa"],
+  ["fiscal", "Fiscal"],
+  ["pagamentos", "Pagamentos e entrega"],
+  ["usuarios", "Usuários"],
+];
+
 export function SettingsPanel() {
   const [config, setConfig] = useState<Config | null>(null),
     [error, setError] = useState(""),
-    [success, setSuccess] = useState("");
+    [success, setSuccess] = useState(""),
+    [aba, setAba] = useState<Aba>("empresa");
   const action = useComercialAction(),
     contas = useComercialData<ContaFinanceiraDTO[]>("financeiro/contas/opcoes");
   async function carregar() {
@@ -67,8 +76,24 @@ export function SettingsPanel() {
   return (
     <>
       <h1>Configurações</h1>
-      <form className="catalog-form" onSubmit={salvar}>
+      <div className="config-abas" role="tablist" aria-label="Partes das configurações">
+        {ABAS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" id={"aba-" + id} aria-selected={aba === id} className={"config-aba-botao" + (aba === id ? " is-active" : "")} onClick={() => { setAba(id); setSuccess(""); }}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <form
+        className="catalog-form config-form"
+        hidden={aba === "usuarios"}
+        onSubmit={salvar}
+        onInvalidCapture={(event) => {
+          const alvo = (event.target as HTMLElement).closest("[data-aba]")?.getAttribute("data-aba");
+          if (alvo && alvo !== aba) setAba(alvo as Aba);
+        }}
+      >
         <fieldset disabled={action.locked}>
+          <div className="config-parte" data-aba="empresa" hidden={aba !== "empresa"}>
           <h2>Dados da empresa</h2>
           <div className="form-grid">
             {(
@@ -148,6 +173,8 @@ export function SettingsPanel() {
               </div>
             ))}
           </div>
+          </div>
+          <div className="config-parte" data-aba="fiscal" hidden={aba !== "fiscal"}>
           <h2>Fiscal</h2>
           <div className="form-grid">
             <div>
@@ -234,17 +261,16 @@ export function SettingsPanel() {
               </div>
             ))}
           </div>
+          </div>
+          <div className="config-parte" data-aba="pagamentos" hidden={aba !== "pagamentos"}>
           <h2>Pagamentos e integrações</h2>
           <p className="muted">
-            Você pode configurar e ativar os provedores depois. Mercado Pago,
-            Asaas e Pagar.me ficam disponíveis para integração. As credenciais
-            são configuradas no ambiente do servidor.
+            Marque o que a loja usa. As chaves de cada serviço são instaladas
+            pelo suporte técnico no servidor. No painel: dinheiro, Pix,
+            cartões, transferência e boleto; na loja online: conforme o
+            provedor habilitado.
           </p>
-          <p className="muted">
-            No painel: dinheiro, Pix, crédito, débito, transferência e boleto.
-            Na loja online: Pix, boleto e cartões conforme a habilitação do
-            provedor.
-          </p>
+          <div className="config-integracoes">
           {(
             [
               ["mercadoPago", "Mercado Pago"],
@@ -254,7 +280,7 @@ export function SettingsPanel() {
               ["nfseNacional", "NFS-e Nacional: emissão de NFS-e direto no Emissor Nacional (gratuito, certificado A1)"],
             ] as const
           ).map(([field, label]) => (
-            <div className="form-actions" key={field}>
+            <div className={"config-integracao" + (config.integracoes[field] ? " is-on" : "")} key={field}>
               <label className="checkbox-label">
                 <input
                   type="checkbox"
@@ -268,13 +294,14 @@ export function SettingsPanel() {
                 />
                 {label}
               </label>
-              <span>
+              <span className={config.credenciais[field] ? "config-ok" : "config-pendente"}>
                 {config.credenciais[field]
                   ? "Credenciais configuradas"
                   : "Credenciais pendentes"}
               </span>
             </div>
           ))}
+          </div>
           <label htmlFor="conta-online">
             Conta financeira dos recebimentos online
           </label>
@@ -336,6 +363,7 @@ export function SettingsPanel() {
               : "com configuração pendente"}
             .
           </p>
+          </div>
         </fieldset>
         <CommercialFeedback error={action.error} uncertain={action.uncertain} />
         {success && <p role="status">{success}</p>}
@@ -343,7 +371,7 @@ export function SettingsPanel() {
           {action.uncertain ? "Reenviar configurações" : "Salvar configurações"}
         </button>
       </form>
-      <UsersPanel />
+      {aba === "usuarios" && <UsersPanel />}
     </>
   );
 }

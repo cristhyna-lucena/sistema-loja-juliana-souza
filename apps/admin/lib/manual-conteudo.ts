@@ -288,4 +288,61 @@ export const MANUAL: SecaoManual[] = [
       ] },
     ],
   },
+  {
+    id: "vendas",
+    titulo: "Vendas no balcão",
+    resumo: "Registrar a venda, receber, parcelar e cancelar. A venda baixa o estoque e lança o dinheiro no Financeiro.",
+    blocos: [
+      { titulo: "Fazer uma venda", passos: [
+        "Operação → Vendas → Nova venda.",
+        "Em Escolher produtos, busque pelo nome ou SKU e clique em Adicionar. Ajuste a quantidade de cada item em Itens da venda.",
+        "Em Cliente e pagamento, busque a cliente (nome, CPF/CNPJ ou e-mail) ou deixe Consumidor não identificado. Não tem cadastro? Cadastrar cliente.",
+        "Desconto da venda (R$), se houver.",
+        "Condição de pagamento: Receber total agora, Receber parte agora ou Receber depois (com Vencimento do saldo).",
+        "Escolha a Conta financeira (Caixa, Banco…) e a Forma de pagamento: Dinheiro, Pix, Cartão de crédito, Cartão de débito, Transferência ou Boleto.",
+        "Marque Confirmei o recebimento do valor informado e clique em Confirmar venda.",
+      ], dicas: [
+        "Venda com saldo a receber exige cliente identificada.",
+        "Se o preço de um produto mudou enquanto a venda estava aberta, clique em Atualizar preços.",
+        "Depois de confirmar, emita a NFC-e em Fiscal (veja Emitir nota fiscal).",
+      ] },
+      { titulo: "Receber depois ou em partes", passos: [
+        "Operação → Vendas → abra a venda (busque pelo número ou filtre por Status da venda).",
+        "Em Registrar recebimento, informe o Valor do recebimento, a conta e a forma, marque Confirmei que este valor foi recebido e salve.",
+        "Para dividir o saldo em várias datas: Parcelas da venda → Parcelar saldo da venda → Adicionar parcela → Confirmar parcelas da venda. Cada parcela vira uma conta a receber no Financeiro.",
+      ] },
+      { titulo: "Cancelar uma venda", passos: [
+        "Abra a venda → Cancelar venda.",
+        "Escreva o Motivo do cancelamento e clique em Confirmar cancelamento da venda.",
+        "Os produtos voltam ao estoque e os recebimentos são estornados. Devolva o dinheiro à cliente pelo mesmo meio.",
+      ], dicas: ["Se a venda já tem nota fiscal autorizada, cancele também a nota em Fiscal → Notas emitidas."] },
+    ],
+  },
+  {
+    id: "pedidos",
+    titulo: "Pedidos da loja online",
+    resumo: "Acompanhar as compras feitas no site, do pagamento à entrega.",
+    blocos: [
+      { titulo: "Situações de um pedido", tabela: { cabecalho: ["Situação", "O que significa"], linhas: [
+        ["Aguardando pagamento", "A cliente fechou o pedido e o pagamento ainda não foi aprovado."],
+        ["Pago", "Pagamento aprovado: emita a nota e separe o produto."],
+        ["Nota emitida", "A nota fiscal do pedido foi autorizada; falta enviar."],
+        ["Enviado", "Envio registrado com código de rastreio."],
+        ["Entregue", "Pedido entregue à cliente."],
+        ["Expirado", "O pagamento não foi feito no prazo e o pedido foi encerrado."],
+        ["Cancelado / Reembolso", "Pedido cancelado; acompanhe Reembolso pendente, solicitado e Reembolsado."],
+      ] } },
+      { titulo: "Atender um pedido pago", passos: [
+        "Operação → Pedidos da loja → abra o pedido (busque por número ou cliente).",
+        "Clique em Emitir e acompanhar nota fiscal para emitir a NF-e da venda com entrega.",
+        "Etiqueta dos Correios: informe o Código do serviço contratado, clique em Gerar etiqueta e depois em Baixar etiqueta em PDF para imprimir.",
+        "Embale, poste e clique em Registrar envio, informando o Código de rastreio, e em Confirmar envio. A cliente consegue acompanhar o Rastreamento.",
+        "Ver venda e recebimentos mostra o pagamento lançado no Financeiro.",
+      ] },
+      { titulo: "Cancelar um pedido", passos: [
+        "Abra o pedido → Cancelar pedido → escreva o Motivo do cancelamento → Confirmar cancelamento do pedido.",
+        "Se já estava pago, o reembolso é pedido ao meio de pagamento; acompanhe a situação até Reembolsado.",
+      ] },
+    ],
+  },
 ];

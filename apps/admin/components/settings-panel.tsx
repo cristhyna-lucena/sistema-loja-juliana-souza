@@ -406,6 +406,23 @@ export function SettingsPanel() {
             />
             Oferecer Correios
           </label>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={config.frenetAtivo}
+              onChange={(event) =>
+                alterar("frenetAtivo", event.target.checked)
+              }
+            />
+            Oferecer frete pela Frenet (Correios, Jadlog, Loggi e outras
+            transportadoras)
+          </label>
+          <p className="muted">
+            {config.credenciais.frenet
+              ? "Credencial da Frenet configurada."
+              : "Credencial da Frenet pendente: o suporte instala o token da sua conta Frenet."}{" "}
+            Usa o CEP de origem e o peso e as medidas de cada produto.
+          </p>
           <p className="muted">
             {config.credenciais.correios
               ? "Credenciais dos Correios configuradas."

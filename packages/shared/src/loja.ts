@@ -52,7 +52,9 @@ export const checkoutSchema = z.strictObject({
   endereco: enderecoSchema,
   gateway: gatewayCheckout,
   formaPagamento: z.enum(FORMAS_PAGAMENTO_MANUAL).optional(),
-  servicoFrete: z.string().regex(/^(GRATIS|RETIRADA|COMBINAR|\d{5})$/),
+  servicoFrete: z
+    .string()
+    .regex(/^(GRATIS|RETIRADA|COMBINAR|\d{5}|FRENET:[A-Za-z0-9._-]{1,40})$/),
   cpfNaNota: z.boolean(),
   notaPorEmail: z.boolean(),
 }).refine(exigeFormaNoManual, {

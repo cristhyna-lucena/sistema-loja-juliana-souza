@@ -546,6 +546,7 @@ model ConfiguracaoEmpresa {
   correiosAtivo Boolean @default(false)
   retiradaAtiva Boolean @default(false)
   entregaCombinarAtiva Boolean @default(false)
+  frenetAtivo Boolean @default(false)
   pagamentoManualAtivo Boolean @default(false)
   pagamentoManualFormas String[] @default([])
   instrucoesPagamento String?

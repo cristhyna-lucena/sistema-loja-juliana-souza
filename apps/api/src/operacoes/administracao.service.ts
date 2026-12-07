@@ -55,6 +55,7 @@ export class AdministracaoService {
       correiosAtivo: false,
       retiradaAtiva: false,
       entregaCombinarAtiva: false,
+      frenetAtivo: false,
       pagamentoManualAtivo: false,
       pagamentoManualFormas: [] as string[],
       instrucoesPagamento: null as string | null,
@@ -101,6 +102,7 @@ export class AdministracaoService {
           !!process.env.CORREIOS_CODIGO_ACESSO &&
           !!process.env.CORREIOS_CARTAO_POSTAGEM,
         email: !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM,
+        frenet: !!process.env.FRENET_TOKEN,
       },
     };
   }

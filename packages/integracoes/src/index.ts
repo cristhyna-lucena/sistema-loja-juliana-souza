@@ -2,6 +2,7 @@ export * from "./http";
 export * from "./focus";
 export * from "./pagamentos";
 export * from "./correios";
+export * from "./frenet";
 export * from "./xml";
 export * from "./jobs";
 

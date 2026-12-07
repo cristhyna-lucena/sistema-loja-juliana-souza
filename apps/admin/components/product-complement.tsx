@@ -79,48 +79,41 @@ export function ProductComplement({ produtoId }: { produtoId: string }) {
         {error || "Carregando dados complementares…"}
       </p>
     );
+  type CampoTexto = "ncm" | "cfopVenda" | "cfopInterestadual" | "csosn" | "ean" | "cest" | "cstPis" | "aliquotaPis" | "cstCofins" | "aliquotaCofins" | "cst" | "aliquotaIcms" | "cstIbsCbs" | "classificacaoIbsCbs" | "aliquotaIbs" | "aliquotaIbsMunicipal" | "aliquotaCbs";
+  function campo(field: CampoTexto, label: string) {
+    if (!data) return null;
+    return (
+      <div key={field}>
+        <label htmlFor={"fiscal-" + field}>{label}</label>
+        <input
+          id={"fiscal-" + field}
+          maxLength={14}
+          value={data[field] ?? ""}
+          onChange={(event) => setData({ ...data, [field]: event.target.value || null })}
+        />
+      </div>
+    );
+  }
   return (
     <section>
       <form className="catalog-form" onSubmit={salvar}>
         <h2>Dados fiscais e loja online</h2>
         <fieldset disabled={action.locked}>
-          <div className="form-grid">
+          <p className="muted">Os campos essenciais saem na NFC-e e na NF-e. Peça os códigos à contadora.</p>
+          <div className="form-grid produto-grid-4">
             {(
               [
                 ["ncm", "NCM (8 dígitos)"],
-                ["cest", "CEST (7 dígitos)"],
-                ["ean", "Código de barras"],
-                ["cfopVenda", "CFOP de venda"],
-                ["csosn", "CSOSN"],
-                ["cst", "CST"],
-                ["aliquotaIcms", "Alíquota ICMS (%)"],
-                ["aliquotaIbs", "Alíquota IBS (%)"],
-                ["aliquotaCbs", "Alíquota CBS (%)"],
-                ["cstIbsCbs", "CST IBS/CBS"],
-                ["classificacaoIbsCbs", "Classificação tributária IBS/CBS"],
-                ["aliquotaIbsMunicipal", "Alíquota IBS municipal (%)"],
+                ["cfopVenda", "CFOP de venda (MT)"],
                 ["cfopInterestadual", "CFOP interestadual"],
-                ["cstPis", "CST PIS"],
-                ["cstCofins", "CST Cofins"],
-                ["aliquotaPis", "Alíquota PIS (%)"],
-                ["aliquotaCofins", "Alíquota Cofins (%)"],
+                ["csosn", "CSOSN"],
+                ["ean", "Código de barras"],
+                ["cest", "CEST (7 dígitos)"],
               ] as const
-            ).map(([field, label]) => (
-              <div key={field}>
-                <label htmlFor={"fiscal-" + field}>{label}</label>
-                <input
-                  id={"fiscal-" + field}
-                  maxLength={14}
-                  value={data[field] ?? ""}
-                  onChange={(event) =>
-                    setData({ ...data, [field]: event.target.value || null })
-                  }
-                />
-              </div>
-            ))}
+            ).map(([field, label]) => campo(field, label))}
             <div>
               <label htmlFor="origem-produto">
-                Origem fiscal do produto (0 a 8)
+                Origem fiscal (0 a 8)
               </label>
               <input
                 id="origem-produto"
@@ -135,8 +128,28 @@ export function ProductComplement({ produtoId }: { produtoId: string }) {
               />
             </div>
           </div>
-          <h3>Dados de entrega</h3>
-          <div className="form-grid">
+          <details className="produto-avancado">
+            <summary>Mostrar campos avançados (PIS, Cofins, ICMS e reforma tributária)</summary>
+            <div className="form-grid produto-grid-4">
+              {(
+                [
+                  ["cstPis", "CST PIS"],
+                  ["aliquotaPis", "Alíquota PIS (%)"],
+                  ["cstCofins", "CST Cofins"],
+                  ["aliquotaCofins", "Alíquota Cofins (%)"],
+                  ["cst", "CST"],
+                  ["aliquotaIcms", "Alíquota ICMS (%)"],
+                  ["cstIbsCbs", "CST IBS/CBS"],
+                  ["classificacaoIbsCbs", "Classificação tributária IBS/CBS"],
+                  ["aliquotaIbs", "Alíquota IBS (%)"],
+                  ["aliquotaIbsMunicipal", "Alíquota IBS municipal (%)"],
+                  ["aliquotaCbs", "Alíquota CBS (%)"],
+                ] as const
+              ).map(([field, label]) => campo(field, label))}
+            </div>
+          </details>
+          <h3>Dados de entrega e publicação</h3>
+          <div className="form-grid produto-grid-4">
             {(
               [
                 ["pesoGramas", "Peso em gramas"],

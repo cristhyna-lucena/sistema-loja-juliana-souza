@@ -14,6 +14,9 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path: string
     [new RegExp("^pedidos/"+trecho+"/etiqueta$"), ["GET", "POST"]],
     [/^relatorios$/, ["GET"]],
     [/^novidades(\/csv)?$/, ["GET"]],
+    [/^conteudo-site$/, ["GET", "POST"]],
+    [/^conteudo-site\/imagens$/, ["POST"]],
+    [/^conteudo-site\/imagens\/[a-z0-9]{20,40}$/, ["GET"]],
     [new RegExp("^fiscal/integracoes/"+trecho+"/repetir$"), ["POST"]],
     [/^fiscal\/(recebidas|integracoes|opcoes|exportar)$/, ["GET"]],
     [/^fiscal\/emitidas$/, ["GET", "POST"]],
@@ -54,7 +57,7 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path: string
     while (true) {
       const chunk = await reader.read(); if (chunk.done) break;
       size += chunk.value.length;
-      if (size > (path.join("/") === "fiscal/recebidas/xml" ? 2_000_000 : 32768)) { await reader.cancel(); return Response.json({ message: "Requisição muito grande." }, { status: 413 }); }
+      if (size > (path.join("/") === "fiscal/recebidas/xml" ? 2_000_000 : path.join("/") === "conteudo-site/imagens" ? 3_500_000 : path.join("/") === "conteudo-site" ? 65536 : 32768)) { await reader.cancel(); return Response.json({ message: "Requisição muito grande." }, { status: 413 }); }
       chunks.push(chunk.value);
     }
     body = Buffer.concat(chunks).toString("utf8");

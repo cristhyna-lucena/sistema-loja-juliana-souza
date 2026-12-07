@@ -7,7 +7,8 @@ async function proxy(
   const route = path.join("/"),
     id = "[A-Za-z0-9_-]{1,160}";
   const get =
-    /^(configuracao|produtos|categorias|conta|servicos)$/.test(route) ||
+    /^(configuracao|produtos|categorias|conta|servicos|conteudo)$/.test(route) ||
+    /^conteudo\/imagens\/[a-z0-9]{20,40}$/.test(route) ||
     new RegExp("^(produtos|pedidos|servicos|cep)/" + id + "$").test(route) ||
     new RegExp(
       "^imagens/" + id + "/" + id + "/(thumb|card|produto|zoom)\\.(webp|avif)$",
@@ -72,7 +73,11 @@ async function proxy(
     const headers = new Headers({
       "Content-Type":
         response.headers.get("content-type") ?? "application/json",
-      "Cache-Control": "no-store",
+      // Imagens do conteúdo do site nunca mudam (cada envio tem id novo): o navegador pode guardar.
+      "Cache-Control":
+        route.startsWith("conteudo/imagens/") && response.ok
+          ? "public, max-age=31536000, immutable"
+          : "no-store",
       "X-Content-Type-Options": "nosniff",
     });
     for (const cookie of response.headers.getSetCookie())

@@ -49,8 +49,9 @@ import {
 import { FiscalService } from "./fiscal.service";
 import { RelatoriosService } from "./relatorios.service";
 import { relatorioSchema } from "@sistema/shared";
-import { enviarPedidoSchema, etiquetaPedidoSchema } from "@sistema/shared";
+import { confirmarPagamentoPedidoSchema, entregarPedidoSchema, enviarPedidoSchema, etiquetaPedidoSchema } from "@sistema/shared";
 import { PedidosService } from "./pedidos.service";
+import { LojaService } from "../loja/loja.service";
 
 export function validar<T>(
   schema: {
@@ -83,6 +84,7 @@ export function validar<T>(
 export class PedidosController {
   constructor(
     @Inject(PedidosService) private readonly service: PedidosService,
+    @Inject(LojaService) private readonly loja: LojaService,
   ) {}
   @Get() listar(@Req() req: AuthRequest, @Query() query: unknown) {
     return this.service.listar(
@@ -113,6 +115,27 @@ export class PedidosController {
       req.usuario,
       validar(gestaoId, id),
       validar(enviarPedidoSchema, body),
+    );
+  }
+  @Post(":id/confirmar-pagamento") async confirmarPagamento(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const validId = validar(gestaoId, id);
+    validar(confirmarPagamentoPedidoSchema, body);
+    await this.loja.confirmarPagamentoManual(req.usuario, validId);
+    return this.service.detalhe(req.usuario.empresaId, validId);
+  }
+  @Post(":id/entregar") entregar(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    return this.service.entregar(
+      req.usuario,
+      validar(gestaoId, id),
+      validar(entregarPedidoSchema, body),
     );
   }
   @Post(":id/etiqueta") etiqueta(

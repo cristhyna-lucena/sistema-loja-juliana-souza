@@ -10,7 +10,7 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path: string
   const comerciais: [RegExp,string[]][] = [
     [/^pedidos$/, ["GET"]],
     [new RegExp("^pedidos/"+trecho+"$"), ["GET"]],
-    [new RegExp("^pedidos/"+trecho+"/(cancelar|enviar)$"), ["POST"]],
+    [new RegExp("^pedidos/"+trecho+"/(cancelar|enviar|entregar|confirmar-pagamento)$"), ["POST"]],
     [new RegExp("^pedidos/"+trecho+"/etiqueta$"), ["GET", "POST"]],
     [/^relatorios$/, ["GET"]],
     [/^novidades(\/csv)?$/, ["GET"]],

@@ -85,6 +85,8 @@ export class PedidosService {
           total: true,
           createdAt: true,
           gateway: true,
+          formaPagamento: true,
+          servicoFrete: true,
         },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: query.pageSize,
@@ -139,10 +141,14 @@ export class PedidosService {
         await tx.pedidoOnline.update({
           where: { id },
           data: {
-            status: pedido.pagamentoId ? "REEMBOLSO_PENDENTE" : "CANCELADO",
+            // Pagamento combinado: não há provedor para devolver; a loja devolve o valor direto à cliente.
+            status:
+              pedido.pagamentoId && pedido.gateway !== "MANUAL"
+                ? "REEMBOLSO_PENDENTE"
+                : "CANCELADO",
           },
         });
-        if (pedido.pagamentoId)
+        if (pedido.pagamentoId && pedido.gateway !== "MANUAL")
           await tx.integracaoJob.createMany({
             data: [
               {
@@ -181,7 +187,9 @@ export class PedidosService {
         });
         if (
           !pedido ||
-          pedido.servicoFrete === "SEM_ENTREGA" ||
+          ["SEM_ENTREGA", "RETIRADA", "COMBINAR"].includes(
+            pedido.servicoFrete,
+          ) ||
           !["PAGO", "FATURADO"].includes(pedido.status)
         )
           throw new ConflictException(
@@ -227,6 +235,36 @@ export class PedidosService {
           });
         await this.comercial.auditar(tx, user, "PedidoOnline", id, "ENVIAR", {
           rastreio: input.rastreio,
+        });
+        return id;
+      },
+      (tx, result) => this.detalheTx(tx, user.empresaId, result),
+    );
+  }
+  // Retirada na loja ou entrega combinada: sem rastreio dos Correios, a loja marca como entregue.
+  entregar(user: Identity, id: string, input: { chaveOperacao: string }) {
+    return this.comercial.executar(
+      user,
+      "ENTREGAR_PEDIDO:" + id,
+      input,
+      async (tx) => {
+        const pedido = await tx.pedidoOnline.findFirst({
+          where: { empresaId: user.empresaId, id },
+        });
+        if (
+          !pedido ||
+          !["RETIRADA", "COMBINAR"].includes(pedido.servicoFrete) ||
+          !["PAGO", "FATURADO"].includes(pedido.status)
+        )
+          throw new ConflictException(
+            "Só pedidos pagos, com retirada na loja ou entrega combinada, podem ser marcados como entregues aqui.",
+          );
+        await tx.pedidoOnline.update({
+          where: { id },
+          data: { status: "ENTREGUE" },
+        });
+        await this.comercial.auditar(tx, user, "PedidoOnline", id, "ENTREGAR", {
+          servicoFrete: pedido.servicoFrete,
         });
         return id;
       },

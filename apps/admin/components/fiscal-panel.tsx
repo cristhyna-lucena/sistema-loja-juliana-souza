@@ -208,11 +208,11 @@ export function FiscalPanel({
               executar(
                 "fiscal/sincronizar",
                 {},
-                "Consulta de notas recebidas agendada.",
+                "Busca de notas recebidas agendada. As notas aparecem aqui em alguns minutos.",
               )
             }
           >
-            Consultar notas na Focus
+            Buscar notas recebidas
           </button>
           {recebidas.error && <p role="alert">{recebidas.error}</p>}
           <div className="table-scroll">
@@ -444,8 +444,7 @@ export function FiscalPanel({
               {modelo === "NFSE" && (
                 <>
                   <label htmlFor="lista-servico">
-                    Código do serviço (NFS-e Nacional: 00.00.00, ex.: 06.03.01;
-                    Focus: 00.00)
+                    Código do serviço (NFS-e Nacional: 00.00.00, ex.: 06.03.01)
                   </label>
                   <input
                     id="lista-servico"

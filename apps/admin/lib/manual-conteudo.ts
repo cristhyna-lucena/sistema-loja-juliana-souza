@@ -120,7 +120,7 @@ export const MANUAL: SecaoManual[] = [
         "Categoria e Descrição (aparece na página do produto no site).",
         "Deixe Produto ativo marcado e clique em Salvar produto.",
       ] },
-      { titulo: "Depois de salvar", texto: "Abra o produto de novo (Produtos → Editar). Aparecem três partes extras: Fotos do produto, Dados fiscais e loja online, e o botão Gerenciar estoque. Veja as seções seguintes deste manual." },
+      { titulo: "Depois de salvar", texto: "Abra o produto de novo (Produtos → Editar). A tela tem três abas: Informações (os dados acima), Fotos e Fiscal e loja online, além do botão Gerenciar estoque no topo. Cada aba tem o seu próprio botão de salvar. Veja as seções seguintes deste manual." },
       { titulo: "Buscar, editar e desativar", passos: [
         "Em Produtos, digite nome ou SKU na busca e use o filtro Status (Todos, Ativos, Inativos).",
         "Clique em Editar para mudar preço, descrição ou categoria.",
@@ -134,8 +134,8 @@ export const MANUAL: SecaoManual[] = [
     resumo: "Enviar, ordenar, trocar e remover as fotos que aparecem no site.",
     blocos: [
       { titulo: "Enviar fotos", passos: [
-        "Salve o produto primeiro. Depois abra Produtos → Editar no produto.",
-        "Na parte GALERIA / Fotos do produto, escreva a Descrição das novas fotos (ex.: “Frasco do Sérum Lumine 30 ml, frente”). Ela é lida por quem usa leitor de tela e ajuda o Google.",
+        "Salve o produto primeiro. Depois abra Produtos → Editar no produto e clique na aba Fotos.",
+        "Escreva a Descrição das novas fotos (ex.: “Frasco do Sérum Lumine 30 ml, frente”). Ela é lida por quem usa leitor de tela e ajuda o Google.",
         "Arraste as fotos para a área indicada ou clique em Adicionar fotos e escolha no computador ou no celular (pode tirar a foto na hora).",
         "Acompanhe a barra Progresso do envio. Aparece “Processando foto…” e, em segundos, “Foto pronta”.",
         "Se algo falhar, clique em Atualizar galeria ou envie de novo.",
@@ -192,14 +192,13 @@ export const MANUAL: SecaoManual[] = [
     resumo: "O que o produto precisa ter para sair na nota fiscal e aparecer no site.",
     blocos: [
       { titulo: "Preencher os dados fiscais", passos: [
-        "Produtos → Editar → parte Dados fiscais e loja online.",
+        "Produtos → Editar → aba Fiscal e loja online.",
         "NCM (8 dígitos): vem na nota do fornecedor ou com a contadora. Ex.: cosmético capilar costuma ser 3305.xx.xx.",
         "CFOP de venda: 5102 para mercadoria comprada para revenda vendida dentro de MT; CFOP interestadual: 6102 (venda para outro estado).",
         "CSOSN (Simples Nacional): normalmente 102. Use o que a contadora indicar.",
         "Origem fiscal do produto (0 a 8): 0 = nacional; 1 ou 2 = importado.",
         "CEST e Código de barras (EAN), se o produto tiver.",
-        "CST PIS e CST Cofins: no Simples, normalmente 49 (ou o que a contadora indicar). Alíquotas ficam zeradas.",
-        "Campos IBS/CBS são da reforma tributária: deixe em branco até a contadora orientar.",
+        "Em Mostrar campos avançados ficam CST PIS e CST Cofins (no Simples, normalmente 49, ou o que a contadora indicar), alíquotas e os campos IBS/CBS da reforma tributária: deixe em branco até a contadora orientar.",
         "Clique em Salvar dados fiscais e publicação.",
       ], dicas: ["Sem NCM, CFOP e CSOSN o produto não sai em NFC-e nem em NF-e. Peça a lista à contadora uma vez e preencha todos os produtos."] },
       { titulo: "Publicar no site", passos: [
@@ -538,7 +537,7 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "O que vem do painel", tabela: { cabecalho: ["No site", "Onde se cadastra no painel"], linhas: [
         ["Produtos, preços e descrições", "Produtos (com Publicar produto na loja marcado)."],
-        ["Fotos dos produtos", "Produtos → Editar → Fotos do produto."],
+        ["Fotos dos produtos", "Produtos → Editar → aba Fotos."],
         ["Filtro por linha/categoria", "Categorias (a categoria precisa estar ativa)."],
         ["Serviços", "Serviços (com Publicar serviço na loja marcado)."],
         ["Disponibilidade para compra", "Saldo do Estoque."],

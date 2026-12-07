@@ -345,6 +345,23 @@ export const MANUAL: SecaoManual[] = [
     ],
   },
   {
+    id: "interessados",
+    titulo: "Interessados em novidades (cadastro do site)",
+    resumo: "Pessoas que se cadastraram no bloco “Cadastre-se e receba novidades” do site.",
+    blocos: [
+      { titulo: "Como funciona", passos: [
+        "No rodapé do site, a cliente informa nome e e-mail, marca o aceite e clica em Eu quero!.",
+        "O sistema guarda o cadastro com a data e o texto do consentimento (exigência da LGPD) e envia um e-mail de boas-vindas.",
+        "Todo e-mail tem o link para cancelar. Quem cancela deixa de aparecer como Recebendo.",
+      ] },
+      { titulo: "Ver e exportar a lista", passos: [
+        "Menu Operação → Interessados.",
+        "Busque por nome ou e-mail e filtre a Situação: Recebendo novidades, Descadastrados ou Todos.",
+        "Clique em Exportar CSV para baixar a lista (abre no Excel) e usar numa ferramenta de campanhas.",
+      ], dicas: ["Envie campanhas só para quem está Recebendo novidades. Quem se descadastrou não pode receber mais e-mails de propaganda."] },
+    ],
+  },
+  {
     id: "servicos",
     titulo: "Serviços e vouchers",
     resumo: "Procedimentos da estética: cadastro, venda em voucher, atendimento e consumo de insumos.",

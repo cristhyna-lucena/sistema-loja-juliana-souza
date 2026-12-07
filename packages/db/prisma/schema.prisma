@@ -45,6 +45,7 @@ model Empresa {
   notasRecebidas NotaRecebida[]
   notasEmitidas NotaEmitida[]
   pedidosOnline PedidoOnline[]
+  interessesNovidade InteresseNovidade[]
 }
 model Usuario {
   id String @id @default(cuid())
@@ -762,3 +763,19 @@ model OperacaoComercial {
   @@unique([empresaId, chave])
 }
 
+// Cadastros do bloco "Cadastre-se e receba novidades" do site (com consentimento LGPD).
+model InteresseNovidade {
+  id String @id @default(cuid())
+  empresaId String
+  nome String
+  email String
+  consentimentoEm DateTime @db.Timestamptz(3)
+  textoConsentimento String
+  tokenDescadastro String @unique
+  descadastradoEm DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  @@unique([empresaId, email])
+  @@index([empresaId, createdAt])
+}

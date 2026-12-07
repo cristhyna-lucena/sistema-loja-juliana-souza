@@ -13,7 +13,7 @@ async function proxy(
       "^imagens/" + id + "/" + id + "/(thumb|card|produto|zoom)\\.(webp|avif)$",
     ).test(route);
   const post =
-    /^(frete|cadastro|login|logout|recuperar|redefinir|checkout|checkout-servico|conta\/encerrar)$/.test(
+    /^(frete|cadastro|login|logout|recuperar|redefinir|checkout|checkout-servico|conta\/encerrar|novidades|novidades\/sair)$/.test(
       route,
     );
   if (!((req.method === "GET" && get) || (req.method === "POST" && post)))

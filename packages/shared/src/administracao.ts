@@ -14,6 +14,22 @@ export const enderecoSchema = z.strictObject({
   uf: z.string().regex(/^[A-Z]{2}$/),
   codigoIbge: z.string().regex(/^\d{7}$/),
 });
+// Formas que a cliente pode escolher no pagamento combinado com a loja (sem provedor online).
+export const FORMAS_PAGAMENTO_MANUAL = [
+  "PIX",
+  "CARTAO_CREDITO",
+  "CARTAO_DEBITO",
+  "DINHEIRO",
+  "TRANSFERENCIA",
+] as const;
+export type FormaPagamentoManual = (typeof FORMAS_PAGAMENTO_MANUAL)[number];
+export const NOMES_FORMAS_PAGAMENTO_MANUAL: Record<FormaPagamentoManual, string> = {
+  PIX: "Pix",
+  CARTAO_CREDITO: "Cartão de crédito",
+  CARTAO_DEBITO: "Cartão de débito",
+  DINHEIRO: "Dinheiro",
+  TRANSFERENCIA: "Transferência bancária",
+};
 export const configuracaoSchema = z.strictObject({
   chaveOperacao: operacaoId,
   versao: z.number().int().positive(),
@@ -59,6 +75,16 @@ export const configuracaoSchema = z.strictObject({
   freteGratisAtivo: z.boolean(),
   freteGratisMinimo: precoSchema,
   correiosAtivo: z.boolean(),
+  // Entregas sem Correios: a cliente retira na loja ou combina a entrega com a loja.
+  retiradaAtiva: z.boolean().default(false),
+  entregaCombinarAtiva: z.boolean().default(false),
+  // Pagamento combinado: a cliente escolhe a forma e a loja confirma no painel quando receber.
+  pagamentoManualAtivo: z.boolean().default(false),
+  pagamentoManualFormas: z
+    .array(z.enum(FORMAS_PAGAMENTO_MANUAL))
+    .max(5)
+    .default([]),
+  instrucoesPagamento: z.string().trim().max(1000).nullable().default(null),
   contaOnlineId: gestaoId.nullable().default(null),
 });
 export type ConfiguracaoInput = z.infer<typeof configuracaoSchema>;

@@ -241,4 +241,51 @@ export const MANUAL: SecaoManual[] = [
       ] },
     ],
   },
+  {
+    id: "clientes-fornecedores",
+    titulo: "Clientes e fornecedores",
+    resumo: "Cadastros de quem compra e de quem vende para a loja.",
+    blocos: [
+      { titulo: "Cadastrar cliente", passos: [
+        "Operação → Clientes → novo cadastro.",
+        "Nome é obrigatório. CPF/CNPJ, E-mail e Telefone são opcionais, mas o CPF/CNPJ é necessário para pôr o nome da cliente na nota.",
+        "Deixe Cliente ativo marcado e clique em Salvar.",
+      ], dicas: [
+        "Para emitir NF-e (venda com entrega), a cliente precisa ter CPF/CNPJ e endereço completo.",
+        "Quem compra pelo site é cadastrada automaticamente.",
+        "Também dá para cadastrar a cliente na hora da venda, pelo botão Cadastrar cliente.",
+      ] },
+      { titulo: "Cadastrar fornecedor", passos: [
+        "Operação → Fornecedores → novo cadastro.",
+        "Informe Nome e o CPF/CNPJ do fornecedor (é ele que liga as notas recebidas ao cadastro), além de E-mail e Telefone.",
+        "Salve. Fornecedores das notas recebidas pela SEFAZ podem ser cadastrados direto na tela da nota.",
+      ] },
+    ],
+  },
+  {
+    id: "compras",
+    titulo: "Compras e entrada de mercadorias",
+    resumo: "Registrar o que chegou do fornecedor, dar entrada no estoque e lançar as contas a pagar.",
+    blocos: [
+      { titulo: "Caminho mais fácil: a partir da nota recebida", passos: [
+        "Fiscal → Notas recebidas. A nota do fornecedor aparece sozinha (veja a seção Fiscal: notas recebidas).",
+        "Abra a nota e clique em Conferir produtos e dar entrada.",
+        "Para cada item, escolha o Produto do estoque correspondente. Na primeira vez, o sistema guarda o Código no fornecedor e nas próximas notas já liga sozinho.",
+        "Conversão: Unidades de estoque por unidade comprada. Ex.: caixa com 12 frascos = 12.",
+        "Confira o Custo, informe Número do lote e Validade se houver, ajuste as Parcelas a pagar e clique em Confirmar compra.",
+      ] },
+      { titulo: "Registrar compra manual (sem nota)", passos: [
+        "Operação → Compras → Registrar compra.",
+        "Escolha o fornecedor (ou Cadastrar fornecedor), o Número do documento e a Data de emissão. Chave da NF-e é opcional.",
+        "Em Adicionar produtos, busque cada produto e informe Quantidade comprada, conversão e Custo por unidade comprada (R$).",
+        "Frete, impostos e outras despesas e Desconto da compra entram no custo dos produtos.",
+        "Em Parcelas a pagar, informe Vencimento e valor de cada parcela (Adicionar parcela para mais de uma).",
+        "Clique em Confirmar compra: o estoque sobe, o custo médio é recalculado e as contas a pagar vão para o Financeiro.",
+      ] },
+      { titulo: "Cancelar uma compra", passos: [
+        "Abra a compra, clique em Cancelar compra e escreva o Motivo.",
+        "Os produtos saem do estoque de novo, as contas a pagar são canceladas e os pagamentos já registrados são estornados automaticamente. Se parte da mercadoria já foi vendida e não há saldo, o sistema avisa.",
+      ] },
+    ],
+  },
 ];

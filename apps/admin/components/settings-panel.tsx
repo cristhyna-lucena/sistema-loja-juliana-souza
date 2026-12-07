@@ -230,7 +230,6 @@ export function SettingsPanel() {
               ["mercadoPago", "Mercado Pago"],
               ["asaas", "Asaas"],
               ["pagarme", "Pagar.me"],
-              ["focus", "Focus NFe"],
               ["sefaz", "SEFAZ direta: notas recebidas (gratuito, certificado A1)"],
               ["nfseNacional", "NFS-e Nacional: emissão de NFS-e direto no Emissor Nacional (gratuito, certificado A1)"],
             ] as const

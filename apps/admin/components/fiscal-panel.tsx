@@ -444,8 +444,7 @@ export function FiscalPanel({
               {modelo === "NFSE" && (
                 <>
                   <label htmlFor="lista-servico">
-                    Código do serviço (NFS-e Nacional: 00.00.00, ex.: 06.03.01;
-                    Focus: 00.00)
+                    Código do serviço (NFS-e Nacional: 00.00.00, ex.: 06.03.01)
                   </label>
                   <input
                     id="lista-servico"

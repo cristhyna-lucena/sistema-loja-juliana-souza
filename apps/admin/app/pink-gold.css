@@ -79,7 +79,7 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .nota-acoes button,.nota-acoes a{white-space:nowrap;margin:0}
 .nota-acoes a{display:inline-flex;align-items:center;min-height:36px;color:#982c53}
 /* Manual do sistema */
-.manual{max-width:980px}
+.manual{max-width:980px}.manual>*+*{margin-top:20px}
 .manual-busca{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow)}
 .manual-busca input{width:100%;margin-top:8px}
 .manual-indice{background:var(--sage);border-radius:var(--radius);padding:20px 26px}
@@ -102,3 +102,16 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .manual-topo{font-size:.9rem;color:var(--accent)}
 @media (max-width:640px){.manual-secao{padding:20px 18px}.manual-indice ol{columns:1}}
 @media print{.app-sidebar,.app-topbar,.mobile-nav-container,.workspace-footer,.manual-busca,.manual-topo,.manual .page-heading button{display:none!important}.manual-secao{box-shadow:none;break-inside:auto}.manual-bloco{break-inside:avoid}}
+/* Login e recuperação de senha: respiro entre botão e links */
+.login-form>button+a,.login-form>a{display:inline-block;margin-top:18px}
+.login-form>button[type=submit]{margin-top:22px}
+.login-form [role=alert],.login-form [role=status]{margin-top:14px}
+@media (max-width:760px){.manual-secao{scroll-margin-top:150px}}
+.recuperacao-shell{min-height:calc(100dvh - 105px);display:grid;place-items:center;padding:40px 18px}
+.recuperacao-card{width:100%;max-width:470px}
+.recuperacao-card h1{margin:8px 0 10px}
+.recuperacao-card .login-form input{width:100%}
+.recuperacao-card .login-form label+input{margin-top:8px}
+.recuperacao-card .login-form input+label{margin-top:16px;display:block}
+.recuperacao-voltar{display:inline-block;margin-top:20px}
+.recuperacao-card h1{font-family:Allura,'Brush Script MT',cursive;color:var(--brand-pink);font-weight:400;font-size:48px;line-height:1.16;letter-spacing:0}

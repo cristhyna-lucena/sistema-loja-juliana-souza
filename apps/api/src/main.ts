@@ -14,6 +14,7 @@ async function bootstrap() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("API_PORT inválida");
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   app.use("/fiscal/recebidas/xml", json({ limit: "2mb" }));
+  app.use("/conteudo-site/imagens", json({ limit: "3500kb" }));
   app.use(json({ limit: "32kb" }));
   app.use((req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
     res.setHeader("X-Content-Type-Options", "nosniff");

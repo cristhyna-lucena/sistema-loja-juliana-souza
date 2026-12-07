@@ -72,3 +72,9 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .panel-main section>*+*{margin-top:14px}
 .panel-main .table-scroll+*,.panel-main *+.table-scroll{margin-top:18px}
 .panel-main label+input,.panel-main label+select,.panel-main label+textarea{margin-top:6px}
+/* Tabela de notas: textos curtos sem quebrar no meio e ações lado a lado, sem a linha de formulário. */
+.nota-ref strong,.nota-ref small{display:block;white-space:nowrap}.nota-ref small{font-size:10px;color:#8d7a83;margin-top:2px}
+.nota-status{white-space:nowrap}
+.nota-acoes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.nota-acoes button,.nota-acoes a{white-space:nowrap;margin:0}
+.nota-acoes a{display:inline-flex;align-items:center;min-height:36px;color:#982c53}

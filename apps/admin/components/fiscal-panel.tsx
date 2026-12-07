@@ -26,6 +26,7 @@ type Emitida = {
   danfeUrl: string | null;
   createdAt: string;
 };
+const modelos: Record<string, string> = { NFCE: "NFC-e", NFE: "NF-e", NFSE: "NFS-e" };
 const status: Record<string, string> = {
   NOVA: "Nova",
   CIENCIA: "Ciência registrada",
@@ -309,15 +310,14 @@ export function FiscalPanel({
               <tbody>
                 {emitidas.data?.itens.map((nota) => (
                   <tr key={nota.id}>
-                    <td>
-                      {nota.modelo}
-                      <br />
-                      {nota.id}
+                    <td className="nota-ref">
+                      <strong>{modelos[nota.modelo] ?? nota.modelo}</strong>
+                      <small>{new Date(nota.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</small>
                     </td>
-                    <td>{status[nota.status] ?? nota.status}</td>
+                    <td className="nota-status">{status[nota.status] ?? nota.status}</td>
                     <td>{nota.mensagem}</td>
                     <td>
-                      <div className="form-actions">
+                      <div className="nota-acoes">
                         <button
                           className="secondary"
                           disabled={action.locked}

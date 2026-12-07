@@ -11,15 +11,14 @@
   "dependencies": {
     "@sistema/shared": "workspace:*",
     "@sistema/ui": "workspace:*",
-    "browser-image-compression": "2.0.2",
     "next": "16.4.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "browser-image-compression": "2.0.2"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "typescript": "7.0.2"
+    "@types/react-dom": "^19.2.0"
   }
 }

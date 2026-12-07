@@ -534,6 +534,9 @@ model ConfiguracaoEmpresa {
   serieNfce Int @default(1)
   /// Próximo número da DPS (NFS-e Nacional, série 1). Reservado de forma atômica a cada emissão.
   proximoNumeroDps Int @default(1)
+  /// Próximo número da NF-e e da NFC-e emitidas direto na SEFAZ (séries serieNfe e serieNfce). Reservados de forma atômica.
+  proximoNumeroNfe Int @default(1)
+  proximoNumeroNfce Int @default(1)
   ambienteFiscal String @default("homologacao")
   versao Int @default(1)
   integracoes Json?

@@ -26,6 +26,16 @@ type Emitida = {
   danfeUrl: string | null;
   createdAt: string;
 };
+// Nomes internos das rotinas vêm da época da Focus; hoje rodam direto na SEFAZ e no Emissor Nacional.
+const operacoes: Record<string, string> = {
+  FOCUS_EMITIR: "Emitir nota",
+  FOCUS_CONSULTAR: "Consultar nota na SEFAZ",
+  FOCUS_CANCELAR: "Cancelar nota",
+  FOCUS_CORRIGIR: "Carta de correção",
+  FOCUS_SINCRONIZAR: "Buscar notas recebidas",
+  FOCUS_MANIFESTAR: "Manifestar nota recebida",
+};
+const modelos: Record<string, string> = { NFCE: "NFC-e", NFE: "NF-e", NFSE: "NFS-e" };
 const status: Record<string, string> = {
   NOVA: "Nova",
   CIENCIA: "Ciência registrada",
@@ -309,17 +319,18 @@ export function FiscalPanel({
               <tbody>
                 {emitidas.data?.itens.map((nota) => (
                   <tr key={nota.id}>
-                    <td>
-                      {nota.modelo}
-                      <br />
-                      {nota.id}
+                    <td className="nota-ref">
+                      <strong>{modelos[nota.modelo] ?? nota.modelo}</strong>
+                      <small>{new Date(nota.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</small>
                     </td>
-                    <td>{status[nota.status] ?? nota.status}</td>
+                    <td className="nota-status">{status[nota.status] ?? nota.status}</td>
                     <td>{nota.mensagem}</td>
                     <td>
-                      <div className="form-actions">
+                      <div className="nota-acoes">
+                        {(nota.status === "PROCESSANDO" || nota.status === "PENDENTE") && (
                         <button
                           className="secondary"
+                          title="Pergunta à SEFAZ se a nota já foi autorizada"
                           disabled={action.locked}
                           onClick={() =>
                             executar(
@@ -331,6 +342,7 @@ export function FiscalPanel({
                         >
                           Consultar
                         </button>
+                        )}
                         <a
                           href={
                             "/api/gestao/fiscal/emitidas/" + nota.id + "/xml"
@@ -510,7 +522,7 @@ export function FiscalPanel({
               <tbody>
                 {jobs.data?.map((job) => (
                   <tr key={job.id}>
-                    <td>{job.tipo.replaceAll("_", " ")}</td>
+                    <td>{operacoes[job.tipo] ?? job.tipo.replaceAll("_", " ")}</td>
                     <td>{status[job.status] ?? job.status}</td>
                     <td>{job.tentativas}</td>
                     <td>

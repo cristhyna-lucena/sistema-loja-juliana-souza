@@ -289,6 +289,17 @@ export class FiscalController {
     response.setHeader("Content-Disposition", 'inline; filename="nfse-' + validId + '.pdf"');
     response.send(pdf);
   }
+  @Get("emitidas/:id/danfe") async danfe(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Res() response: Response,
+  ) {
+    const validId = validar(gestaoId, id);
+    const pdf = await this.service.danfe(req.usuario.empresaId, validId);
+    response.setHeader("Content-Type", "application/pdf");
+    response.setHeader("Content-Disposition", 'inline; filename="danfe-' + validId + '.pdf"');
+    response.send(pdf);
+  }
   @Get("integracoes") jobs(@Req() req: AuthRequest) {
     return this.service.jobs(req.usuario.empresaId);
   }

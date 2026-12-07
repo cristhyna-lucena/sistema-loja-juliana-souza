@@ -2,6 +2,7 @@
 // Distribuição DF-e (notas emitidas contra o CNPJ) e Manifestação do Destinatário.
 // Referências: NT 2014.002 (NFeDistribuicaoDFe) e NT 2012.002 (eventos de manifestação).
 import { readFileSync } from "node:fs";
+import { AUTORIDADES_SEFAZ } from "./icp-brasil";
 import { request } from "node:https";
 import { gunzipSync } from "node:zlib";
 import forge from "node-forge";
@@ -75,6 +76,8 @@ export const enviarSoap: EnvioSoap = (url, acao, envelope, certificado) =>
         // Chave e certificado já extraídos: muitos .pfx de A1 usam cifras antigas que o OpenSSL 3 do Node recusa.
         key: certificado.chavePem,
         cert: certificado.certificadoPem,
+        // Servidores das SEFAZ estaduais usam SSL da ICP-Brasil (fora da lista padrão do Node).
+        ca: AUTORIDADES_SEFAZ,
         timeout: 30000,
         headers: { "Content-Type": `application/soap+xml; charset=utf-8; action="${acao}"` },
       },

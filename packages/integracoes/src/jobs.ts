@@ -1,3 +1,4 @@
+import { ehSefazDireta, processarNotaDireta } from "./nfe-rotinas";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@sistema/db";
 import { FocusClient, type FocusResult } from "./focus";
@@ -284,6 +285,9 @@ export async function processarJob(
     });
     if (notaNacional && ehNfseNacional(notaNacional))
       return processarNfseNacional(db, job, notaNacional, config?.ambienteFiscal ?? "homologacao", payload);
+    // NF-e e NFC-e direto na SEFAZ do estado (sem a Focus).
+    if (notaNacional && ehSefazDireta(notaNacional))
+      return processarNotaDireta(db, job, notaNacional, config?.ambienteFiscal ?? "homologacao", payload);
   }
   const focus = new FocusClient(config?.ambienteFiscal ?? "homologacao");
   if (job.tipo === "FOCUS_SINCRONIZAR") {
@@ -399,16 +403,16 @@ export function startIntegrationWorker(
           referencia: "periodo-" + Math.floor(Date.now() / 7_200_000),
           payload: {},
         });
-      const notas = flags?.focus
-        ? await db.notaEmitida.findMany({
-            where: {
-              empresaId: config.empresaId,
-              status: "PROCESSANDO",
-              updatedAt: { lt: new Date(Date.now() - 600_000) },
-            },
-            take: 100,
-          })
-        : [];
+      // Notas presas em processamento: pela Focus (se ligada) ou as enviadas direto à SEFAZ.
+      const notas = await db.notaEmitida.findMany({
+        where: {
+          empresaId: config.empresaId,
+          status: "PROCESSANDO",
+          updatedAt: { lt: new Date(Date.now() - 600_000) },
+          ...(flags?.focus ? {} : { payload: { path: ["provedor"], equals: "SEFAZ_DIRETA" } }),
+        },
+        take: 100,
+      });
       for (const nota of notas)
         jobs.push({
           empresaId: config.empresaId,

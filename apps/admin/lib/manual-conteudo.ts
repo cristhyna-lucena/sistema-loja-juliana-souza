@@ -1,0 +1,575 @@
+// Conteúdo do manual do sistema (aba "Manual" do painel).
+// Cada seção tem blocos com passos numerados e dicas. Mantenha os nomes de botões iguais aos da tela.
+export type BlocoManual = { titulo: string; texto?: string; passos?: string[]; dicas?: string[]; tabela?: { cabecalho: string[]; linhas: string[][] } };
+export type SecaoManual = { id: string; titulo: string; resumo: string; blocos: BlocoManual[] };
+
+export const MANUAL: SecaoManual[] = [
+  {
+    id: "primeiros-passos",
+    titulo: "Primeiros passos",
+    resumo: "Como entrar, navegar pelo painel e sair com segurança.",
+    blocos: [
+      { titulo: "Entrar no painel", passos: [
+        "Abra painel.julianasouzaoficial.com.br no navegador (computador ou celular).",
+        "Digite o e-mail e a senha do seu usuário e clique em Entrar.",
+        "Esqueceu a senha? Clique em Esqueci minha senha, informe o E-mail cadastrado e clique em Enviar instruções. Abra o e-mail recebido, digite a Nova senha duas vezes e clique em Salvar nova senha.",
+      ] },
+      { titulo: "Conhecer o menu", texto: "No computador o menu fica à esquerda; no celular, logo abaixo do topo. Cada perfil de usuário vê só as áreas que pode usar.", passos: [
+        "Início: resumo do catálogo e atalhos.",
+        "Produtos e Categorias: o catálogo da loja.",
+        "Financeiro, Fiscal e Relatórios: dinheiro, notas fiscais e números do negócio.",
+        "Operação: abre Vendas, Pedidos da loja, Compras, Serviços, Vouchers, Clientes, Fornecedores e Estoque.",
+        "Configurações: dados da empresa, notas fiscais, pagamentos, entrega e usuários (só administrador).",
+        "Manual: esta página.",
+      ] },
+      { titulo: "Botões do topo", passos: [
+        "Buscar produtos: vai direto para a busca do catálogo.",
+        "Atualizar painel (seta circular): recarrega os números da tela sem perder o que está aberto.",
+        "Sair: encerra a sessão. Use sempre em computador compartilhado.",
+      ] },
+      { titulo: "Regras que valem em todas as telas", dicas: [
+        "Campos com borda destacada e a mensagem “Confira os campos destacados” precisam ser corrigidos antes de salvar.",
+        "Tabelas largas podem ser roladas para o lado (“Deslize a tabela para ver todas as colunas”).",
+        "Listas longas têm os botões Anterior e Próxima no fim.",
+        "Se a internet cair no meio de uma operação, aparece o botão Reenviar: clique nele. O sistema não duplica a operação.",
+        "Nada é apagado de verdade: vendas, compras, contas e notas são canceladas ou estornadas, e tudo fica no histórico.",
+      ] },
+    ],
+  },
+  {
+    id: "usuarios",
+    titulo: "Usuários e permissões",
+    resumo: "Cadastrar quem usa o sistema e o que cada pessoa pode fazer.",
+    blocos: [
+      { titulo: "Perfis de acesso", tabela: { cabecalho: ["Perfil", "O que pode fazer"], linhas: [
+        ["Administrador", "Tudo, inclusive Configurações e usuários."],
+        ["Operador", "Catálogo, estoque, vendas, pedidos, compras, serviços, vouchers, clientes e fornecedores. Não vê Financeiro, Fiscal, Relatórios nem Configurações."],
+        ["Contadora", "Financeiro, Fiscal (inclusive exportar XMLs) e Relatórios. Não mexe no catálogo nem na operação."],
+      ] } },
+      { titulo: "Cadastrar um usuário", passos: [
+        "Menu Configurações → role até Usuários e permissões.",
+        "Preencha Nome do usuário, E-mail do usuário e Senha inicial (mínimo de 12 caracteres).",
+        "Escolha o Perfil do usuário e deixe marcado Usuário ativo.",
+        "Clique em Salvar usuário e passe o e-mail e a senha inicial para a pessoa. Ela pode trocar a senha pelo Esqueci minha senha, na tela de entrada.",
+      ] },
+      { titulo: "Editar ou bloquear", passos: [
+        "Na tabela de usuários, clique em Editar usuário.",
+        "Para bloquear o acesso de quem saiu da loja, desmarque Usuário ativo e salve. O histórico do que a pessoa fez continua guardado.",
+      ] },
+    ],
+  },
+  {
+    id: "configuracoes",
+    titulo: "Configurações da empresa",
+    resumo: "Dados da loja, notas fiscais, pagamentos online e entrega. Só o administrador acessa.",
+    blocos: [
+      { titulo: "Dados da empresa e endereço", passos: [
+        "Menu Configurações.",
+        "Confira Nome da loja, Razão social, CNPJ sem pontuação, Inscrição estadual, E-mail e Telefone.",
+        "No endereço, preencha CEP de origem (sem pontuação), Logradouro, Número, Bairro, Cidade e o Código IBGE do município (Vera/MT = 5108501).",
+        "Clique em Salvar configurações.",
+      ], dicas: ["Esses dados saem impressos nas notas fiscais e no cálculo do frete. Só altere se a empresa mudar de fato (ex.: mudança de endereço registrada na Junta e na SEFAZ)."] },
+      { titulo: "Parte Fiscal", passos: [
+        "Regime tributário: Simples Nacional.",
+        "Ambiente fiscal: Produção (notas com valor real). Homologação é só para testes e não vale como nota.",
+        "Série NF-e e Série NFC-e: normalmente 1.",
+        "Próximo número da NF-e / NFC-e / DPS (NFS-e): o número que a próxima nota vai usar. O sistema avança sozinho a cada nota e não deixa voltar para trás.",
+        "SEFAZ direta: notas recebidas deve ficar ligado: é o que busca, de graça, as notas emitidas contra o CNPJ da loja.",
+      ], dicas: ["Só mexa na numeração se a contadora pedir (ex.: notas emitidas antes em outro sistema). Pular números sem necessidade obriga a inutilizar a faixa na SEFAZ."] },
+      { titulo: "Pagamentos e integrações", passos: [
+        "Escolha a Conta financeira dos recebimentos online: é onde caem os pagamentos feitos no site.",
+        "Mercado Pago e Pagar.me mostram Credenciais configuradas ou Credenciais pendentes. As chaves são instaladas pelo suporte técnico, nunca digitadas aqui.",
+      ] },
+      { titulo: "Entrega", passos: [
+        "Oferecer Correios: liga o cálculo de frete dos Correios no site (precisa das credenciais dos Correios configuradas pelo suporte).",
+        "Oferecer frete grátis e Valor mínimo para frete grátis (R$): acima desse valor de compra o frete sai de graça.",
+        "Clique em Salvar configurações.",
+      ] },
+    ],
+  },
+  {
+    id: "categorias",
+    titulo: "Categorias",
+    resumo: "Grupos que organizam os produtos no painel e na loja online.",
+    blocos: [
+      { titulo: "Criar uma categoria", passos: [
+        "Menu Categorias → Nova categoria.",
+        "Digite o nome (ex.: Capilares, Skincare, Kits) e, se quiser, uma descrição.",
+        "Deixe marcado Categoria ativa e clique em Salvar categoria.",
+      ] },
+      { titulo: "Editar ou desativar", passos: [
+        "Na lista, use Buscar categoria e clique em Editar.",
+        "Para tirar de uso sem perder o histórico, desmarque Categoria ativa e salve.",
+      ], dicas: ["Crie as categorias antes dos produtos: fica mais rápido cadastrar o catálogo."] },
+    ],
+  },
+  {
+    id: "produtos",
+    titulo: "Produtos",
+    resumo: "Cadastrar, editar e desativar os itens que a loja vende ou usa nos atendimentos.",
+    blocos: [
+      { titulo: "Cadastrar um produto", passos: [
+        "Menu Produtos → Novo produto.",
+        "Nome: como a cliente vai ver (ex.: Sérum Lumine 30 ml).",
+        "SKU: código interno único (ex.: LUM-SER-30). Pode ser o código do fornecedor.",
+        "Preço de venda (R$).",
+        "Tipo: Revenda (vendido para a cliente), Insumo (usado nos atendimentos) ou Revenda e insumo.",
+        "Unidade: UN, ML, G, L ou KG. Produto vendido por peça é UN.",
+        "Custo de compra de referência (R$): quanto você paga ao fornecedor (o custo médio real é calculado pelo estoque).",
+        "Estoque mínimo: abaixo desse saldo o produto aparece em Alertas de estoque.",
+        "Categoria e Descrição (aparece na página do produto no site).",
+        "Deixe Produto ativo marcado e clique em Salvar produto.",
+      ] },
+      { titulo: "Depois de salvar", texto: "Abra o produto de novo (Produtos → Editar). Aparecem três partes extras: Fotos do produto, Dados fiscais e loja online, e o botão Gerenciar estoque. Veja as seções seguintes deste manual." },
+      { titulo: "Buscar, editar e desativar", passos: [
+        "Em Produtos, digite nome ou SKU na busca e use o filtro Status (Todos, Ativos, Inativos).",
+        "Clique em Editar para mudar preço, descrição ou categoria.",
+        "Produto que não será mais vendido: desmarque Produto ativo. Ele some do site e das vendas, mas o histórico continua.",
+      ], dicas: ["Se aparecer aviso de que outra pessoa alterou o cadastro, clique em Recarregar cadastro e faça a mudança de novo."] },
+    ],
+  },
+  {
+    id: "fotos",
+    titulo: "Fotos dos produtos (como subir imagens)",
+    resumo: "Enviar, ordenar, trocar e remover as fotos que aparecem no site.",
+    blocos: [
+      { titulo: "Enviar fotos", passos: [
+        "Salve o produto primeiro. Depois abra Produtos → Editar no produto.",
+        "Na parte GALERIA / Fotos do produto, escreva a Descrição das novas fotos (ex.: “Frasco do Sérum Lumine 30 ml, frente”). Ela é lida por quem usa leitor de tela e ajuda o Google.",
+        "Arraste as fotos para a área indicada ou clique em Adicionar fotos e escolha no computador ou no celular (pode tirar a foto na hora).",
+        "Acompanhe a barra Progresso do envio. Aparece “Processando foto…” e, em segundos, “Foto pronta”.",
+        "Se algo falhar, clique em Atualizar galeria ou envie de novo.",
+      ] },
+      { titulo: "Organizar a galeria", passos: [
+        "Tornar principal: escolhe a foto que aparece no card do catálogo e no topo da página do produto.",
+        "Setas ↑ e ↓: mudam a ordem das demais fotos.",
+        "Ampliar foto: mostra a Pré-visualização em três tamanhos: Card do catálogo, Página do produto e Zoom. Use para conferir o enquadramento antes de publicar.",
+        "Salvar descrição: corrige o texto de uma foto já enviada.",
+        "Trocar arquivo: substitui a imagem mantendo a posição na galeria.",
+        "Remover foto: tira do site. Dá para usar Restaurar foto por até sete dias.",
+      ] },
+    ],
+  },
+  {
+    id: "imagens-site",
+    titulo: "Imagens do site: tamanho, formato e onde cada uma aparece",
+    resumo: "Características das imagens para o site ficar bonito e rápido.",
+    blocos: [
+      { titulo: "Regras do sistema para as fotos de produto", tabela: { cabecalho: ["Item", "Regra"], linhas: [
+        ["Formatos aceitos", "JPG, PNG, WebP ou HEIC (foto do iPhone)."],
+        ["Tamanho do arquivo", "Até 15 MB por foto."],
+        ["Resolução máxima", "Até 40 megapixels."],
+        ["Quantidade", "Até 8 fotos por produto."],
+        ["Formato final", "Quadrado (1:1). Foto retangular é encaixada no quadrado com faixas brancas nas laterais ou em cima e embaixo."],
+        ["Fundo", "Transparência do PNG vira fundo branco."],
+        ["Giro", "O sistema corrige sozinho foto de celular que fica deitada."],
+      ] } },
+      { titulo: "Tamanho ideal para enviar", texto: "Envie foto quadrada de 2048 × 2048 pixels (mínimo recomendado: 1200 × 1200). O sistema gera sozinho as versões menores e leves (WebP e AVIF). Foto menor que 1024 px fica borrada no zoom.", dicas: [
+        "Produto centralizado, ocupando cerca de 80% do quadro, com um pouco de respiro nas bordas.",
+        "Fundo branco ou rosado bem claro e liso: combina com o site e com as faixas brancas automáticas.",
+        "Luz natural ou difusa, sem sombra forte e sem reflexo no frasco.",
+        "Nada de texto, preço, marca d’água ou moldura na foto: o site já mostra nome e preço.",
+        "Mesmo enquadramento e mesmo fundo em todos os produtos deixa o catálogo uniforme.",
+        "Primeira foto (principal) de frente; as outras: verso com rótulo, textura, produto em uso, kit aberto.",
+      ] },
+      { titulo: "Onde cada versão aparece", tabela: { cabecalho: ["Versão gerada", "Largura", "Onde aparece"], linhas: [
+        ["Miniatura", "160 px", "Listas do painel e miniaturas da galeria."],
+        ["Card", "480 px", "Cards do catálogo, destaques e busca do site."],
+        ["Produto", "1024 px", "Imagem grande da página do produto."],
+        ["Zoom", "2048 px", "Quando a cliente amplia a foto."],
+        ["Compartilhamento", "1024 px (JPG)", "Prévia quando o link do produto é enviado no WhatsApp, Instagram e Facebook."],
+      ] } },
+      { titulo: "Imagens fixas do site", texto: "O logo, a imagem de abertura (topo da página inicial), as faixas das linhas (Sakura Essencial Care, Ritual dos Cachos etc.) e os ícones fazem parte do visual do site e não são trocados pelo painel. Para mudar alguma delas, envie a nova imagem ao suporte técnico.", dicas: [
+        "Logo: arquivo horizontal com fundo transparente (PNG ou SVG), por volta de 1100 × 260 px.",
+        "Imagem de abertura: pelo menos 1100 × 1030 px, assunto centralizado.",
+        "Ícone da aba do navegador (favicon): quadrado, 512 × 512 px.",
+      ] },
+    ],
+  },
+  {
+    id: "dados-fiscais",
+    titulo: "Dados fiscais do produto e publicação na loja",
+    resumo: "O que o produto precisa ter para sair na nota fiscal e aparecer no site.",
+    blocos: [
+      { titulo: "Preencher os dados fiscais", passos: [
+        "Produtos → Editar → parte Dados fiscais e loja online.",
+        "NCM (8 dígitos): vem na nota do fornecedor ou com a contadora. Ex.: cosmético capilar costuma ser 3305.xx.xx.",
+        "CFOP de venda: 5102 para mercadoria comprada para revenda vendida dentro de MT; CFOP interestadual: 6102 (venda para outro estado).",
+        "CSOSN (Simples Nacional): normalmente 102. Use o que a contadora indicar.",
+        "Origem fiscal do produto (0 a 8): 0 = nacional; 1 ou 2 = importado.",
+        "CEST e Código de barras (EAN), se o produto tiver.",
+        "CST PIS e CST Cofins: no Simples, normalmente 49 (ou o que a contadora indicar). Alíquotas ficam zeradas.",
+        "Campos IBS/CBS são da reforma tributária: deixe em branco até a contadora orientar.",
+        "Clique em Salvar dados fiscais e publicação.",
+      ], dicas: ["Sem NCM, CFOP e CSOSN o produto não sai em NFC-e nem em NF-e. Peça a lista à contadora uma vez e preencha todos os produtos."] },
+      { titulo: "Publicar no site", passos: [
+        "Na mesma parte, preencha os Dados de entrega: Peso em gramas, Altura, Largura e Comprimento em cm do produto embalado (usados no frete dos Correios).",
+        "Endereço do produto na loja: o final do link (ex.: serum-lumine-30ml). Use letras minúsculas e hífen.",
+        "Marque Publicar produto na loja e salve. Para tirar do site, desmarque e salve.",
+      ], dicas: ["Aparece no site o produto ativo, do tipo Revenda (ou Revenda e insumo) e com Publicar produto na loja marcado. Insumo nunca aparece. Sem saldo em estoque ele aparece, mas não dá para comprar. Publique só depois de pôr pelo menos uma foto."] },
+    ],
+  },
+  {
+    id: "estoque",
+    titulo: "Estoque",
+    resumo: "Saldos, lotes, validade, entradas, saídas, ajustes e alertas.",
+    blocos: [
+      { titulo: "Ver o estoque de um produto", passos: [
+        "Menu Operação → Estoque (ou, na lista de produtos, Gerenciar estoque).",
+        "Aparecem Saldo total, Saldo por lote, Custo médio atual, Valor em estoque e o Histórico de movimentações.",
+      ] },
+      { titulo: "Cadastrar um lote (produtos com validade)", passos: [
+        "Na tela de estoque do produto, parte Cadastrar lote.",
+        "Digite o Número do lote (vem impresso na embalagem) e a Validade (opcional).",
+        "Clique para cadastrar. Depois registre a entrada nesse lote.",
+      ] },
+      { titulo: "Registrar entrada, saída ou ajuste", passos: [
+        "Parte Registrar movimentação → Tipo de movimento: Entrada, Saída ou Ajuste.",
+        "Entrada: informe a quantidade e o Custo unitário da entrada (R$). Sem custo, o custo médio fica pendente.",
+        "Saída: perda, quebra, uso próprio, brinde. Escolha o lote: a saída usa só o saldo dele.",
+        "Ajuste: corrige o saldo depois de uma contagem física.",
+        "Escreva o Motivo da movimentação (mínimo três letras) e confirme.",
+      ], dicas: ["Vendas e compras já movimentam o estoque sozinhas. Use a movimentação manual só para o que não passou por venda ou compra."] },
+      { titulo: "Desfazer uma movimentação", passos: [
+        "No Histórico de movimentações, clique em Estornar na linha errada.",
+        "Escreva o Motivo do estorno e clique em Confirmar estorno. A movimentação original continua no histórico, com o estorno ao lado.",
+      ] },
+      { titulo: "Alertas de estoque", passos: [
+        "Em Estoque ou Produtos, clique em Alertas de estoque.",
+        "Filtre por Tipo de alerta: Reposição (saldo no mínimo ou abaixo), Vencidos ou A vencer (escolha o Prazo de validade).",
+        "Clique em Gerenciar estoque para agir em cada produto.",
+      ] },
+    ],
+  },
+  {
+    id: "clientes-fornecedores",
+    titulo: "Clientes e fornecedores",
+    resumo: "Cadastros de quem compra e de quem vende para a loja.",
+    blocos: [
+      { titulo: "Cadastrar cliente", passos: [
+        "Operação → Clientes → novo cadastro.",
+        "Nome é obrigatório. CPF/CNPJ, E-mail e Telefone são opcionais, mas o CPF/CNPJ é necessário para pôr o nome da cliente na nota.",
+        "Deixe Cliente ativo marcado e clique em Salvar.",
+      ], dicas: [
+        "Para emitir NF-e (venda com entrega), a cliente precisa ter CPF/CNPJ e endereço completo.",
+        "Quem compra pelo site é cadastrada automaticamente.",
+        "Também dá para cadastrar a cliente na hora da venda, pelo botão Cadastrar cliente.",
+      ] },
+      { titulo: "Cadastrar fornecedor", passos: [
+        "Operação → Fornecedores → novo cadastro.",
+        "Informe Nome e o CPF/CNPJ do fornecedor (é ele que liga as notas recebidas ao cadastro), além de E-mail e Telefone.",
+        "Salve. Fornecedores das notas recebidas pela SEFAZ podem ser cadastrados direto na tela da nota.",
+      ] },
+    ],
+  },
+  {
+    id: "compras",
+    titulo: "Compras e entrada de mercadorias",
+    resumo: "Registrar o que chegou do fornecedor, dar entrada no estoque e lançar as contas a pagar.",
+    blocos: [
+      { titulo: "Caminho mais fácil: a partir da nota recebida", passos: [
+        "Fiscal → Notas recebidas. A nota do fornecedor aparece sozinha (veja a seção Fiscal: notas recebidas).",
+        "Abra a nota e clique em Conferir produtos e dar entrada.",
+        "Para cada item, escolha o Produto do estoque correspondente. Na primeira vez, o sistema guarda o Código no fornecedor e nas próximas notas já liga sozinho.",
+        "Conversão: Unidades de estoque por unidade comprada. Ex.: caixa com 12 frascos = 12.",
+        "Confira o Custo, informe Número do lote e Validade se houver, ajuste as Parcelas a pagar e clique em Confirmar compra.",
+      ] },
+      { titulo: "Registrar compra manual (sem nota)", passos: [
+        "Operação → Compras → Registrar compra.",
+        "Escolha o fornecedor (ou Cadastrar fornecedor), o Número do documento e a Data de emissão. Chave da NF-e é opcional.",
+        "Em Adicionar produtos, busque cada produto e informe Quantidade comprada, conversão e Custo por unidade comprada (R$).",
+        "Frete, impostos e outras despesas e Desconto da compra entram no custo dos produtos.",
+        "Em Parcelas a pagar, informe Vencimento e valor de cada parcela (Adicionar parcela para mais de uma).",
+        "Clique em Confirmar compra: o estoque sobe, o custo médio é recalculado e as contas a pagar vão para o Financeiro.",
+      ] },
+      { titulo: "Cancelar uma compra", passos: [
+        "Abra a compra, clique em Cancelar compra e escreva o Motivo.",
+        "Os produtos saem do estoque de novo, as contas a pagar são canceladas e os pagamentos já registrados são estornados automaticamente. Se parte da mercadoria já foi vendida e não há saldo, o sistema avisa.",
+      ] },
+    ],
+  },
+  {
+    id: "vendas",
+    titulo: "Vendas no balcão",
+    resumo: "Registrar a venda, receber, parcelar e cancelar. A venda baixa o estoque e lança o dinheiro no Financeiro.",
+    blocos: [
+      { titulo: "Fazer uma venda", passos: [
+        "Operação → Vendas → Nova venda.",
+        "Em Escolher produtos, busque pelo nome ou SKU e clique em Adicionar. Ajuste a quantidade de cada item em Itens da venda.",
+        "Em Cliente e pagamento, busque a cliente (nome, CPF/CNPJ ou e-mail) ou deixe Consumidor não identificado. Não tem cadastro? Cadastrar cliente.",
+        "Desconto da venda (R$), se houver.",
+        "Condição de pagamento: Receber total agora, Receber parte agora ou Receber depois (com Vencimento do saldo).",
+        "Escolha a Conta financeira (Caixa, Banco…) e a Forma de pagamento: Dinheiro, Pix, Cartão de crédito, Cartão de débito, Transferência ou Boleto.",
+        "Marque Confirmei o recebimento do valor informado e clique em Confirmar venda.",
+      ], dicas: [
+        "Venda com saldo a receber exige cliente identificada.",
+        "Se o preço de um produto mudou enquanto a venda estava aberta, clique em Atualizar preços.",
+        "Depois de confirmar, emita a NFC-e em Fiscal (veja Emitir nota fiscal).",
+      ] },
+      { titulo: "Receber depois ou em partes", passos: [
+        "Operação → Vendas → abra a venda (busque pelo número ou filtre por Status da venda).",
+        "Em Registrar recebimento, informe o Valor do recebimento, a conta e a forma, marque Confirmei que este valor foi recebido e salve.",
+        "Para dividir o saldo em várias datas: Parcelas da venda → Parcelar saldo da venda → Adicionar parcela → Confirmar parcelas da venda. Cada parcela vira uma conta a receber no Financeiro.",
+      ] },
+      { titulo: "Cancelar uma venda", passos: [
+        "Abra a venda → Cancelar venda.",
+        "Escreva o Motivo do cancelamento e clique em Confirmar cancelamento da venda.",
+        "Os produtos voltam ao estoque e os recebimentos são estornados. Devolva o dinheiro à cliente pelo mesmo meio.",
+      ], dicas: ["Se a venda já tem nota fiscal autorizada, cancele também a nota em Fiscal → Notas emitidas."] },
+    ],
+  },
+  {
+    id: "pedidos",
+    titulo: "Pedidos da loja online",
+    resumo: "Acompanhar as compras feitas no site, do pagamento à entrega.",
+    blocos: [
+      { titulo: "Situações de um pedido", tabela: { cabecalho: ["Situação", "O que significa"], linhas: [
+        ["Aguardando pagamento", "A cliente fechou o pedido e o pagamento ainda não foi aprovado."],
+        ["Pago", "Pagamento aprovado: emita a nota e separe o produto."],
+        ["Nota emitida", "A nota fiscal do pedido foi autorizada; falta enviar."],
+        ["Enviado", "Envio registrado com código de rastreio."],
+        ["Entregue", "Pedido entregue à cliente."],
+        ["Expirado", "O pagamento não foi feito no prazo e o pedido foi encerrado."],
+        ["Cancelado / Reembolso", "Pedido cancelado; acompanhe Reembolso pendente, solicitado e Reembolsado."],
+      ] } },
+      { titulo: "Atender um pedido pago", passos: [
+        "Operação → Pedidos da loja → abra o pedido (busque por número ou cliente).",
+        "Clique em Emitir e acompanhar nota fiscal para emitir a NF-e da venda com entrega.",
+        "Etiqueta dos Correios: informe o Código do serviço contratado, clique em Gerar etiqueta e depois em Baixar etiqueta em PDF para imprimir.",
+        "Embale, poste e clique em Registrar envio, informando o Código de rastreio, e em Confirmar envio. A cliente consegue acompanhar o Rastreamento.",
+        "Ver venda e recebimentos mostra o pagamento lançado no Financeiro.",
+      ] },
+      { titulo: "Cancelar um pedido", passos: [
+        "Abra o pedido → Cancelar pedido → escreva o Motivo do cancelamento → Confirmar cancelamento do pedido.",
+        "Se já estava pago, o reembolso é pedido ao meio de pagamento; acompanhe a situação até Reembolsado.",
+      ] },
+    ],
+  },
+  {
+    id: "servicos",
+    titulo: "Serviços e vouchers",
+    resumo: "Procedimentos da estética: cadastro, venda em voucher, atendimento e consumo de insumos.",
+    blocos: [
+      { titulo: "Cadastrar um serviço", passos: [
+        "Operação → Serviços → Cadastrar serviço.",
+        "Nome, Preço (R$), Duração em minutos e Descrição.",
+        "Validade do voucher em dias: prazo para a cliente usar o serviço comprado.",
+        "Dados para a NFS-e: Item da lista de serviços (00.00) e Alíquota ISS (%), informados pela contadora. Código municipal é opcional.",
+        "Ficha de insumos: busque os produtos do tipo Insumo usados em cada atendimento e a quantidade (ex.: 10 ML de máscara). Eles saem do estoque quando o atendimento é registrado.",
+        "Publicar serviço na loja: mostra o serviço no site.",
+        "Deixe Ativo e clique em Salvar serviço.",
+      ] },
+      { titulo: "Vender um serviço (voucher)", passos: [
+        "Operação → Vouchers (ou Serviços → Vender e acompanhar vouchers).",
+        "Em Vender serviço, escolha o serviço, a Cliente e o Vencimento da conta a receber.",
+        "Clique em Gerar voucher e conta a receber. O voucher recebe um Código e a cobrança vai para o Financeiro, onde você registra o pagamento.",
+      ] },
+      { titulo: "Registrar o atendimento", passos: [
+        "Em Vouchers, busque pelo código ou serviço.",
+        "Clique em Registrar atendimento e depois em Confirmar atendimento e consumir insumos. O voucher fica Atendido e os insumos saem do estoque.",
+        "Para emitir a nota do serviço, vá em Fiscal → Emitir nota fiscal → NFS-e de serviço.",
+      ] },
+      { titulo: "Cancelar um voucher", passos: [
+        "Clique em Cancelar voucher, escreva o Motivo ou observação e confirme em Cancelar voucher e estornar operações.",
+        "A conta a receber é cancelada e os recebimentos são estornados.",
+      ], dicas: ["Voucher não usado até a validade fica Expirado."] },
+    ],
+  },
+  {
+    id: "financeiro",
+    titulo: "Financeiro",
+    resumo: "Caixa, contas a pagar e receber, contas financeiras, transferências e fechamento do caixa.",
+    blocos: [
+      { titulo: "As três áreas do Financeiro", tabela: { cabecalho: ["Área", "Para que serve"], linhas: [
+        ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual."],
+        ["Pagar e receber", "Contas a pagar (fornecedores, aluguel, luz) e a receber (vendas a prazo, vouchers, parcelas)."],
+        ["Contas financeiras", "Onde o dinheiro fica: Caixa (dinheiro da loja) e Banco (conta bancária, Pix, maquininha)."],
+      ] } },
+      { titulo: "Criar uma conta financeira", passos: [
+        "Financeiro → Contas financeiras.",
+        "Nome da conta financeira (ex.: Caixa da loja, Banco Inter, Maquininha) e Tipo: Caixa ou Banco.",
+        "Deixe Conta ativa e salve. Ela passa a aparecer nas vendas e baixas.",
+      ] },
+      { titulo: "Lançar uma conta a pagar ou a receber", passos: [
+        "Financeiro → Nova conta a pagar ou receber.",
+        "Tipo da nova conta: A pagar ou A receber.",
+        "Valor da conta (R$), Descrição, Vencimento e, se quiser, Categoria financeira e o fornecedor ou cliente.",
+        "Clique em Salvar conta a pagar ou receber.",
+      ] },
+      { titulo: "Pagar ou receber (dar baixa)", passos: [
+        "Em Pagar e receber, filtre por tipo e situação (Em aberto, Parcial, Atrasada) e clique em Abrir conta.",
+        "Em Registrar pagamento ou Registrar recebimento, informe Valor da baixa, Data da baixa, conta financeira e forma. Taxa do recebimento é a tarifa da maquininha, se houver.",
+        "Marque a confirmação e clique em Registrar baixa. Pode baixar em partes.",
+        "Errou? No Histórico de lançamentos clique em Estornar lançamento e informe o motivo.",
+        "Para cancelar uma conta, estorne antes as baixas e clique em Cancelar conta.",
+      ] },
+      { titulo: "Conferência financeira", texto: "Financeiro → Conferência financeira reúne as rotinas de controle:", passos: [
+        "Transferir entre contas: ex.: depositar o dinheiro do caixa no banco. Escolha origem, destino, valor, data e motivo e clique em Registrar transferência.",
+        "Conferir e fechar caixa: no fim do dia, informe o Dinheiro contado (R$). O sistema mostra Esperado, Contado e Diferença.",
+        "Conciliar com extrato: marque os lançamentos que conferem com o extrato do banco (Referência do extrato).",
+        "Parcelar saldo de conta manual: divide uma conta em aberto em várias parcelas.",
+        "Categorias financeiras: crie categorias de Despesa e Receita (ex.: Aluguel, Energia, Venda de serviços) para os relatórios.",
+      ] },
+    ],
+  },
+  {
+    id: "emitir-nota",
+    titulo: "Fiscal: emitir nota fiscal (NFC-e, NF-e e NFS-e)",
+    resumo: "As notas vão direto para a SEFAZ de MT (produtos) e para o emissor nacional (serviços), com o certificado digital da loja.",
+    blocos: [
+      { titulo: "Qual nota usar", tabela: { cabecalho: ["Modelo", "Quando usar", "Vem de"], linhas: [
+        ["NFC-e de venda no balcão", "Venda de produto para consumidor na loja (o “cupom fiscal”).", "Uma venda confirmada"],
+        ["NF-e de venda com entrega", "Venda enviada pelos Correios, venda para empresa (CNPJ) ou para outro estado.", "Uma venda confirmada"],
+        ["NFS-e de serviço", "Procedimento de estética (serviço).", "Um voucher de serviço"],
+      ] } },
+      { titulo: "Antes da primeira nota (uma vez só)", dicas: [
+        "Todos os produtos vendidos precisam de NCM, CFOP e CSOSN (veja Dados fiscais do produto).",
+        "Para NF-e, a cliente precisa de CPF/CNPJ e endereço completo.",
+        "Para NFS-e, peça à contadora o código de tributação nacional do serviço (formato 00.00.00, ex.: 06.03.01).",
+        "A emissão de NF-e (modelo 55) precisa estar liberada (credenciada) na SEFAZ-MT para o CNPJ. A NFC-e já está liberada.",
+      ] },
+      { titulo: "Emitir", passos: [
+        "Primeiro registre e confirme a venda (ou gere o voucher do serviço).",
+        "Menu Fiscal → parte Emitir nota fiscal.",
+        "Modelo: escolha NFC-e, NF-e ou NFS-e.",
+        "Venda (ou Voucher de serviço): escolha na lista (aparecem as vendas confirmadas e os vouchers ativos mais recentes, pelo número e nome da cliente).",
+        "Na NFS-e, preencha também o Código do serviço (NFS-e Nacional).",
+        "Clique em Solicitar emissão. A mensagem “Solicitação enviada para a fila” aparece e em poucos segundos a nota fica Autorizada em Notas emitidas.",
+      ], dicas: [
+        "Clique em Atualizar notas para ver a situação mais recente.",
+        "Pedidos do site: dá para emitir pelo próprio pedido, em Emitir e acompanhar nota fiscal.",
+        "A numeração é automática e segue a sequência configurada em Configurações.",
+      ] },
+      { titulo: "Situações da nota", tabela: { cabecalho: ["Situação", "O que fazer"], linhas: [
+        ["Na fila", "Aguarde alguns segundos e clique em Atualizar notas."],
+        ["Em processamento", "A SEFAZ ainda não respondeu. Use Consultar para perguntar de novo (o sistema também pergunta sozinho depois de 10 minutos)."],
+        ["Autorizada", "Nota válida. Entregue o DANFE à cliente."],
+        ["Requer revisão", "A SEFAZ recusou. Leia a coluna Retorno (ex.: NCM inválido, CPF errado), corrija o cadastro e emita de novo."],
+        ["Cancelada", "Nota cancelada na SEFAZ; não vale mais."],
+      ] } },
+    ],
+  },
+  {
+    id: "notas-emitidas",
+    titulo: "Fiscal: notas emitidas, DANFE, cancelamento e correção",
+    resumo: "Imprimir, enviar, consultar, cancelar e corrigir notas já emitidas.",
+    blocos: [
+      { titulo: "Ver e entregar a nota", passos: [
+        "Fiscal → Notas emitidas. Cada linha mostra Modelo e referência, Situação, Retorno e Documentos e ações.",
+        "Abrir DANFE: abre o PDF para imprimir ou enviar por WhatsApp/e-mail (NFC-e sai em formato de cupom com QR Code; NF-e em folha A4).",
+        "Baixar XML: o arquivo oficial da nota. Guarde-o: a lei exige por 5 anos (o sistema já guarda também).",
+      ] },
+      { titulo: "Para que serve o Consultar", texto: "Aparece só em nota Na fila ou Em processamento. Pergunta à SEFAZ se a nota já foi autorizada, útil quando a internet ou a SEFAZ caiu no meio da emissão. Nota já autorizada não precisa de consulta." },
+      { titulo: "Cancelar uma nota", passos: [
+        "Na nota Autorizada, clique em Cancelar.",
+        "Escreva a Justificativa (mínimo 15 letras, ex.: “Venda cancelada a pedido da cliente”) e clique em Enviar solicitação.",
+        "A situação muda para Cancelada.",
+      ], dicas: ["Cancele o quanto antes: a NF-e pode ser cancelada em até 24 horas e a NFC-e tem prazo ainda menor. Passou do prazo, fale com a contadora (pode ser preciso nota de devolução)."] },
+      { titulo: "Carta de correção (só NF-e)", passos: [
+        "Na NF-e autorizada, clique em Carta de correção.",
+        "Escreva o Texto da correção (mínimo 15 letras) e clique em Enviar solicitação.",
+      ], dicas: ["A carta corrige dados como endereço ou descrição. Não corrige valor, quantidade, preço, CPF/CNPJ nem data: nesses casos cancele e emita outra."] },
+    ],
+  },
+  {
+    id: "notas-recebidas",
+    titulo: "Fiscal: notas recebidas dos fornecedores",
+    resumo: "As notas emitidas contra o CNPJ da loja chegam sozinhas da SEFAZ, de graça, pelo certificado digital.",
+    blocos: [
+      { titulo: "Como as notas chegam", passos: [
+        "O sistema pergunta à SEFAZ a cada 2 horas se há notas novas contra o CNPJ da loja.",
+        "Para buscar na hora, vá em Fiscal → Notas recebidas → Buscar notas recebidas. Se clicar várias vezes seguidas, a SEFAZ bloqueia novas buscas por 1 hora: espere e tente depois.",
+        "A SEFAZ guarda as notas por cerca de 90 dias; notas mais antigas só pelo XML do fornecedor (veja Importar XML).",
+      ] },
+      { titulo: "Manifestar ciência e dar entrada", passos: [
+        "Nota com resumo apenas (situação Nova): clique em Manifestar ciência. É o aviso à SEFAZ de que a loja conhece a nota, e libera o XML completo. A situação muda para Ciência registrada.",
+        "Depois de alguns minutos o XML completo chega. Abra a nota e clique em Conferir produtos e dar entrada (veja Compras).",
+        "Com a entrada feita, a nota fica Entrada registrada e o botão Ver entrada (ou Ver compra registrada) abre a compra.",
+      ] },
+      { titulo: "Importar XML recebido por e-mail", passos: [
+        "Fiscal → Notas recebidas → Importar XML de NF-e recebida.",
+        "Em Arquivo XML completo, escolha o arquivo .xml que o fornecedor mandou (até 1,9 MB) e clique em Importar XML.",
+        "Confira os itens e dê entrada normalmente.",
+      ] },
+    ],
+  },
+  {
+    id: "contadora-fila",
+    titulo: "Fiscal: XMLs para a contadora e fila de integrações",
+    resumo: "Fechamento do mês e acompanhamento do que o sistema enviou para a SEFAZ.",
+    blocos: [
+      { titulo: "Mandar os XMLs do mês para a contadora", passos: [
+        "Fiscal → Exportar XMLs para a contadora.",
+        "Escolha o Mês de emissão e clique em Baixar XMLs do mês. Sai um arquivo .zip com o XML de todas as notas emitidas pela loja naquele mês. Avise à contadora quais foram canceladas (a lista está em Notas emitidas).",
+        "Envie o .zip para a contadora. Se ela tiver usuário de perfil Contadora, ela mesma pode baixar.",
+      ] },
+      { titulo: "Fila de integrações", texto: "Mostra cada pedido que o sistema fez a SEFAZ e ao emissor de NFS-e, com Operação, Situação e Tentativas. Os nomes das operações:", tabela: { cabecalho: ["Operação", "O que é"], linhas: [
+        ["Emitir nota", "Envio de uma NFC-e, NF-e ou NFS-e."],
+        ["Consultar nota na SEFAZ", "Pergunta se a nota foi autorizada."],
+        ["Cancelar nota", "Pedido de cancelamento."],
+        ["Carta de correção", "Envio de carta de correção da NF-e."],
+        ["Buscar notas recebidas", "Busca automática ou manual das notas dos fornecedores."],
+        ["Manifestar nota recebida", "Ciência da nota de fornecedor."],
+      ] }, dicas: [
+        "Concluído: deu certo. Na fila / Em processamento: aguarde.",
+        "Requer revisão: deu erro. Leia a mensagem; se foi queda de internet ou da SEFAZ, clique em Reenviar integração.",
+        "O sistema tenta de novo sozinho algumas vezes antes de mostrar erro.",
+      ] },
+    ],
+  },
+  {
+    id: "relatorios",
+    titulo: "Início e relatórios",
+    resumo: "Os números do negócio.",
+    blocos: [
+      { titulo: "Tela Início", texto: "Mostra o resumo do catálogo, atalhos (cadastrar produto, nova venda, alertas de estoque, categorias) e os indicadores do dia: Vendas de hoje, A receber hoje, A pagar hoje, Pedidos a enviar e Notas aguardando entrada." },
+      { titulo: "Relatórios por período", passos: [
+        "Menu Relatórios. Escolha Data inicial e Data final e clique em Consultar período.",
+        "Veja Vendas confirmadas, Ticket médio, Entradas, Saídas, Resultado de caixa, A pagar e A receber, Custo dos produtos vendidos e Valor atual do estoque avaliado.",
+        "Tabelas Vendas por dia e Caixa realizado por dia.",
+        "Exportar fluxo em CSV: baixa o caixa do período para abrir no Excel ou mandar à contadora.",
+      ], dicas: ["“Custo pendente” aparece quando há entradas de estoque sem custo: corrija a entrada para o lucro ficar certo."] },
+    ],
+  },
+  {
+    id: "loja-online",
+    titulo: "Loja online (julianasouzaoficial.com.br)",
+    resumo: "Como o que você cadastra no painel aparece no site.",
+    blocos: [
+      { titulo: "O que vem do painel", tabela: { cabecalho: ["No site", "Onde se cadastra no painel"], linhas: [
+        ["Produtos, preços e descrições", "Produtos (com Publicar produto na loja marcado)."],
+        ["Fotos dos produtos", "Produtos → Editar → Fotos do produto."],
+        ["Filtro por linha/categoria", "Categorias (a categoria precisa estar ativa)."],
+        ["Serviços", "Serviços (com Publicar serviço na loja marcado)."],
+        ["Disponibilidade para compra", "Saldo do Estoque."],
+        ["Frete e frete grátis", "Configurações → Entrega."],
+        ["Pagamento online", "Configurações → Pagamentos e integrações."],
+      ] } },
+      { titulo: "Conferir as mudanças", passos: [
+        "Depois de salvar no painel, abra o site e atualize a página (no celular, puxe a tela para baixo).",
+        "Se a mudança não aparecer, aguarde um minuto e atualize de novo.",
+      ] },
+    ],
+  },
+  {
+    id: "problemas",
+    titulo: "Problemas comuns",
+    resumo: "O que fazer quando algo não sai como esperado.",
+    blocos: [
+      { titulo: "Perguntas rápidas", tabela: { cabecalho: ["Problema", "Solução"], linhas: [
+        ["Não consigo entrar", "Confira o e-mail e use Esqueci minha senha. Se o usuário foi desativado, peça ao administrador."],
+        ["Uma área do menu não aparece", "Seu perfil não tem acesso a ela. Peça ao administrador para mudar o perfil."],
+        ["Produto não aparece no site", "Confira: Produto ativo, tipo Revenda, Publicar produto na loja marcado e categoria ativa."],
+        ["Foto ficou com faixas brancas", "A foto não era quadrada. Recorte em quadrado (1:1) antes de enviar."],
+        ["Foto com erro no envio", "Confira formato (JPG, PNG, WebP, HEIC) e tamanho (até 15 MB) e envie de novo."],
+        ["Venda não aparece para emitir nota", "Só aparecem vendas confirmadas. Confirme a venda primeiro."],
+        ["Nota em Requer revisão", "Leia o Retorno, corrija o cadastro (NCM, CFOP, CPF, endereço) e emita de novo."],
+        ["NF-e recusada com “Emissor não habilitado”", "O CNPJ ainda não está credenciado para NF-e na SEFAZ-MT. A contadora faz o credenciamento."],
+        ["Nota de fornecedor não chegou", "Aguarde a busca automática (a cada 2 horas) ou peça o XML ao fornecedor e use Importar XML."],
+        ["Apareceu botão Reenviar", "A internet caiu no meio da operação. Clique em Reenviar: nada é duplicado."],
+        ["Saldo de estoque errado", "Faça a contagem e registre um Ajuste em Estoque, com o motivo."],
+      ] } },
+      { titulo: "Ainda com dúvida?", texto: "Anote a tela, o que foi feito e a mensagem que apareceu (um print ajuda) e envie ao suporte técnico." },
+    ],
+  },
+];

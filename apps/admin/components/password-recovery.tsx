@@ -53,12 +53,14 @@ export function PasswordRecovery({
     }
   }
   return (
-    <main
-      className="login-form"
-      style={{ maxWidth: 480, margin: "60px auto", padding: 24 }}
-    >
+    <div className="login-page">
+    <header className="login-header"><img src="/brand/juliana-souza.webp" alt="Juliana Souza — Amor em cada detalhe" width={1100} height={261}/><span>ÁREA ADMINISTRATIVA</span></header>
+    <main className="recuperacao-shell">
+    <div className="login-card recuperacao-card">
+      <p className="eyebrow">ACESSO AO PAINEL</p>
       <h1>{redefinir ? "Definir nova senha" : "Recuperar senha"}</h1>
-      <form onSubmit={submit}>
+      <p className="muted login-intro">{redefinir ? "Digite a nova senha duas vezes. Ela precisa ter pelo menos 12 caracteres." : "Informe o e-mail do seu usuário. Enviaremos um link para criar uma nova senha, válido por 20 minutos."}</p>
+      <form className="login-form" onSubmit={submit}>
         {redefinir ? (
           <>
             <label htmlFor="nova-senha">Nova senha</label>
@@ -100,7 +102,7 @@ export function PasswordRecovery({
         )}
         {error && <p role="alert">{error}</p>}
         {message && <p role="status">{message}</p>}
-        <button disabled={busy}>
+        <button type="submit" disabled={busy}>
           {busy
             ? "Enviando…"
             : redefinir
@@ -108,7 +110,9 @@ export function PasswordRecovery({
               : "Enviar instruções"}
         </button>
       </form>
-      <Link href="/login">Voltar para o login</Link>
+      <Link className="recuperacao-voltar" href="/login">← Voltar para o login</Link>
+    </div>
     </main>
+    </div>
   );
 }

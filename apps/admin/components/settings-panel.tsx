@@ -213,6 +213,26 @@ export function SettingsPanel() {
                 Série 1. Use um número ainda não emitido; ele só pode aumentar.
               </small>
             </div>
+            {(
+              [
+                ["proximoNumeroNfe", "Próximo número da NF-e"],
+                ["proximoNumeroNfce", "Próximo número da NFC-e"],
+              ] as const
+            ).map(([field, label]) => (
+              <div key={field}>
+                <label htmlFor={field}>{label}</label>
+                <input
+                  id={field}
+                  type="number"
+                  min={1}
+                  max={999999999}
+                  required
+                  value={config[field]}
+                  onChange={(event) => alterar(field, Number(event.target.value))}
+                />
+                <small>Na série configurada acima. Use um número ainda não emitido; ele só pode aumentar.</small>
+              </div>
+            ))}
           </div>
           <h2>Pagamentos e integrações</h2>
           <p className="muted">

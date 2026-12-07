@@ -48,6 +48,8 @@ export class AdministracaoService {
       serieNfe: 1,
       serieNfce: 1,
       proximoNumeroDps: 1,
+      proximoNumeroNfe: 1,
+      proximoNumeroNfce: 1,
       ambienteFiscal: "homologacao",
       freteGratisAtivo: false,
       correiosAtivo: false,
@@ -129,6 +131,11 @@ export class AdministracaoService {
           data.proximoNumeroDps,
           atual?.proximoNumeroDps ?? 1,
         );
+        // Mesma regra para NF-e e NFC-e na mesma série (trocar de série permite recomeçar).
+        if (!atual || atual.serieNfe === data.serieNfe)
+          data.proximoNumeroNfe = Math.max(data.proximoNumeroNfe, atual?.proximoNumeroNfe ?? 1);
+        if (!atual || atual.serieNfce === data.serieNfce)
+          data.proximoNumeroNfce = Math.max(data.proximoNumeroNfce, atual?.proximoNumeroNfce ?? 1);
         await tx.empresa.update({
           where: { id: user.empresaId },
           data: { nome, cnpj },

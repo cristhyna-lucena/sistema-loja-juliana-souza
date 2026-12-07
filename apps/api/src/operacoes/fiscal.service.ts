@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { Prisma } from "@sistema/db";
-import { IntegrationError, gerarDanfse, lerNfe, montarDps, type DadosDps } from "@sistema/integracoes";
+import { IntegrationError, gerarDanfe, gerarDanfse, lerNfe, montarDps, type DadosDps } from "@sistema/integracoes";
 import {
   enderecoSchema,
   type EmitirNotaInput,
@@ -713,6 +713,16 @@ export class FiscalService {
     if (!nota?.xml || (nota.payload as { provedor?: unknown } | null)?.provedor !== "NFSE_NACIONAL")
       throw new NotFoundException("PDF disponível só para NFS-e Nacional autorizada.");
     return Buffer.from(await gerarDanfse(nota.xml));
+  }
+  /** PDF da NF-e (DANFE A4) ou da NFC-e (cupom 80 mm) emitida direto na SEFAZ. */
+  async danfe(empresaId: string, id: string) {
+    const nota = await this.db.client.notaEmitida.findFirst({
+      where: { empresaId, id, modelo: { in: ["NFE", "NFCE"] } },
+      select: { xml: true, payload: true },
+    });
+    if (!nota?.xml || (nota.payload as { provedor?: unknown } | null)?.provedor !== "SEFAZ_DIRETA")
+      throw new NotFoundException("PDF disponível só para NF-e ou NFC-e autorizada pela SEFAZ direta.");
+    return Buffer.from(await gerarDanfe(nota.xml));
   }
   jobs(empresaId: string) {
     return this.db.client.integracaoJob.findMany({

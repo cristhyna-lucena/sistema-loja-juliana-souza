@@ -532,6 +532,8 @@ model ConfiguracaoEmpresa {
   cepOrigem String?
   serieNfe Int @default(1)
   serieNfce Int @default(1)
+  /// Próximo número da DPS (NFS-e Nacional, série 1). Reservado de forma atômica a cada emissão.
+  proximoNumeroDps Int @default(1)
   ambienteFiscal String @default("homologacao")
   versao Int @default(1)
   integracoes Json?

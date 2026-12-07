@@ -47,13 +47,13 @@ export const MANUAL: SecaoManual[] = [
         ["Contadora", "Financeiro, Fiscal (inclusive exportar XMLs) e Relatórios. Não mexe no catálogo nem na operação."],
       ] } },
       { titulo: "Cadastrar um usuário", passos: [
-        "Menu Configurações → role até Usuários e permissões.",
+        "Menu Configurações → aba Usuários.",
         "Preencha Nome do usuário, E-mail do usuário e Senha inicial (mínimo de 12 caracteres).",
         "Escolha o Perfil do usuário e deixe marcado Usuário ativo.",
         "Clique em Salvar usuário e passe o e-mail e a senha inicial para a pessoa. Ela pode trocar a senha pelo Esqueci minha senha, na tela de entrada.",
       ] },
       { titulo: "Editar ou bloquear", passos: [
-        "Na tabela de usuários, clique em Editar usuário.",
+        "Em Configurações → aba Usuários, clique em Editar ao lado do nome da pessoa.",
         "Para bloquear o acesso de quem saiu da loja, desmarque Usuário ativo e salve. O histórico do que a pessoa fez continua guardado.",
       ] },
     ],
@@ -61,26 +61,26 @@ export const MANUAL: SecaoManual[] = [
   {
     id: "configuracoes",
     titulo: "Configurações da empresa",
-    resumo: "Dados da loja, notas fiscais, pagamentos online e entrega. Só o administrador acessa.",
+    resumo: "Dados da loja, notas fiscais, pagamentos online e entrega, em abas: Empresa, Fiscal, Pagamentos e entrega e Usuários. Só o administrador acessa. O botão Salvar configurações grava todas as abas de uma vez.",
     blocos: [
       { titulo: "Dados da empresa e endereço", passos: [
-        "Menu Configurações.",
+        "Menu Configurações → aba Empresa.",
         "Confira Nome da loja, Razão social, CNPJ sem pontuação, Inscrição estadual, E-mail e Telefone.",
         "No endereço, preencha CEP de origem (sem pontuação), Logradouro, Número, Bairro, Cidade e o Código IBGE do município (Vera/MT = 5108501).",
         "Clique em Salvar configurações.",
       ], dicas: ["Esses dados saem impressos nas notas fiscais e no cálculo do frete. Só altere se a empresa mudar de fato (ex.: mudança de endereço registrada na Junta e na SEFAZ)."] },
-      { titulo: "Parte Fiscal", passos: [
+      { titulo: "Aba Fiscal", passos: [
         "Regime tributário: Simples Nacional.",
         "Ambiente fiscal: Produção (notas com valor real). Homologação é só para testes e não vale como nota.",
         "Série NF-e e Série NFC-e: normalmente 1.",
         "Próximo número da NF-e / NFC-e / DPS (NFS-e): o número que a próxima nota vai usar. O sistema avança sozinho a cada nota e não deixa voltar para trás.",
         "SEFAZ direta: notas recebidas deve ficar ligado: é o que busca, de graça, as notas emitidas contra o CNPJ da loja.",
       ], dicas: ["Só mexa na numeração se a contadora pedir (ex.: notas emitidas antes em outro sistema). Pular números sem necessidade obriga a inutilizar a faixa na SEFAZ."] },
-      { titulo: "Pagamentos e integrações", passos: [
+      { titulo: "Aba Pagamentos e entrega: pagamentos", passos: [
         "Escolha a Conta financeira dos recebimentos online: é onde caem os pagamentos feitos no site.",
         "Mercado Pago e Pagar.me mostram Credenciais configuradas ou Credenciais pendentes. As chaves são instaladas pelo suporte técnico, nunca digitadas aqui.",
       ] },
-      { titulo: "Entrega", passos: [
+      { titulo: "Aba Pagamentos e entrega: entrega", passos: [
         "Oferecer Correios: liga o cálculo de frete dos Correios no site (precisa das credenciais dos Correios configuradas pelo suporte).",
         "Oferecer frete grátis e Valor mínimo para frete grátis (R$): acima desse valor de compra o frete sai de graça.",
         "Clique em Salvar configurações.",
@@ -541,8 +541,8 @@ export const MANUAL: SecaoManual[] = [
         ["Filtro por linha/categoria", "Categorias (a categoria precisa estar ativa)."],
         ["Serviços", "Serviços (com Publicar serviço na loja marcado)."],
         ["Disponibilidade para compra", "Saldo do Estoque."],
-        ["Frete e frete grátis", "Configurações → Entrega."],
-        ["Pagamento online", "Configurações → Pagamentos e integrações."],
+        ["Frete e frete grátis", "Configurações → aba Pagamentos e entrega."],
+        ["Pagamento online", "Configurações → aba Pagamentos e entrega."],
       ] } },
       { titulo: "Conferir as mudanças", passos: [
         "Depois de salvar no painel, abra o site e atualize a página (no celular, puxe a tela para baixo).",

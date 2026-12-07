@@ -126,3 +126,20 @@ test("cancelamento: evento 110111 assinado e registrado", async () => {
   assert.match(r.xml, /<procEventoNFe [^>]*><evento [\s\S]*<\/evento><retEvento/);
   assert.throws(() => montarEvento(chave, "33995235000110", "homologacao", { tipo: "cancelamento", protocolo: "1", justificativa: "curta" }, AGORA, CERT), /15 caracteres/);
 });
+
+test("DANFE: cupom NFC-e de 80 mm e DANFE A4 com várias páginas", async () => {
+  const { gerarDanfe, barrasCode128C } = await import("../dist/index.js");
+  const { PDFDocument } = await import("pdf-lib");
+  const barras = barrasCode128C("51261233995235000110650010000000151123456780");
+  // início C (11 módulos) + 22 pares (11 cada) + verificador (11) + fim (13)
+  assert.equal(barras.reduce((t, b) => t + b, 0), 11 + 22 * 11 + 11 + 13);
+  const prot = (c) => `<protNFe versao="4.00"><infProt><chNFe>${c}</chNFe><dhRecbto>2026-12-07T11:00:01-04:00</dhRecbto><nProt>151260000000001</nProt><cStat>100</cStat></infProt></protNFe>`;
+  const nfce = montarNota(NFCE, { ambiente: "producao", emitidaEm: AGORA });
+  const supl = suplementoNfce(nfce.chave, "producao", "MT", { id: "1", codigo: "X" }).xml;
+  const pdfNfce = await PDFDocument.load(await gerarDanfe(`<nfeProc versao="4.00">${nfce.xml.replace("</infNFe>", "</infNFe>" + supl)}${prot(nfce.chave)}</nfeProc>`));
+  assert.equal(Math.round(pdfNfce.getPage(0).getWidth()), 226);
+  const itens = Array.from({ length: 70 }, (_, i) => ({ ...ITEM, numero_item: String(i + 1) }));
+  const nfe = montarNota({ ...NFCE, modelo: "NFE", itens, destinatario: { documento: "52998224725", nome: "Maria", endereco: ENDERECO } }, { ambiente: "producao", emitidaEm: AGORA });
+  const pdfNfe = await PDFDocument.load(await gerarDanfe(`<nfeProc versao="4.00">${nfe.xml}${prot(nfe.chave)}</nfeProc>`));
+  assert.equal(pdfNfe.getPageCount(), 2);
+});

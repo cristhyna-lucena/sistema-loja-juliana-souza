@@ -79,8 +79,11 @@ export const MANUAL: SecaoManual[] = [
       { titulo: "Aba Pagamentos e entrega: pagamentos", passos: [
         "Escolha a Conta financeira dos recebimentos online: é onde caem os pagamentos feitos no site.",
         "Mercado Pago e Pagar.me mostram Credenciais configuradas ou Credenciais pendentes. As chaves são instaladas pelo suporte técnico, nunca digitadas aqui.",
-      ] },
+        "Pagamento combinado com a loja (funciona sem provedor online): marque Oferecer pagamento combinado na loja online, escolha as Formas que a cliente pode escolher (Pix, cartão, dinheiro, transferência) e escreva as Instruções (ex.: chave Pix e o WhatsApp para enviar o comprovante).",
+      ], dicas: ["No pagamento combinado você confirma cada pagamento em Pedidos da loja → Confirmar pagamento recebido."] },
       { titulo: "Aba Pagamentos e entrega: entrega", passos: [
+        "Oferecer \"Retirar na loja\": a cliente busca o pedido no endereço da aba Empresa, sem custo.",
+        "Oferecer \"Entrega a combinar\": sem custo no site; você combina a entrega com a cliente depois.",
         "Oferecer Correios: liga o cálculo de frete dos Correios no site (precisa das credenciais dos Correios configuradas pelo suporte).",
         "Oferecer frete grátis e Valor mínimo para frete grátis (R$): acima desse valor de compra o frete sai de graça.",
         "Clique em Salvar configurações.",
@@ -323,7 +326,7 @@ export const MANUAL: SecaoManual[] = [
     resumo: "Acompanhar as compras feitas no site, do pagamento à entrega.",
     blocos: [
       { titulo: "Situações de um pedido", tabela: { cabecalho: ["Situação", "O que significa"], linhas: [
-        ["Aguardando pagamento", "A cliente fechou o pedido e o pagamento ainda não foi aprovado."],
+        ["Aguardando pagamento", "A cliente fechou o pedido e o pagamento ainda não foi aprovado (no pagamento combinado, aguarda você confirmar)."],
         ["Pago", "Pagamento aprovado: emita a nota e separe o produto."],
         ["Nota emitida", "A nota fiscal do pedido foi autorizada; falta enviar."],
         ["Enviado", "Envio registrado com código de rastreio."],
@@ -338,9 +341,21 @@ export const MANUAL: SecaoManual[] = [
         "Embale, poste e clique em Registrar envio, informando o Código de rastreio, e em Confirmar envio. A cliente consegue acompanhar o Rastreamento.",
         "Ver venda e recebimentos mostra o pagamento lançado no Financeiro.",
       ] },
+      { titulo: "Pagamento combinado (Pix, cartão na maquininha, dinheiro, transferência)", texto: "Quando o pagamento combinado está ligado em Configurações, a cliente escolhe a forma no site, recebe as suas instruções (ex.: chave Pix) na tela e por e-mail, e o pedido fica reservado por 3 dias.", passos: [
+        "Operação → Pedidos da loja: a coluna Pagamento mostra \"Combinado com a loja · Pix\" (ou a forma escolhida).",
+        "Confira se o dinheiro entrou (extrato, comprovante no WhatsApp ou na maquininha).",
+        "Abra o pedido → Confirmar pagamento recebido → OK. A venda é registrada, o estoque baixa, o recebimento entra na Conta financeira dos recebimentos online e a cliente recebe o aviso por e-mail.",
+        "Depois siga normalmente: emitir a nota e entregar.",
+      ], dicas: ["Só confirme depois de ver o dinheiro: a confirmação registra a venda.", "Se a cliente não pagar em 3 dias, o pedido expira e o estoque volta sozinho."] },
+      { titulo: "Retirada na loja e entrega a combinar", passos: [
+        "Pedido com Entrega \"Retirar na loja\" ou \"Entrega a combinar\" não usa Correios nem etiqueta.",
+        "Com o pedido pago, separe os produtos; na entrega combinada, chame a cliente pelo telefone do pedido.",
+        "Quando a cliente receber, abra o pedido → Marcar como entregue.",
+      ] },
       { titulo: "Cancelar um pedido", passos: [
         "Abra o pedido → Cancelar pedido → escreva o Motivo do cancelamento → Confirmar cancelamento do pedido.",
-        "Se já estava pago, o reembolso é pedido ao meio de pagamento; acompanhe a situação até Reembolsado.",
+        "Se já estava pago por provedor online, o reembolso é pedido ao meio de pagamento; acompanhe a situação até Reembolsado.",
+        "No pagamento combinado não há provedor: se a cliente já pagou, devolva o valor direto a ela (Pix ou dinheiro).",
       ] },
     ],
   },
@@ -559,7 +574,8 @@ export const MANUAL: SecaoManual[] = [
         ["Serviços", "Serviços (com Publicar serviço na loja marcado)."],
         ["Disponibilidade para compra", "Saldo do Estoque."],
         ["Frete e frete grátis", "Configurações → aba Pagamentos e entrega."],
-        ["Pagamento online", "Configurações → aba Pagamentos e entrega."],
+        ["Pagamento online ou combinado", "Configurações → aba Pagamentos e entrega."],
+        ["Retirar na loja / Entrega a combinar", "Configurações → aba Pagamentos e entrega."],
       ] } },
       { titulo: "Conferir as mudanças", passos: [
         "Depois de salvar no painel, abra o site e atualize a página (no celular, puxe a tela para baixo).",

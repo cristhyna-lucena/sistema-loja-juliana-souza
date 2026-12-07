@@ -478,7 +478,9 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
                   ? "Confirmando…"
                   : pending
                     ? "Reenviar pedido"
-                    : "Confirmar pedido e seguir para pagamento"}
+                    : gateway === "MANUAL"
+                      ? "Confirmar pedido"
+                      : "Confirmar pedido e seguir para pagamento"}
               </button>
             )}
           </form>

@@ -186,4 +186,59 @@ export const MANUAL: SecaoManual[] = [
       ] },
     ],
   },
+  {
+    id: "dados-fiscais",
+    titulo: "Dados fiscais do produto e publicação na loja",
+    resumo: "O que o produto precisa ter para sair na nota fiscal e aparecer no site.",
+    blocos: [
+      { titulo: "Preencher os dados fiscais", passos: [
+        "Produtos → Editar → parte Dados fiscais e loja online.",
+        "NCM (8 dígitos): vem na nota do fornecedor ou com a contadora. Ex.: cosmético capilar costuma ser 3305.xx.xx.",
+        "CFOP de venda: 5102 para mercadoria comprada para revenda vendida dentro de MT; CFOP interestadual: 6102 (venda para outro estado).",
+        "CSOSN (Simples Nacional): normalmente 102. Use o que a contadora indicar.",
+        "Origem fiscal do produto (0 a 8): 0 = nacional; 1 ou 2 = importado.",
+        "CEST e Código de barras (EAN), se o produto tiver.",
+        "CST PIS e CST Cofins: no Simples, normalmente 49 (ou o que a contadora indicar). Alíquotas ficam zeradas.",
+        "Campos IBS/CBS são da reforma tributária: deixe em branco até a contadora orientar.",
+        "Clique em Salvar dados fiscais e publicação.",
+      ], dicas: ["Sem NCM, CFOP e CSOSN o produto não sai em NFC-e nem em NF-e. Peça a lista à contadora uma vez e preencha todos os produtos."] },
+      { titulo: "Publicar no site", passos: [
+        "Na mesma parte, preencha os Dados de entrega: Peso em gramas, Altura, Largura e Comprimento em cm do produto embalado (usados no frete dos Correios).",
+        "Endereço do produto na loja: o final do link (ex.: serum-lumine-30ml). Use letras minúsculas e hífen.",
+        "Marque Publicar produto na loja e salve. Para tirar do site, desmarque e salve.",
+      ], dicas: ["Aparece no site o produto ativo, do tipo Revenda (ou Revenda e insumo) e com Publicar produto na loja marcado. Insumo nunca aparece. Sem saldo em estoque ele aparece, mas não dá para comprar. Publique só depois de pôr pelo menos uma foto."] },
+    ],
+  },
+  {
+    id: "estoque",
+    titulo: "Estoque",
+    resumo: "Saldos, lotes, validade, entradas, saídas, ajustes e alertas.",
+    blocos: [
+      { titulo: "Ver o estoque de um produto", passos: [
+        "Menu Operação → Estoque (ou, na lista de produtos, Gerenciar estoque).",
+        "Aparecem Saldo total, Saldo por lote, Custo médio atual, Valor em estoque e o Histórico de movimentações.",
+      ] },
+      { titulo: "Cadastrar um lote (produtos com validade)", passos: [
+        "Na tela de estoque do produto, parte Cadastrar lote.",
+        "Digite o Número do lote (vem impresso na embalagem) e a Validade (opcional).",
+        "Clique para cadastrar. Depois registre a entrada nesse lote.",
+      ] },
+      { titulo: "Registrar entrada, saída ou ajuste", passos: [
+        "Parte Registrar movimentação → Tipo de movimento: Entrada, Saída ou Ajuste.",
+        "Entrada: informe a quantidade e o Custo unitário da entrada (R$). Sem custo, o custo médio fica pendente.",
+        "Saída: perda, quebra, uso próprio, brinde. Escolha o lote: a saída usa só o saldo dele.",
+        "Ajuste: corrige o saldo depois de uma contagem física.",
+        "Escreva o Motivo da movimentação (mínimo três letras) e confirme.",
+      ], dicas: ["Vendas e compras já movimentam o estoque sozinhas. Use a movimentação manual só para o que não passou por venda ou compra."] },
+      { titulo: "Desfazer uma movimentação", passos: [
+        "No Histórico de movimentações, clique em Estornar na linha errada.",
+        "Escreva o Motivo do estorno e clique em Confirmar estorno. A movimentação original continua no histórico, com o estorno ao lado.",
+      ] },
+      { titulo: "Alertas de estoque", passos: [
+        "Em Estoque ou Produtos, clique em Alertas de estoque.",
+        "Filtre por Tipo de alerta: Reposição (saldo no mínimo ou abaixo), Vencidos ou A vencer (escolha o Prazo de validade).",
+        "Clique em Gerenciar estoque para agir em cada produto.",
+      ] },
+    ],
+  },
 ];

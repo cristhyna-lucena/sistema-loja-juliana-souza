@@ -40,8 +40,8 @@ export function urlServico(uf: string, modelo: ModeloNota, ambiente: AmbienteFis
 /** QR Code e consulta pela chave da NFC-e (publicados pela SEFAZ-MT). */
 const QRCODE: Record<string, { producao: [string, string]; homologacao: [string, string] }> = {
   MT: {
-    producao: ["http://www.sefaz.mt.gov.br/nfce/consultanfce", "www.sefaz.mt.gov.br/nfce/consultanfce"],
-    homologacao: ["http://homologacao.sefaz.mt.gov.br/nfce/consultanfce", "homologacao.sefaz.mt.gov.br/nfce/consultanfce"],
+    producao: ["http://www.sefaz.mt.gov.br/nfce/consultanfce", "http://www.sefaz.mt.gov.br/nfce/consultanfce"],
+    homologacao: ["http://homologacao.sefaz.mt.gov.br/nfce/consultanfce", "http://homologacao.sefaz.mt.gov.br/nfce/consultanfce"],
   },
 };
 

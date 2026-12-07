@@ -78,7 +78,7 @@ test("QR Code versão 2 com o hash do CSC", () => {
   const { qrCode, xml } = suplementoNfce(chave, "producao", "MT", { id: "000001", codigo: "ABC123" });
   const hash = createHash("sha1").update(`${chave}|2|1|1ABC123`).digest("hex").toUpperCase();
   assert.equal(qrCode, `http://www.sefaz.mt.gov.br/nfce/consultanfce?p=${chave}|2|1|1|${hash}`);
-  assert.match(xml, /<urlChave>www.sefaz.mt.gov.br\/nfce\/consultanfce<\/urlChave>/);
+  assert.match(xml, /<urlChave>http:\/\/www.sefaz.mt.gov.br\/nfce\/consultanfce<\/urlChave>/);
   assert.throws(() => suplementoNfce(chave, "producao", "MT", { id: "", codigo: "" }), /CSC/);
 });
 

@@ -496,6 +496,17 @@ export class FiscalService {
                 }
               : {}),
           };
+          // Sem a Focus: NF-e e NFC-e vão direto para a SEFAZ do estado (ver SPEC-NFE-NFCE-DIRETA.md).
+          if (!(config.integracoes as { focus?: boolean } | null)?.focus)
+            payload = await this.payloadSefazDireta(tx, user.empresaId, input.modelo as "NFE" | "NFCE", {
+              cnpj: empresa.cnpj,
+              config,
+              endereco: endereco.data,
+              venda,
+              destino: destino.success ? destino.data : null,
+              itens,
+              online: !!pedido,
+            });
         }
         const nota = await tx.notaEmitida.create({
           data: {
@@ -532,6 +543,76 @@ export class FiscalService {
     );
   }
   /** NFS-e Nacional: dados da DPS guardados na nota; conferidos aqui para o erro de cadastro aparecer na hora. */
+  /** NF-e/NFC-e direto na SEFAZ: número reservado de forma atômica e pagamentos tirados do financeiro da venda. */
+  private async payloadSefazDireta(
+    tx: Prisma.TransactionClient,
+    empresaId: string,
+    modelo: "NFE" | "NFCE",
+    d: {
+      cnpj: string;
+      config: { razaoSocial: string | null; inscricaoEstadual: string | null; regimeTributario: string | null; telefone: string | null; serieNfe: number; serieNfce: number };
+      endereco: { logradouro: string; numero: string; complemento: string; bairro: string; cidade: string; uf: string; cep: string; codigoIbge: string };
+      venda: { id: string; subtotal: Prisma.Decimal; desconto: Prisma.Decimal; frete: Prisma.Decimal; total: Prisma.Decimal; observacao: string | null; cliente: { nome: string; cpfCnpj: string | null; email: string | null } | null };
+      destino: { logradouro: string; numero: string; complemento: string; bairro: string; cidade: string; uf: string; cep: string; codigoIbge: string } | null;
+      itens: Prisma.InputJsonObject[];
+      online: boolean;
+    },
+  ): Promise<Prisma.InputJsonObject> {
+    if (!d.config.inscricaoEstadual)
+      throw new BadRequestException("Informe a inscrição estadual da empresa nas configurações.");
+    const campo = modelo === "NFE" ? "proximoNumeroNfe" : "proximoNumeroNfce";
+    const reservado = await tx.configuracaoEmpresa.update({
+      where: { empresaId },
+      data: { [campo]: { increment: 1 } },
+      select: { proximoNumeroNfe: true, proximoNumeroNfce: true },
+    });
+    const numero = reservado[campo] - 1;
+    const empresa = await tx.empresa.findUniqueOrThrow({ where: { id: empresaId }, select: { nome: true } });
+    // Pagamentos já recebidos da venda, por forma; o que falta entra como "a prazo".
+    const FORMAS: Record<string, string> = { DINHEIRO: "01", CARTAO_CREDITO: "03", CARTAO_DEBITO: "04", BOLETO: "15", PIX: "17", TRANSFERENCIA: "18" };
+    const lancamentos = await tx.lancamentoFinanceiro.findMany({
+      where: { empresaId, titulo: { vendaId: d.venda.id } },
+      select: { forma: true, valor: true },
+    });
+    const porForma = new Map<string, InstanceType<typeof Dinheiro>>();
+    for (const l of lancamentos) porForma.set(FORMAS[l.forma] ?? "99", (porForma.get(FORMAS[l.forma] ?? "99") ?? new Dinheiro("0")).plus(l.valor.toString()));
+    const pagamentos = [...porForma].filter(([, v]) => Number(v.toFixed(2)) > 0).map(([tPag, v]) => ({ tPag, valor: v.toFixed(2), ...(tPag === "99" ? { descricao: "Outros" } : {}) }));
+    const pago = pagamentos.reduce((t, p) => t.plus(p.valor), new Dinheiro("0"));
+    const falta = new Dinheiro(d.venda.total.toString()).minus(pago.toFixed(2));
+    if (Number(falta.toFixed(2)) > 0) pagamentos.push({ tPag: "99", valor: falta.toFixed(2), descricao: "A prazo" });
+    const cliente = d.venda.cliente;
+    return {
+      provedor: "SEFAZ_DIRETA",
+      modelo,
+      serie: modelo === "NFE" ? d.config.serieNfe : d.config.serieNfce,
+      numero,
+      natureza: "Venda de mercadorias",
+      presenca: d.online ? "2" : "1",
+      emitente: {
+        cnpj: d.cnpj,
+        razaoSocial: d.config.razaoSocial,
+        nomeFantasia: empresa.nome,
+        ie: d.config.inscricaoEstadual,
+        crt: d.config.regimeTributario === "SIMPLES" ? "1" : "3",
+        endereco: d.endereco,
+        telefone: d.config.telefone,
+      },
+      destinatario: cliente?.cpfCnpj
+        ? { documento: cliente.cpfCnpj, nome: cliente.nome, email: cliente.email, endereco: d.destino }
+        : null,
+      itens: d.itens,
+      totais: {
+        produtos: d.venda.subtotal.toFixed(2),
+        desconto: d.venda.desconto.toFixed(2),
+        frete: d.venda.frete.toFixed(2),
+        total: d.venda.total.toFixed(2),
+      },
+      modalidadeFrete: d.online ? "0" : "9",
+      pagamentos,
+      informacoes: d.venda.observacao,
+    };
+  }
+
   private async payloadNfseNacional(
     tx: Prisma.TransactionClient,
     empresaId: string,

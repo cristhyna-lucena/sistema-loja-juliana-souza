@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { formatPrice } from "@sistema/shared";
+import {
+  formatPrice,
+  NOMES_FORMAS_PAGAMENTO_MANUAL,
+  type FormaPagamentoManual,
+} from "@sistema/shared";
 import { useComercialAction, useComercialData } from "../lib/comercial-client";
 import { CommercialFeedback } from "./comercial-common";
 const statuses: Record<string, string> = {
@@ -16,12 +20,29 @@ const statuses: Record<string, string> = {
   REEMBOLSO_SOLICITADO: "Reembolso solicitado",
   REEMBOLSADO: "Reembolsado",
 };
+const entregas: Record<string, string> = {
+  RETIRADA: "Retirar na loja",
+  COMBINAR: "Entrega a combinar",
+  GRATIS: "Frete grátis",
+  SEM_ENTREGA: "Sem entrega (serviço)",
+};
+const SEM_CORREIOS = ["SEM_ENTREGA", "RETIRADA", "COMBINAR"];
+function pagamentoTexto(pedido: { gateway: string; formaPagamento: string | null }) {
+  if (pedido.gateway !== "MANUAL") return pedido.gateway.replaceAll("_", " ");
+  const forma =
+    NOMES_FORMAS_PAGAMENTO_MANUAL[pedido.formaPagamento as FormaPagamentoManual];
+  return "Combinado com a loja" + (forma ? " · " + forma : "");
+}
+function entregaTexto(servicoFrete: string) {
+  return entregas[servicoFrete] ?? "Correios";
+}
 type Pedido = {
   id: string;
   numero: number;
   status: string;
   total: string;
   gateway: string;
+  formaPagamento: string | null;
   vendaId: string | null;
   servicoFrete: string;
   cliente: { nome: string; email: string; cpfCnpj: string };
@@ -74,6 +95,7 @@ export function OrdersList() {
               <th>Situação</th>
               <th>Total</th>
               <th>Pagamento</th>
+              <th>Entrega</th>
             </tr>
           </thead>
           <tbody>
@@ -86,7 +108,8 @@ export function OrdersList() {
                 </td>
                 <td>{statuses[pedido.status] ?? pedido.status}</td>
                 <td>{formatPrice(pedido.total)}</td>
-                <td>{pedido.gateway.replaceAll("_", " ")}</td>
+                <td>{pagamentoTexto(pedido)}</td>
+                <td>{entregaTexto(pedido.servicoFrete)}</td>
               </tr>
             ))}
           </tbody>
@@ -143,7 +166,9 @@ export function OrderDetail({ id }: { id: string }) {
     await executar(
       "pedidos/" + id + "/cancelar",
       { motivo },
-      "Cancelamento registrado. Acompanhe o reembolso quando houver pagamento.",
+      data.data?.gateway === "MANUAL"
+        ? "Pedido cancelado. Se a cliente já pagou, devolva o valor direto a ela."
+        : "Cancelamento registrado. Acompanhe o reembolso quando houver pagamento.",
     );
   }
   if (data.error) return <p role="alert">{data.error}</p>;
@@ -178,7 +203,65 @@ export function OrderDetail({ id }: { id: string }) {
           </p>
         ))}
         <strong>{formatPrice(pedido.total)}</strong>
+        <p>
+          Pagamento: {pagamentoTexto(pedido)} · Entrega:{" "}
+          {entregaTexto(pedido.servicoFrete)}
+        </p>
       </section>
+      {pedido.gateway === "MANUAL" &&
+        pedido.status === "AGUARDANDO_PAGAMENTO" && (
+          <section className="catalog-form pedido-confirmar">
+            <h2>Pagamento combinado</h2>
+            <p>
+              A cliente escolheu pagar com{" "}
+              {pagamentoTexto(pedido).replace("Combinado com a loja · ", "")}.
+              Quando o dinheiro entrar, confirme aqui: a venda é registrada, o
+              estoque baixa e a cliente recebe o aviso por e-mail.
+            </p>
+            <button
+              disabled={action.busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Confirmar que o pagamento de " +
+                      formatPrice(pedido.total) +
+                      " foi recebido?",
+                  )
+                )
+                  void executar(
+                    "pedidos/" + id + "/confirmar-pagamento",
+                    {},
+                    "Pagamento confirmado. A venda foi registrada.",
+                  );
+              }}
+            >
+              Confirmar pagamento recebido
+            </button>
+          </section>
+        )}
+      {["RETIRADA", "COMBINAR"].includes(pedido.servicoFrete) &&
+        ["PAGO", "FATURADO"].includes(pedido.status) && (
+          <section className="catalog-form">
+            <h2>
+              {pedido.servicoFrete === "RETIRADA"
+                ? "Retirada na loja"
+                : "Entrega combinada"}
+            </h2>
+            <p>Quando a cliente receber os produtos, marque como entregue.</p>
+            <button
+              disabled={action.busy}
+              onClick={() =>
+                executar(
+                  "pedidos/" + id + "/entregar",
+                  {},
+                  "Pedido marcado como entregue.",
+                )
+              }
+            >
+              Marcar como entregue
+            </button>
+          </section>
+        )}
       <div className="form-actions">
         {pedido.vendaId && (
           <Link href={"/vendas/" + pedido.vendaId}>
@@ -192,7 +275,7 @@ export function OrderDetail({ id }: { id: string }) {
           {nota.modelo} · {nota.status}
         </p>
       ))}
-      {pedido.servicoFrete !== "SEM_ENTREGA" &&
+      {!SEM_CORREIOS.includes(pedido.servicoFrete) &&
         ["PAGO", "FATURADO"].includes(pedido.status) && (
           <>
             <section className="catalog-form">

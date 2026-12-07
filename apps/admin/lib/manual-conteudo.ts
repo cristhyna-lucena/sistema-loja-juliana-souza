@@ -412,4 +412,63 @@ export const MANUAL: SecaoManual[] = [
       ] },
     ],
   },
+  {
+    id: "emitir-nota",
+    titulo: "Fiscal: emitir nota fiscal (NFC-e, NF-e e NFS-e)",
+    resumo: "As notas vão direto para a SEFAZ de MT (produtos) e para o emissor nacional (serviços), com o certificado digital da loja.",
+    blocos: [
+      { titulo: "Qual nota usar", tabela: { cabecalho: ["Modelo", "Quando usar", "Vem de"], linhas: [
+        ["NFC-e de venda no balcão", "Venda de produto para consumidor na loja (o “cupom fiscal”).", "Uma venda confirmada"],
+        ["NF-e de venda com entrega", "Venda enviada pelos Correios, venda para empresa (CNPJ) ou para outro estado.", "Uma venda confirmada"],
+        ["NFS-e de serviço", "Procedimento de estética (serviço).", "Um voucher de serviço"],
+      ] } },
+      { titulo: "Antes da primeira nota (uma vez só)", dicas: [
+        "Todos os produtos vendidos precisam de NCM, CFOP e CSOSN (veja Dados fiscais do produto).",
+        "Para NF-e, a cliente precisa de CPF/CNPJ e endereço completo.",
+        "Para NFS-e, peça à contadora o código de tributação nacional do serviço (formato 00.00.00, ex.: 06.03.01).",
+        "A emissão de NF-e (modelo 55) precisa estar liberada (credenciada) na SEFAZ-MT para o CNPJ. A NFC-e já está liberada.",
+      ] },
+      { titulo: "Emitir", passos: [
+        "Primeiro registre e confirme a venda (ou gere o voucher do serviço).",
+        "Menu Fiscal → parte Emitir nota fiscal.",
+        "Modelo: escolha NFC-e, NF-e ou NFS-e.",
+        "Venda (ou Voucher de serviço): escolha na lista (aparecem as vendas confirmadas e os vouchers ativos mais recentes, pelo número e nome da cliente).",
+        "Na NFS-e, preencha também o Código do serviço (NFS-e Nacional).",
+        "Clique em Solicitar emissão. A mensagem “Solicitação enviada para a fila” aparece e em poucos segundos a nota fica Autorizada em Notas emitidas.",
+      ], dicas: [
+        "Clique em Atualizar notas para ver a situação mais recente.",
+        "Pedidos do site: dá para emitir pelo próprio pedido, em Emitir e acompanhar nota fiscal.",
+        "A numeração é automática e segue a sequência configurada em Configurações.",
+      ] },
+      { titulo: "Situações da nota", tabela: { cabecalho: ["Situação", "O que fazer"], linhas: [
+        ["Na fila", "Aguarde alguns segundos e clique em Atualizar notas."],
+        ["Em processamento", "A SEFAZ ainda não respondeu. Use Consultar para perguntar de novo (o sistema também pergunta sozinho depois de 10 minutos)."],
+        ["Autorizada", "Nota válida. Entregue o DANFE à cliente."],
+        ["Requer revisão", "A SEFAZ recusou. Leia a coluna Retorno (ex.: NCM inválido, CPF errado), corrija o cadastro e emita de novo."],
+        ["Cancelada", "Nota cancelada na SEFAZ; não vale mais."],
+      ] } },
+    ],
+  },
+  {
+    id: "notas-emitidas",
+    titulo: "Fiscal: notas emitidas, DANFE, cancelamento e correção",
+    resumo: "Imprimir, enviar, consultar, cancelar e corrigir notas já emitidas.",
+    blocos: [
+      { titulo: "Ver e entregar a nota", passos: [
+        "Fiscal → Notas emitidas. Cada linha mostra Modelo e referência, Situação, Retorno e Documentos e ações.",
+        "Abrir DANFE: abre o PDF para imprimir ou enviar por WhatsApp/e-mail (NFC-e sai em formato de cupom com QR Code; NF-e em folha A4).",
+        "Baixar XML: o arquivo oficial da nota. Guarde-o: a lei exige por 5 anos (o sistema já guarda também).",
+      ] },
+      { titulo: "Para que serve o Consultar", texto: "Aparece só em nota Na fila ou Em processamento. Pergunta à SEFAZ se a nota já foi autorizada, útil quando a internet ou a SEFAZ caiu no meio da emissão. Nota já autorizada não precisa de consulta." },
+      { titulo: "Cancelar uma nota", passos: [
+        "Na nota Autorizada, clique em Cancelar.",
+        "Escreva a Justificativa (mínimo 15 letras, ex.: “Venda cancelada a pedido da cliente”) e clique em Enviar solicitação.",
+        "A situação muda para Cancelada.",
+      ], dicas: ["Cancele o quanto antes: a NF-e pode ser cancelada em até 24 horas e a NFC-e tem prazo ainda menor. Passou do prazo, fale com a contadora (pode ser preciso nota de devolução)."] },
+      { titulo: "Carta de correção (só NF-e)", passos: [
+        "Na NF-e autorizada, clique em Carta de correção.",
+        "Escreva o Texto da correção (mínimo 15 letras) e clique em Enviar solicitação.",
+      ], dicas: ["A carta corrige dados como endereço ou descrição. Não corrige valor, quantidade, preço, CPF/CNPJ nem data: nesses casos cancele e emita outra."] },
+    ],
+  },
 ];

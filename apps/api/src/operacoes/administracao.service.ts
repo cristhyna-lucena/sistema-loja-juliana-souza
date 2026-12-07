@@ -54,6 +54,8 @@ export class AdministracaoService {
       contaOnlineId: null,
       versao: 1,
       ...empresa.configuracao,
+      // BigInt não vira JSON: o marcador da busca na SEFAZ vai como texto.
+      ultimoNsuDfe: (empresa.configuracao?.ultimoNsuDfe ?? 0n).toString(),
       freteGratisMinimo:
         empresa.configuracao?.freteGratisMinimo.toFixed(2) ?? "0.00",
       integracoes: {
@@ -160,7 +162,13 @@ export class AdministracaoService {
         return user.empresaId;
       },
       async (tx, id) =>
-        tx.configuracaoEmpresa.findUniqueOrThrow({ where: { empresaId: id } }),
+        tx.configuracaoEmpresa
+          .findUniqueOrThrow({ where: { empresaId: id } })
+          // BigInt não vira JSON: o marcador da busca na SEFAZ vai como texto.
+          .then(({ ultimoNsuDfe, ...config }) => ({
+            ...config,
+            ultimoNsuDfe: ultimoNsuDfe.toString(),
+          })),
     );
   }
   usuarios(empresaId: string) {

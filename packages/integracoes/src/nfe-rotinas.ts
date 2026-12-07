@@ -50,6 +50,8 @@ export async function processarNotaDireta(
   payload: { motivo?: unknown; correcao?: unknown },
   dep: DependenciasNfe = {},
 ) {
+  // Nota já autorizada ou cancelada: emitir ou consultar de novo não tem o que fazer.
+  if ((job.tipo === "FOCUS_EMITIR" || job.tipo === "FOCUS_CONSULTAR") && (nota.status === "AUTORIZADA" || nota.status === "CANCELADA")) return;
   const dados = nota.payload as unknown as DadosNota;
   const certificado = (dep.certificado ?? carregarCertificadoA1)();
   const envio = dep.envio ?? enviarSoap;

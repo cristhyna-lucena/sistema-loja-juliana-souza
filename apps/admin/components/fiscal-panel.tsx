@@ -208,11 +208,11 @@ export function FiscalPanel({
               executar(
                 "fiscal/sincronizar",
                 {},
-                "Consulta de notas recebidas agendada.",
+                "Busca de notas recebidas agendada. As notas aparecem aqui em alguns minutos.",
               )
             }
           >
-            Consultar notas na Focus
+            Buscar notas recebidas
           </button>
           {recebidas.error && <p role="alert">{recebidas.error}</p>}
           <div className="table-scroll">

@@ -6,6 +6,7 @@ import {
   formatPrice,
   checkoutSchema,
   type CheckoutLojaInput,
+  type FormaPagamentoManual,
   type LojaProdutoDTO,
 } from "@sistema/shared";
 import {
@@ -14,8 +15,12 @@ import {
   ShopError,
   useCart,
   useShopData,
-  ShopPaymentMethods,
 } from "./shop-common";
+import {
+  ShopEscolhaPagamento,
+  pagamentoPronto,
+  type ConfigPagamento,
+} from "./shop-pagamento";
 
 type Frete = {
   codigo: string;
@@ -23,9 +28,7 @@ type Frete = {
   valor: string;
   prazoDias: number | null;
 };
-type Config = {
-  gateways: { codigo: string; nome: string; disponivel: boolean }[];
-};
+type Config = ConfigPagamento;
 const enderecoInicial = {
   cep: "",
   logradouro: "",
@@ -48,7 +51,10 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
   const [endereco, setEndereco] = useState(enderecoInicial),
     [fretes, setFretes] = useState<Frete[]>([]),
     [servicoFrete, setServicoFrete] = useState(""),
-    [gateway, setGateway] = useState("MERCADO_PAGO");
+    [gateway, setGateway] = useState(""),
+    [formaPagamento, setFormaPagamento] = useState<FormaPagamentoManual | "">(
+      "",
+    );
   const [cpfNaNota, setCpfNaNota] = useState(false),
     [notaPorEmail, setNotaPorEmail] = useState(true),
     [busy, setBusy] = useState(false),
@@ -98,6 +104,7 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
         setPending(input);
         setEndereco(input.endereco);
         setGateway(input.gateway);
+        setFormaPagamento(input.formaPagamento ?? "");
         setCpfNaNota(input.cpfNaNota);
         setNotaPorEmail(input.notaPorEmail);
       }
@@ -181,6 +188,7 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
       })),
       endereco: { ...endereco, cep: endereco.cep.replace(/\D/g, "") },
       gateway: gateway as CheckoutLojaInput["gateway"],
+      ...(gateway === "MANUAL" && formaPagamento ? { formaPagamento } : {}),
       servicoFrete,
       cpfNaNota,
       notaPorEmail,
@@ -403,36 +411,24 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
                       </option>
                     ))}
                   </select>
+                  {servicoFrete === "RETIRADA" && config.data?.enderecoRetirada && (
+                    <p>Retire na loja: {config.data.enderecoRetirada}</p>
+                  )}
+                  {servicoFrete === "COMBINAR" && (
+                    <p>A loja entra em contato para combinar a entrega.</p>
+                  )}
                 </div>
               )}
               {checkout && (
                 <>
                   <h2>Pagamento</h2>
-                  <label htmlFor="gateway">Provedor de pagamento</label>
-                  <select
+                  <ShopEscolhaPagamento
                     id="gateway"
-                    value={gateway}
-                    onChange={(event) => setGateway(event.target.value)}
-                  >
-                    {config.data?.gateways.map((provider) => (
-                      <option
-                        key={provider.codigo}
-                        value={provider.codigo}
-                        disabled={!provider.disponivel}
-                      >
-                        {provider.nome}
-                        {!provider.disponivel ? " · Em configuração" : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <ShopPaymentMethods
-                    configurado={
-                      config.data
-                        ? config.data.gateways.some(
-                            (provider) => provider.disponivel,
-                          )
-                        : null
-                    }
+                    config={config.data}
+                    gateway={gateway}
+                    setGateway={setGateway}
+                    forma={formaPagamento}
+                    setForma={setFormaPagamento}
                   />
                   <label className="shop-checkbox">
                     <input
@@ -475,10 +471,7 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
                     (loading ||
                       invalido ||
                       !entrega ||
-                      !config.data?.gateways.some(
-                        (provider) =>
-                          provider.codigo === gateway && provider.disponivel,
-                      )))
+                      !pagamentoPronto(config.data, gateway, formaPagamento)))
                 }
               >
                 {busy

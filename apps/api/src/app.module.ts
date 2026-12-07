@@ -19,6 +19,8 @@ import { FinanceiroExtraService } from "./operacoes/financeiro-extra.service";
 import { AdministracaoService } from "./operacoes/administracao.service";
 import { FiscalService } from "./operacoes/fiscal.service";
 import { LojaService } from "./loja/loja.service";
+import { NovidadesService } from "./loja/novidades.service";
+import { LojaNovidadesController, NovidadesController } from "./loja/novidades.controller";
 import { LojaController, LojaOriginGuard, PagamentoWebhookController, FocusWebhookController } from "./loja/loja.controller";
 import { RelatoriosService } from "./operacoes/relatorios.service";
 import { PedidosService } from "./operacoes/pedidos.service";
@@ -36,5 +38,5 @@ class HealthController {
     catch { throw new ServiceUnavailableException("Banco temporariamente indisponível."); }
   }
 }
-@Module({ controllers: [HealthController, AuthController, AccessController, CategoriasController, ProdutosController, FotosController, ClientesController, FornecedoresController, EstoqueController, AlertasEstoqueController, VendasController, FinanceiroController, ComprasController, ServicosController, VouchersController, FinanceiroExtraController, AdministracaoController, FiscalController, RelatoriosController, PedidosController, LojaController, PagamentoWebhookController, FocusWebhookController], providers: [DatabaseService, AuthService, AuthGuard, CatalogoService, CatalogoOriginGuard, FotosService, CadastrosService, EstoqueService, AlertasEstoqueService, ComercialService, VendasService, FinanceiroService, ComprasService, ServicosService, FinanceiroExtraService, AdministracaoService, FiscalService, RelatoriosService, PedidosService, LojaService, LojaOriginGuard] })
+@Module({ controllers: [LojaNovidadesController, NovidadesController, HealthController, AuthController, AccessController, CategoriasController, ProdutosController, FotosController, ClientesController, FornecedoresController, EstoqueController, AlertasEstoqueController, VendasController, FinanceiroController, ComprasController, ServicosController, VouchersController, FinanceiroExtraController, AdministracaoController, FiscalController, RelatoriosController, PedidosController, LojaController, PagamentoWebhookController, FocusWebhookController], providers: [NovidadesService, DatabaseService, AuthService, AuthGuard, CatalogoService, CatalogoOriginGuard, FotosService, CadastrosService, EstoqueService, AlertasEstoqueService, ComercialService, VendasService, FinanceiroService, ComprasService, ServicosService, FinanceiroExtraService, AdministracaoService, FiscalService, RelatoriosService, PedidosService, LojaService, LojaOriginGuard] })
 export class AppModule {}

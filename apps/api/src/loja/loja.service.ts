@@ -45,7 +45,7 @@ import {
   type ServicoSnapshot,
 } from "../operacoes/servicos.service";
 import { FiscalService } from "../operacoes/fiscal.service";
-import { dataLoja } from "../gestao/data-loja";
+import { dataLoja, horaLoja } from "../gestao/data-loja";
 
 // Pagamento combinado: a cliente tem 3 dias para pagar antes de o pedido expirar e o estoque voltar.
 const PRAZO_PAGAMENTO_MANUAL = 72 * 3600_000;
@@ -557,11 +557,11 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
           referencia: randomUUID(),
           payload: {
             para: email,
-            assunto: "Redefina a senha da sua conta",
+            assunto: "Redefina a senha da sua conta (pedido das " + horaLoja() + ")",
             texto:
-              "Para definir uma nova senha da sua conta na loja, abra " +
+              "Para definir uma nova senha da sua conta na loja, abra o link abaixo. Ele vale por 20 minutos e só pode ser usado uma vez:\n\n" +
               link.toString() +
-              ". O link vale por 20 minutos. Se você não pediu a alteração, ignore esta mensagem.",
+              "\n\nSe você pediu mais de uma vez, use só o e-mail mais recente: cada novo pedido cancela os anteriores. Se você não pediu a alteração, ignore esta mensagem.",
           },
         },
       });
@@ -591,7 +591,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
       });
       if (!conta)
         throw new UnauthorizedException(
-          "Link inválido ou expirado. Solicite a recuperação novamente.",
+          "Este link já foi usado, expirou ou foi substituído por um pedido mais novo. Se você já trocou a senha, é só entrar. Se não, use o link do e-mail mais recente.",
         );
       await tx.contaCliente.update({
         where: { id: conta.id },

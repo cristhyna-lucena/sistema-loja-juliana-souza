@@ -5,6 +5,7 @@ import * as argon2 from "argon2";
 import type { Request } from "express";
 import { DatabaseService } from "../database.service";
 import { cookieName, PASSWORD_OPTIONS, SESSION_SECONDS } from "./config";
+import { horaLoja } from "../gestao/data-loja";
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
 export type Identity = { id: string; empresaId: string; nome: string; perfil: "ADMIN" | "CONTADORA" | "OPERADOR" };
 @Injectable()
@@ -69,7 +70,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
         const recuperacao = await tx.recuperacaoSenha.create({ data: { usuarioId: usuario.id, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 20 * 60 * 1000) } });
         const link = new URL("/redefinir-senha", process.env.ADMIN_ORIGIN ?? "http://127.0.0.1:3001");
         link.hash = token;
-        await tx.integracaoJob.create({ data: { empresaId: usuario.empresaId, tipo: "EMAIL", referencia: recuperacao.id, payload: { para: email, assunto: "Redefina sua senha", texto: "Recebemos um pedido para redefinir sua senha do painel. O link vale por 20 minutos. Abra " + link.toString() + ". Se você não solicitou, ignore esta mensagem." } } });
+        await tx.integracaoJob.create({ data: { empresaId: usuario.empresaId, tipo: "EMAIL", referencia: recuperacao.id, payload: { para: email, assunto: "Redefina sua senha (pedido das " + horaLoja() + ")", texto: "Recebemos um pedido para redefinir sua senha do painel. Abra o link abaixo, que vale por 20 minutos e só pode ser usado uma vez:\n\n" + link.toString() + "\n\nSe você pediu mais de uma vez, use só o e-mail mais recente: cada novo pedido cancela os anteriores. Se você não solicitou, ignore esta mensagem." } } });
       });
     }
     return { message: "Se o e-mail estiver cadastrado, você receberá as instruções para redefinir a senha." };
@@ -81,7 +82,7 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       const digest = tokenHash(token);
       await tx.$queryRaw`SELECT id FROM "RecuperacaoSenha" WHERE "tokenHash"=${digest} FOR UPDATE`;
       const recuperacao = await tx.recuperacaoSenha.findUnique({ where: { tokenHash: digest }, include: { usuario: { include: { empresa: true } } } });
-      if (!recuperacao || recuperacao.usadaEm || recuperacao.expiresAt <= new Date() || !recuperacao.usuario.ativo || !recuperacao.usuario.empresa.ativa) throw new UnauthorizedException("Link inválido ou expirado. Solicite a recuperação novamente.");
+      if (!recuperacao || recuperacao.usadaEm || recuperacao.expiresAt <= new Date() || !recuperacao.usuario.ativo || !recuperacao.usuario.empresa.ativa) throw new UnauthorizedException(recuperacao?.usadaEm ? "Este link já foi usado ou foi substituído por um pedido mais novo. Se você já trocou a senha, é só entrar. Se não, use o link do e-mail mais recente." : "Link inválido ou expirado. Solicite a recuperação novamente.");
       await tx.usuario.update({ where: { id: recuperacao.usuarioId }, data: { senhaHash } });
       await tx.recuperacaoSenha.updateMany({ where: { usuarioId: recuperacao.usuarioId, usadaEm: null }, data: { usadaEm: new Date() } });
       await tx.sessao.deleteMany({ where: { usuarioId: recuperacao.usuarioId } });

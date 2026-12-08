@@ -114,6 +114,7 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .recuperacao-card .login-form label+input{margin-top:8px}
 .recuperacao-card .login-form input+label{margin-top:16px;display:block}
 .recuperacao-voltar{display:inline-block;margin-top:20px}
+.login-form>a.recuperacao-entrar{display:inline-flex;justify-content:center;padding:12px 22px;border:1px solid #d2ad4c;border-radius:999px;background:var(--gold-gradient);color:#493710;font-weight:600;text-decoration:none}
 .recuperacao-card h1{font-family:Allura,'Brush Script MT',cursive;color:var(--brand-pink);font-weight:400;font-size:48px;line-height:1.16;letter-spacing:0}
 /* Configurações em abas */
 .config-abas{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #ecd3dc;padding-bottom:0}

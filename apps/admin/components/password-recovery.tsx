@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 export function PasswordRecovery({
   redefinir = false,
@@ -12,15 +12,20 @@ export function PasswordRecovery({
     [confirmacao, setConfirmacao] = useState("");
   const [message, setMessage] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [concluido, setConcluido] = useState(false);
+  // Evita mandar duas vezes (clique duplo): a 2ª chamada falharia com "link inválido".
+  const enviando = useRef(false);
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (enviando.current) return;
     setError("");
     setMessage("");
     if (redefinir && senha !== confirmacao) {
       setError("As senhas devem ser iguais.");
       return;
     }
+    enviando.current = true;
     setBusy(true);
     try {
       const body = redefinir
@@ -41,6 +46,7 @@ export function PasswordRecovery({
         setSenha("");
         setConfirmacao("");
         history.replaceState(null, "", window.location.pathname);
+        setConcluido(true);
       }
     } catch (error) {
       setError(
@@ -49,6 +55,7 @@ export function PasswordRecovery({
           : "Não foi possível concluir. Tente novamente.",
       );
     } finally {
+      enviando.current = false;
       setBusy(false);
     }
   }
@@ -60,6 +67,12 @@ export function PasswordRecovery({
       <p className="eyebrow">ACESSO AO PAINEL</p>
       <h1>{redefinir ? "Definir nova senha" : "Recuperar senha"}</h1>
       <p className="muted login-intro">{redefinir ? "Digite a nova senha duas vezes. Ela precisa ter pelo menos 12 caracteres." : "Informe o e-mail do seu usuário. Enviaremos um link para criar uma nova senha, válido por 20 minutos."}</p>
+      {concluido ? (
+        <div className="login-form">
+          <p role="status">{message}</p>
+          <Link className="recuperacao-entrar" href="/login">Entrar com a nova senha</Link>
+        </div>
+      ) : (
       <form className="login-form" onSubmit={submit}>
         {redefinir ? (
           <>
@@ -110,6 +123,7 @@ export function PasswordRecovery({
               : "Enviar instruções"}
         </button>
       </form>
+      )}
       <Link className="recuperacao-voltar" href="/login">← Voltar para o login</Link>
     </div>
     </main>

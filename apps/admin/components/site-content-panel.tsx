@@ -14,7 +14,7 @@ import { SiteImageField } from "./site-content-image";
 const LOJA = process.env.NEXT_PUBLIC_LOJA_URL ?? "https://julianasouzaoficial.com.br";
 const IMAGENS_PADRAO = {
   topo: LOJA + "/brand/html-original/b7d970ebdc30cbe9b2e6a8ef.webp",
-  presentes: LOJA + "/brand/html-original/e63c31ca81793d60ad58aab1.webp",
+  presentes: LOJA + "/brand/presente-padrao.webp",
   linhas: [
     LOJA + "/brand/html-original/fbbf45243d6f959c9190524d.webp",
     LOJA + "/brand/html-original/0bcd6be7594c5f754809d2c2.webp",

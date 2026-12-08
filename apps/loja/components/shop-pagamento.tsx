@@ -10,6 +10,8 @@ export type ConfigPagamento = {
   gateways: { codigo: string; nome: string; disponivel: boolean }[];
   pagamentoManual?: { formas: FormaPagamentoManual[]; instrucoes: string | null };
   enderecoRetirada?: string | null;
+  retiradaAtiva?: boolean;
+  entregaCombinarAtiva?: boolean;
 };
 
 // Mostra só as formas que a loja ativou. Pagamento combinado: a cliente escolhe Pix, cartão etc.

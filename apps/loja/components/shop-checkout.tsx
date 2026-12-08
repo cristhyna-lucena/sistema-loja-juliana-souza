@@ -393,6 +393,22 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
               >
                 {quoteBusy ? "Calculando…" : "Calcular frete"}
               </button>
+              {!fretes.length &&
+                (config.data?.retiradaAtiva ||
+                  config.data?.entregaCombinarAtiva) && (
+                  <p className="shop-frete-dica">
+                    {config.data?.retiradaAtiva
+                      ? "Prefere retirar na loja? "
+                      : "Prefere combinar a entrega? "}
+                    Digite seu CEP, toque em Calcular frete e escolha
+                    {config.data?.retiradaAtiva && config.data?.entregaCombinarAtiva
+                      ? " “Retirar na loja” ou “Entrega a combinar com a loja”"
+                      : config.data?.retiradaAtiva
+                        ? " “Retirar na loja”"
+                        : " “Entrega a combinar com a loja”"}
+                    .
+                  </p>
+                )}
               {!!fretes.length && (
                 <div>
                   <label htmlFor="servico-frete">Opção de entrega</label>

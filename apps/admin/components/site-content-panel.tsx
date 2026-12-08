@@ -137,7 +137,7 @@ export function SiteContentPanel() {
       </div>
       <section className="config-parte" hidden={aba !== "topo"}>
         <h2>Topo da página</h2>
-        <p className="muted">Com mais de um slide, o topo vira carrossel: troca sozinho a cada 6 segundos, tem bolinhas para escolher e dá para arrastar no celular.</p>
+        <p className="muted">Com mais de um slide, o topo vira carrossel: troca sozinho a cada 4 segundos, tem bolinhas para escolher e dá para arrastar no celular.</p>
         <fieldset className="site-linha">
           <legend>Slide 1 (principal)</legend>
           <SlideCampos prefixo="topo" slide={d.topo} padrao={IMAGENS_PADRAO.topo}

@@ -284,7 +284,7 @@ function mostrarSlide(i){
  setTimeout(()=>{aplicarTopo(slidesTopo[slideAtual]);grade?.classList.remove('hero-trocando')},280);
  document.querySelectorAll('.hero-dots button').forEach((b,n)=>b.setAttribute('aria-current',String(n===slideAtual)));
 }
-function iniciarTimerTopo(){clearInterval(timerTopo);if(slidesTopo.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timerTopo=setInterval(()=>mostrarSlide(slideAtual+1),6000)}
+function iniciarTimerTopo(){clearInterval(timerTopo);if(slidesTopo.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timerTopo=setInterval(()=>mostrarSlide(slideAtual+1),4000)}
 // Mesma altura em todos os slides: mede cada um (sem pintar na tela) e trava no mais alto.
 function travarAlturaTopo(){
  const grade=document.querySelector('.hero-grid');if(!grade||slidesTopo.length<2)return;

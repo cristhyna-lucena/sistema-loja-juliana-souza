@@ -285,6 +285,14 @@ function mostrarSlide(i){
  document.querySelectorAll('.hero-dots button').forEach((b,n)=>b.setAttribute('aria-current',String(n===slideAtual)));
 }
 function iniciarTimerTopo(){clearInterval(timerTopo);if(slidesTopo.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timerTopo=setInterval(()=>mostrarSlide(slideAtual+1),6000)}
+// Mesma altura em todos os slides: mede cada um (sem pintar na tela) e trava no mais alto.
+function travarAlturaTopo(){
+ const grade=document.querySelector('.hero-grid');if(!grade||slidesTopo.length<2)return;
+ grade.style.minHeight='';let maior=0;
+ slidesTopo.forEach(s=>{aplicarTopo(s);maior=Math.max(maior,grade.offsetHeight)});
+ aplicarTopo(slidesTopo[slideAtual]);grade.style.minHeight=maior+'px';
+}
+let timerAltura;addEventListener('resize',()=>{clearTimeout(timerAltura);timerAltura=setTimeout(travarAlturaTopo,150)});
 function montarCarrossel(lista){
  slidesTopo=lista;const hero=document.getElementById('inicio');if(!hero||lista.length<2)return;
  lista.forEach(s=>{if(s.imagemId){const pre=new Image();pre.src=imagemSite(s.imagemId)}});
@@ -297,6 +305,7 @@ function montarCarrossel(lista){
  hero.addEventListener('focusin',()=>clearInterval(timerTopo));hero.addEventListener('focusout',iniciarTimerTopo);
  let x0=null;hero.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hero.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){mostrarSlide(slideAtual+(dx<0?1:-1));iniciarTimerTopo()}},{passive:true});
+ travarAlturaTopo();document.fonts?.ready.then(travarAlturaTopo);
  iniciarTimerTopo();
 }
 document.addEventListener('click',event=>{const b=event.target.closest('[data-categoria-topo]');if(!b)return;const cat=categories.find(c=>c.toLowerCase()===b.dataset.categoriaTopo.toLowerCase());if(!cat)return;event.preventDefault();currentCategory=cat;renderProducts();document.getElementById('destaques')?.scrollIntoView({behavior:'smooth'})});

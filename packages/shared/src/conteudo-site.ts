@@ -35,16 +35,22 @@ export const videoSiteSchema = z.strictObject({
   texto: texto(100),
   link: linkVideo,
 });
+// Um slide do topo da página. O botão leva aos produtos (ou só aos da categoria informada).
+export const slideTopoSchema = z.strictObject({
+  selo: texto(60),
+  titulo: obrigatorio(40),
+  destaque: texto(40),
+  texto: texto(160),
+  botao: obrigatorio(40),
+  imagemId,
+  legendaImagem: texto(60),
+  categoria: texto(60).default(""),
+});
+export type SlideTopo = z.infer<typeof slideTopoSchema>;
 export const conteudoSiteDadosSchema = z.strictObject({
-  topo: z.strictObject({
-    selo: texto(60),
-    titulo: obrigatorio(40),
-    destaque: texto(40),
-    texto: texto(160),
-    botao: obrigatorio(40),
-    imagemId,
-    legendaImagem: texto(60),
-  }),
+  topo: slideTopoSchema,
+  // Slides a mais no topo: com pelo menos um, o topo vira carrossel.
+  slides: z.array(slideTopoSchema).max(4).default([]),
   linhas: z.strictObject({
     titulo: obrigatorio(100),
     texto: texto(200),
@@ -92,7 +98,9 @@ export const CONTEUDO_SITE_PADRAO: ConteudoSite = {
     botao: "Conheça nossos produtos",
     imagemId: null,
     legendaImagem: "Sakura Essencial Care",
+    categoria: "",
   },
+  slides: [],
   linhas: {
     titulo: "Conheça nossas linhas de tratamento capilar",
     texto: "Soluções para as diferentes necessidades do seu cabelo.",

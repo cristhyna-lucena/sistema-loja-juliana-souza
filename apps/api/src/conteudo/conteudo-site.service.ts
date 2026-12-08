@@ -49,6 +49,7 @@ export class ConteudoSiteService {
     return [
       dados.topo.imagemId,
       dados.presentes.imagemId,
+      ...dados.slides.map((slide) => slide.imagemId),
       ...dados.linhas.itens.map((item) => item.imagemId),
     ].filter((id): id is string => !!id);
   }

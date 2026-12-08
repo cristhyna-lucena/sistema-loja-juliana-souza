@@ -82,7 +82,7 @@ export const MANUAL: SecaoManual[] = [
         "Pagamento combinado com a loja (funciona sem provedor online): marque Oferecer pagamento combinado na loja online, escolha as Formas que a cliente pode escolher (Pix, cartão, dinheiro, transferência) e escreva as Instruções (ex.: chave Pix e o WhatsApp para enviar o comprovante).",
       ], dicas: ["No pagamento combinado você confirma cada pagamento em Pedidos da loja → Confirmar pagamento recebido."] },
       { titulo: "Aba Pagamentos e entrega: entrega", passos: [
-        "Oferecer \"Retirar na loja\": a cliente busca o pedido no endereço da aba Empresa, sem custo.",
+        "Oferecer \"Retirar na loja\": a cliente busca o pedido no endereço da aba Empresa, sem custo. No carrinho, a opção aparece depois que a cliente digita o CEP e toca em Calcular frete (o site avisa isso).",
         "Oferecer \"Entrega a combinar\": sem custo no site; você combina a entrega com a cliente depois.",
         "Oferecer Correios: liga o cálculo de frete dos Correios no site (precisa das credenciais dos Correios configuradas pelo suporte).",
         "Oferecer frete pela Frenet: cota Correios, Jadlog, Loggi e outras transportadoras de uma vez (precisa da conta Frenet; o suporte instala o token). Usa o CEP de origem e o peso e as medidas de cada produto (aba Fiscal e loja online do produto).",
@@ -105,6 +105,17 @@ export const MANUAL: SecaoManual[] = [
         "Descartar alterações volta ao que está publicado.",
         "Produtos, preços, fotos de produto e categorias não ficam aqui: use os menus Produtos e Categorias.",
       ] },
+      { titulo: "Carrossel do topo (slides)", passos: [
+        "Aba Topo da página. O Slide 1 é o principal; clique em Adicionar slide para criar mais (até 4 além do principal).",
+        "Cada slide tem: frase pequena de cima, título, destaque (palavra rosa grande), texto, texto do botão, categoria do botão, foto do produto e etiqueta da foto.",
+        "Categoria do botão: escreva o nome igual ao da categoria (ex.: Milagre Capilar) para o botão mostrar os produtos dela. Em branco, o botão leva aos destaques.",
+        "Remover este slide tira o slide. Clique em Salvar conteúdo do site e recarregue o site.",
+      ], dicas: [
+        "Com 2 ou mais slides o topo vira carrossel: troca sozinho a cada 4 segundos, tem bolinhas para escolher e dá para arrastar com o dedo no celular. Para quando a cliente passa o mouse ou toca no topo.",
+        "A foto do slide troca só o produto à direita; o fundo (moça e flores) é o mesmo em todos.",
+        "A altura do topo é a mesma em todos os slides: a foto se ajusta ao espaço.",
+        "Use foto só do produto, com fundo transparente (PNG). Foto com fundo branco aparece como um quadrado branco sobre o fundo rosa.",
+      ] },
       { titulo: "Nossas linhas", passos: [
         "Até 6 linhas. Use o mesmo nome da categoria (ex.: Sakura Essencial Care), assim o botão Conhecer produtos mostra os produtos dela.",
         "Benefícios: um por linha, até 4.",
@@ -112,9 +123,9 @@ export const MANUAL: SecaoManual[] = [
       ] },
       { titulo: "Vídeos", texto: "Publique o vídeo no YouTube (pode ser como Não listado) e cole o link no painel. No site, o vídeo toca dentro da página. Link do Instagram abre o post. Sem link, o cartão fica só com o texto." },
       { titulo: "Tamanho das imagens", tabela: { cabecalho: ["Imagem", "Ideal"], linhas: [
-        ["Topo da página", "Quadrada, 1400 × 1400 px, fundo claro ou sem fundo"],
+        ["Foto de cada slide do topo", "Quadrada, 1400 × 1400 px, só o produto, PNG sem fundo"],
         ["Foto de cada linha", "Quadrada, 1200 × 1200 px"],
-        ["Presentes especiais", "900 × 900 px, fundo claro"],
+        ["Presentes especiais", "Quadrada, 900 × 900 px (aparece quadrada no cartão)"],
       ] }, dicas: ["JPG, PNG ou WebP até 15 MB. O painel reduz e converte sozinho para carregar rápido."] },
     ],
   },
@@ -210,7 +221,7 @@ export const MANUAL: SecaoManual[] = [
         ["Zoom", "2048 px", "Quando a cliente amplia a foto."],
         ["Compartilhamento", "1024 px (JPG)", "Prévia quando o link do produto é enviado no WhatsApp, Instagram e Facebook."],
       ] } },
-      { titulo: "Imagens fixas do site", texto: "O logo, a imagem de abertura (topo da página inicial), as faixas das linhas (Sakura Essencial Care, Ritual dos Cachos etc.) e os ícones fazem parte do visual do site e não são trocados pelo painel. Para mudar alguma delas, envie a nova imagem ao suporte técnico.", dicas: [
+      { titulo: "Imagens fixas do site", texto: "O logo, o fundo do topo da página inicial (moça e flores) e os ícones fazem parte do visual do site e não são trocados pelo painel. As fotos de produto do topo, das linhas e do cartão Presentes se trocam em Conteúdo do site. Para mudar alguma delas, envie a nova imagem ao suporte técnico.", dicas: [
         "Logo: arquivo horizontal com fundo transparente (PNG ou SVG), por volta de 1100 × 260 px.",
         "Imagem de abertura: pelo menos 1100 × 1030 px, assunto centralizado.",
         "Ícone da aba do navegador (favicon): quadrado, 512 × 512 px.",

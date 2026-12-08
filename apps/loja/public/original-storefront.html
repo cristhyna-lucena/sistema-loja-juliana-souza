@@ -49,6 +49,7 @@ img[data-product-image]{object-fit:contain!important;object-position:center!impo
 .category:nth-child(4) .category-circle .category-tile{object-position:33.333333% center}
 .category:nth-child(5) .category-circle .category-tile{object-position:66.666667% center}
 .category:nth-child(6) .category-circle .category-tile{object-position:100% center}
+.hero{position:relative}.hero-grid{transition:opacity .28s ease}.hero-grid.hero-trocando{opacity:0}.hero-dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;z-index:3}.hero-dots button{width:11px;height:11px;border-radius:50%;border:1.5px solid #b3125f;background:#ffffffb3;padding:0;cursor:pointer}.hero-dots button[aria-current=true]{background:#b3125f;width:26px;border-radius:8px}@media(prefers-reduced-motion:reduce){.hero-grid{transition:none}}
 .video-abrir{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;width:100%;text-align:center}.video-abrir strong{font-size:12px;color:#b3125f;text-decoration:underline}.video-abrir:focus-visible{outline:2px solid #b3125f;outline-offset:4px;border-radius:12px}.video-player iframe{width:min(80vw,900px);aspect-ratio:16/9;border:0;border-radius:12px;display:block;margin-top:12px}
 .gift-banner>img.category-tile{object-fit:cover;object-position:33.333333% center;mix-blend-mode:normal}
 .hero-products img,.line-banner-image img{padding:0;background:transparent;border:0;box-shadow:none;border-radius:0}
@@ -274,13 +275,39 @@ async function carregarCatalogoReal(){
 const imagemSite=id=>'/api/loja/conteudo/imagens/'+encodeURIComponent(id);
 const textoEm=(el,valor)=>{if(el&&typeof valor==='string')el.textContent=valor};
 const LINHAS_ORIGINAIS=treatmentLines.slice();
+const IMG_TOPO_ORIGINAL=document.querySelector('.hero-products img')?.getAttribute('src')||'';
+/* Carrossel do topo: com slides extras no painel, troca a cada 6 s; bolinhas, setas do teclado e arraste no celular. */
+let slidesTopo=[],slideAtual=0,timerTopo=null;
+function mostrarSlide(i){
+ if(slidesTopo.length<2)return;slideAtual=(i+slidesTopo.length)%slidesTopo.length;
+ const grade=document.querySelector('.hero-grid');grade?.classList.add('hero-trocando');
+ setTimeout(()=>{aplicarTopo(slidesTopo[slideAtual]);grade?.classList.remove('hero-trocando')},280);
+ document.querySelectorAll('.hero-dots button').forEach((b,n)=>b.setAttribute('aria-current',String(n===slideAtual)));
+}
+function iniciarTimerTopo(){clearInterval(timerTopo);if(slidesTopo.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timerTopo=setInterval(()=>mostrarSlide(slideAtual+1),6000)}
+function montarCarrossel(lista){
+ slidesTopo=lista;const hero=document.getElementById('inicio');if(!hero||lista.length<2)return;
+ lista.forEach(s=>{if(s.imagemId){const pre=new Image();pre.src=imagemSite(s.imagemId)}});
+ hero.querySelector('.hero-dots')?.remove();
+ const dots=document.createElement('div');dots.className='hero-dots';dots.setAttribute('aria-label','Escolher destaque');
+ dots.innerHTML=lista.map((s,n)=>`<button type="button" aria-label="Destaque ${n+1} de ${lista.length}" aria-current="${n===0}"></button>`).join('');
+ dots.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mostrarSlide([...dots.children].indexOf(b));iniciarTimerTopo()});
+ hero.appendChild(dots);
+ hero.addEventListener('mouseenter',()=>clearInterval(timerTopo));hero.addEventListener('mouseleave',iniciarTimerTopo);
+ hero.addEventListener('focusin',()=>clearInterval(timerTopo));hero.addEventListener('focusout',iniciarTimerTopo);
+ let x0=null;hero.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ hero.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){mostrarSlide(slideAtual+(dx<0?1:-1));iniciarTimerTopo()}},{passive:true});
+ iniciarTimerTopo();
+}
+document.addEventListener('click',event=>{const b=event.target.closest('[data-categoria-topo]');if(!b)return;const cat=categories.find(c=>c.toLowerCase()===b.dataset.categoriaTopo.toLowerCase());if(!cat)return;event.preventDefault();currentCategory=cat;renderProducts();document.getElementById('destaques')?.scrollIntoView({behavior:'smooth'})});
 function aplicarTopo(t){
  const copia=document.querySelector('.hero-copy');if(!copia)return;
  textoEm(copia.querySelector('.overline'),t.selo);
  const h1=document.getElementById('heroTitle');if(h1)h1.innerHTML=esc(t.titulo)+(t.destaque?'<br><em>'+esc(t.destaque)+'</em>':'')+'<span class="hero-heart">♡</span>';
  textoEm(copia.querySelector('p'),t.texto);
  const botao=copia.querySelector('.gold-button');if(botao)botao.innerHTML=esc(t.botao)+' '+icon('arrow');
- const img=document.querySelector('.hero-products img');if(img&&t.imagemId){img.src=imagemSite(t.imagemId);img.alt=t.legendaImagem||'Produtos Juliana Souza'}
+ const img=document.querySelector('.hero-products img');if(img){img.src=t.imagemId?imagemSite(t.imagemId):IMG_TOPO_ORIGINAL;img.alt=t.legendaImagem||'Produtos Juliana Souza'}
+ if(botao){if(t.categoria)botao.dataset.categoriaTopo=t.categoria;else delete botao.dataset.categoriaTopo}
  textoEm(document.querySelector('.hero-products span'),t.legendaImagem);
 }
 function aplicarFaixas(c){
@@ -331,7 +358,7 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-yo
 document.getElementById('dialog')?.addEventListener('close',()=>{const f=document.querySelector('.video-player iframe');if(f)f.remove()});
 async function carregarConteudoSite(){
  try{const r=await fetch('/api/loja/conteudo',{cache:'no-store'});if(!r.ok)return;const c=await r.json();
-  aplicarTopo(c.topo);aplicarLinhas(c.linhas);aplicarFaixas(c);aplicarVideos(c.videos);
+  aplicarTopo(c.topo);montarCarrossel([c.topo,...(c.slides||[])]);aplicarLinhas(c.linhas);aplicarFaixas(c);aplicarVideos(c.videos);
  }catch{}
 }
 carregarCatalogoReal().then(carregarConteudoSite);

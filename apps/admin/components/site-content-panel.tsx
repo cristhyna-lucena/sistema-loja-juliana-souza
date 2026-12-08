@@ -4,6 +4,7 @@ import {
   conteudoSiteDadosSchema,
   type ConteudoSite,
   type ConteudoSiteDTO,
+  type SlideTopo,
 } from "@sistema/shared";
 import { gestaoRequest } from "../lib/gestao-client";
 import { useComercialAction } from "../lib/comercial-client";
@@ -45,6 +46,28 @@ function Campo({ id, rotulo, valor, max, alterar, area, dica }: {
       )}
       {dica && <p className="muted">{dica}</p>}
     </div>
+  );
+}
+
+function SlideCampos({ prefixo, slide, padrao, alterar }: {
+  prefixo: string; slide: SlideTopo; padrao: string;
+  alterar: (fn: (slide: SlideTopo) => void) => void;
+}) {
+  return (
+    <>
+      <div className="site-grid">
+        <Campo id={prefixo + "-selo"} rotulo="Frase pequena acima do título" max={60} valor={slide.selo} alterar={(v) => alterar((x) => { x.selo = v; })} />
+        <Campo id={prefixo + "-titulo"} rotulo="Título (1ª linha)" max={40} valor={slide.titulo} alterar={(v) => alterar((x) => { x.titulo = v; })} />
+        <Campo id={prefixo + "-destaque"} rotulo="Título em destaque (2ª linha)" max={40} valor={slide.destaque} alterar={(v) => alterar((x) => { x.destaque = v; })} />
+        <Campo id={prefixo + "-botao"} rotulo="Texto do botão" max={40} valor={slide.botao} alterar={(v) => alterar((x) => { x.botao = v; })} />
+        <Campo id={prefixo + "-categoria"} rotulo="Botão abre a categoria (opcional)" max={60} valor={slide.categoria}
+          dica="Nome igual ao da categoria. Em branco, mostra todos os produtos." alterar={(v) => alterar((x) => { x.categoria = v; })} />
+      </div>
+      <Campo id={prefixo + "-texto"} rotulo="Texto" area max={160} valor={slide.texto} alterar={(v) => alterar((x) => { x.texto = v; })} />
+      <SiteImageField id={prefixo + "-imagem"} rotulo="Imagem" dica="Foto dos produtos sem fundo ou com fundo claro. Ideal: quadrada, 1400 × 1400 px."
+        valor={slide.imagemId} padrao={padrao} alterar={(v) => alterar((x) => { x.imagemId = v; })} />
+      <Campo id={prefixo + "-legenda"} rotulo="Legenda abaixo da imagem" max={60} valor={slide.legendaImagem} alterar={(v) => alterar((x) => { x.legendaImagem = v; })} />
+    </>
   );
 }
 
@@ -114,16 +137,25 @@ export function SiteContentPanel() {
       </div>
       <section className="config-parte" hidden={aba !== "topo"}>
         <h2>Topo da página</h2>
-        <div className="site-grid">
-          <Campo id="topo-selo" rotulo="Frase pequena acima do título" max={60} valor={d.topo.selo} alterar={(v) => mudar((x) => { x.topo.selo = v; })} />
-          <Campo id="topo-titulo" rotulo="Título (1ª linha)" max={40} valor={d.topo.titulo} alterar={(v) => mudar((x) => { x.topo.titulo = v; })} />
-          <Campo id="topo-destaque" rotulo="Título em destaque (2ª linha)" max={40} valor={d.topo.destaque} alterar={(v) => mudar((x) => { x.topo.destaque = v; })} />
-          <Campo id="topo-botao" rotulo="Texto do botão" max={40} valor={d.topo.botao} alterar={(v) => mudar((x) => { x.topo.botao = v; })} />
-        </div>
-        <Campo id="topo-texto" rotulo="Texto" area max={160} valor={d.topo.texto} alterar={(v) => mudar((x) => { x.topo.texto = v; })} />
-        <SiteImageField id="topo-imagem" rotulo="Imagem do topo" dica="Foto dos produtos sem fundo ou com fundo claro. Ideal: quadrada, 1400 × 1400 px."
-          valor={d.topo.imagemId} padrao={IMAGENS_PADRAO.topo} alterar={(v) => mudar((x) => { x.topo.imagemId = v; })} />
-        <Campo id="topo-legenda" rotulo="Legenda abaixo da imagem" max={60} valor={d.topo.legendaImagem} alterar={(v) => mudar((x) => { x.topo.legendaImagem = v; })} />
+        <p className="muted">Com mais de um slide, o topo vira carrossel: troca sozinho a cada 6 segundos, tem bolinhas para escolher e dá para arrastar no celular.</p>
+        <fieldset className="site-linha">
+          <legend>Slide 1 (principal)</legend>
+          <SlideCampos prefixo="topo" slide={d.topo} padrao={IMAGENS_PADRAO.topo}
+            alterar={(fn) => mudar((x) => fn(x.topo))} />
+        </fieldset>
+        {d.slides.map((slide, i) => (
+          <fieldset className="site-linha" key={i}>
+            <legend>Slide {i + 2}</legend>
+            <SlideCampos prefixo={"slide-" + i} slide={slide} padrao={IMAGENS_PADRAO.topo}
+              alterar={(fn) => mudar((x) => fn(x.slides[i]!))} />
+            <button type="button" className="secondary" onClick={() => mudar((x) => { x.slides.splice(i, 1); })}>Remover este slide</button>
+          </fieldset>
+        ))}
+        {d.slides.length < 4 && (
+          <button type="button" className="secondary" onClick={() => mudar((x) => {
+            x.slides.push({ ...structuredClone(x.topo), imagemId: null, titulo: "Novo slide", destaque: "", categoria: "" });
+          })}>Adicionar slide</button>
+        )}
       </section>
       <section className="config-parte" hidden={aba !== "linhas"}>
         <h2>Nossas linhas</h2>

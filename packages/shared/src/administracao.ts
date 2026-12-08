@@ -78,6 +78,8 @@ export const configuracaoSchema = z.strictObject({
   // Entregas sem Correios: a cliente retira na loja ou combina a entrega com a loja.
   retiradaAtiva: z.boolean().default(false),
   entregaCombinarAtiva: z.boolean().default(false),
+  // Frenet: cotação em várias transportadoras (precisa do token FRENET_TOKEN no servidor).
+  frenetAtivo: z.boolean().default(false),
   // Pagamento combinado: a cliente escolhe a forma e a loja confirma no painel quando receber.
   pagamentoManualAtivo: z.boolean().default(false),
   pagamentoManualFormas: z

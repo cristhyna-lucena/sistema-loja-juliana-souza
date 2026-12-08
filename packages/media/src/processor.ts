@@ -49,3 +49,25 @@ export async function processImage(buffer: Buffer) {
     throw new PhotoValidationError("Não foi possível ler a imagem. Envie uma foto válida em JPG, PNG, WebP ou HEIC.");
   }
 }
+
+// Imagens das partes fixas do site: mantém a proporção, limita a 2000 px e converte para WebP.
+export async function processSiteImage(buffer: Buffer) {
+  if (!buffer.length || buffer.length > MAX_PHOTO_BYTES) throw new PhotoValidationError("A imagem deve ter até 15 MB.");
+  const jpeg = buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
+  const png = buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  const webp = buffer.toString("ascii",0,4) === "RIFF" && buffer.toString("ascii",8,12) === "WEBP";
+  if (!jpeg && !png && !webp) throw new PhotoValidationError("Arquivo inválido. Use JPG, PNG ou WebP.");
+  try {
+    const base = sharp(buffer, { limitInputPixels: MAX_PHOTO_PIXELS, failOn: "warning" });
+    const meta = await base.metadata();
+    if (!meta.width || !meta.height || meta.width * meta.height > MAX_PHOTO_PIXELS) throw new PhotoValidationError("A imagem deve ter até 40 megapixels.");
+    if ((meta.pages ?? 1) > 1) throw new PhotoValidationError("Use uma imagem estática, sem animação.");
+    const { data, info } = await base.rotate().toColourspace("srgb")
+      .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+    return { buffer: data, largura: info.width, altura: info.height };
+  } catch (error) {
+    if (error instanceof PhotoValidationError) throw error;
+    throw new PhotoValidationError("Não foi possível ler a imagem. Tente outro arquivo.");
+  }
+}

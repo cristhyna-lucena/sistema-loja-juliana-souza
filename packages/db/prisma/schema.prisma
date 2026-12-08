@@ -46,6 +46,8 @@ model Empresa {
   notasEmitidas NotaEmitida[]
   pedidosOnline PedidoOnline[]
   interessesNovidade InteresseNovidade[]
+  conteudoSite ConteudoSite?
+  imagensSite ImagemSite[]
 }
 model Usuario {
   id String @id @default(cuid())
@@ -546,6 +548,7 @@ model ConfiguracaoEmpresa {
   correiosAtivo Boolean @default(false)
   retiradaAtiva Boolean @default(false)
   entregaCombinarAtiva Boolean @default(false)
+  frenetAtivo Boolean @default(false)
   pagamentoManualAtivo Boolean @default(false)
   pagamentoManualFormas String[] @default([])
   instrucoesPagamento String?
@@ -783,5 +786,28 @@ model InteresseNovidade {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
   @@unique([empresaId, email])
+  @@index([empresaId, createdAt])
+}
+
+// Textos das partes fixas do site (topo, linhas, vídeos, banners), editados no painel.
+model ConteudoSite {
+  empresaId String @id
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  dados Json
+  versao Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// Imagens enviadas para as partes fixas do site (convertidas para WebP).
+model ImagemSite {
+  id String @id @default(cuid())
+  empresaId String
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  chave String @unique
+  largura Int
+  altura Int
+  bytes Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
   @@index([empresaId, createdAt])
 }

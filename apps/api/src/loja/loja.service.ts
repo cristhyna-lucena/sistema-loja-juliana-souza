@@ -16,6 +16,7 @@ import type { Request } from "express";
 import { Prisma } from "@sistema/db";
 import {
   CorreiosClient,
+  FrenetClient,
   GatewayClient,
   requestJson,
   type GatewayName,
@@ -94,6 +95,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
   private processing = false;
   private dummyHash = "";
   private readonly correios = new CorreiosClient();
+  private readonly frenet = new FrenetClient();
   constructor(
     @Inject(DatabaseService) private readonly db: DatabaseService,
     @Inject(AuthService) private readonly auth: AuthService,
@@ -665,6 +667,40 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
         valor: "0.00",
         prazoDias: null,
       });
+    if (config?.frenetAtivo && config.cepOrigem && process.env.FRENET_TOKEN) {
+      const semMedidas = produtos.some(
+        (produto) =>
+          !produto.complemento?.pesoGramas ||
+          !produto.complemento.alturaCm ||
+          !produto.complemento.larguraCm ||
+          !produto.complemento.comprimentoCm,
+      );
+      if (!semMedidas)
+        try {
+          fretes.push(
+            ...(await this.frenet.cotar(
+              config.cepOrigem,
+              cep,
+              subtotal.toFixed(2),
+              produtos.map((produto) => ({
+                sku: produto.sku,
+                quantidade: itens.find((item) => item.produtoId === produto.id)!
+                  .quantidade,
+                pesoGramas: produto.complemento!.pesoGramas!,
+                alturaCm: produto.complemento!.alturaCm!,
+                larguraCm: produto.complemento!.larguraCm!,
+                comprimentoCm: produto.complemento!.comprimentoCm!,
+              })),
+            )),
+          );
+        } catch {
+          // Frenet fora do ar: seguem as outras opções (Correios, retirada...).
+        }
+      else if (!fretes.length && !config.correiosAtivo)
+        throw new ConflictException(
+          "Os dados de entrega de um produto precisam ser completados pela loja.",
+        );
+    }
     if (config?.correiosAtivo && config.cepOrigem) {
       const pacotes = produtos.map((produto) => ({
         produto,

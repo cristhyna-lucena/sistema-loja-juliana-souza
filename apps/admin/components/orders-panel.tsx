@@ -34,6 +34,7 @@ function pagamentoTexto(pedido: { gateway: string; formaPagamento: string | null
   return "Combinado com a loja" + (forma ? " · " + forma : "");
 }
 function entregaTexto(servicoFrete: string) {
+  if (servicoFrete.startsWith("FRENET:")) return "Transportadora (Frenet)";
   return entregas[servicoFrete] ?? "Correios";
 }
 type Pedido = {
@@ -278,6 +279,7 @@ export function OrderDetail({ id }: { id: string }) {
       {!SEM_CORREIOS.includes(pedido.servicoFrete) &&
         ["PAGO", "FATURADO"].includes(pedido.status) && (
           <>
+            {!pedido.servicoFrete.startsWith("FRENET:") && (
             <section className="catalog-form">
               <h2>Etiqueta dos Correios</h2>
               <label htmlFor="servico-etiqueta">
@@ -310,13 +312,14 @@ export function OrderDetail({ id }: { id: string }) {
                 </a>
               )}
             </section>
+            )}
             <form className="catalog-form" onSubmit={enviar}>
               <h2>Registrar envio</h2>
               <label htmlFor="rastreio-pedido">Código de rastreio</label>
               <input
                 id="rastreio-pedido"
                 required
-                maxLength={13}
+                maxLength={40}
                 disabled={action.locked}
                 value={rastreio || pedido.rastreio || ""}
                 onChange={(event) =>

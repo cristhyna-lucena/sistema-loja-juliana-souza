@@ -199,6 +199,11 @@ export class PedidosService {
           where: { id },
           data: { status: "ENVIADO", rastreio: input.rastreio },
         });
+        // Rastreio automático só para envio pelos Correios (código de serviço numérico e rastreio no padrão).
+        if (
+          !pedido.servicoFrete.startsWith("FRENET:") &&
+          /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(input.rastreio)
+        )
         await tx.integracaoJob.create({
           data: {
             empresaId: user.empresaId,

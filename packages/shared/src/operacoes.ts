@@ -141,9 +141,10 @@ export const enviarPedidoSchema = z.strictObject({
     .string()
     .trim()
     .toUpperCase()
+    // Correios (AA123456789BR) ou código de outra transportadora (Frenet).
     .regex(
-      /^[A-Z]{2}\d{9}[A-Z]{2}$/,
-      "Informe o código de rastreio dos Correios.",
+      /^[A-Z0-9-]{6,40}$/,
+      "Informe o código de rastreio da transportadora.",
     ),
 });
 export const etiquetaPedidoSchema = z.strictObject({

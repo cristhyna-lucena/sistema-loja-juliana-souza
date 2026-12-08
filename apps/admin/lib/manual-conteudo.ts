@@ -85,9 +85,37 @@ export const MANUAL: SecaoManual[] = [
         "Oferecer \"Retirar na loja\": a cliente busca o pedido no endereço da aba Empresa, sem custo.",
         "Oferecer \"Entrega a combinar\": sem custo no site; você combina a entrega com a cliente depois.",
         "Oferecer Correios: liga o cálculo de frete dos Correios no site (precisa das credenciais dos Correios configuradas pelo suporte).",
+        "Oferecer frete pela Frenet: cota Correios, Jadlog, Loggi e outras transportadoras de uma vez (precisa da conta Frenet; o suporte instala o token). Usa o CEP de origem e o peso e as medidas de cada produto (aba Fiscal e loja online do produto).",
         "Oferecer frete grátis e Valor mínimo para frete grátis (R$): acima desse valor de compra o frete sai de graça.",
         "Clique em Salvar configurações.",
       ] },
+    ],
+  },
+  {
+    id: "conteudo-site",
+    titulo: "Conteúdo do site",
+    resumo: "Trocar textos e imagens das partes fixas da página inicial: topo, Nossas linhas, faixas, Presentes especiais, vídeos, cadastro de novidades e rodapé.",
+    blocos: [
+      { titulo: "Editar e publicar", passos: [
+        "Menu Conteúdo do site (grupo Catálogo).",
+        "Escolha a aba: Topo da página, Nossas linhas, Banners, Vídeos ou Novidades e rodapé.",
+        "Altere os textos. Para trocar uma imagem, clique em Escolher arquivo: a prévia aparece ao lado. Voltar para a imagem padrão desfaz a troca.",
+        "Clique em Salvar conteúdo do site. Recarregue o site para ver.",
+      ], dicas: [
+        "Descartar alterações volta ao que está publicado.",
+        "Produtos, preços, fotos de produto e categorias não ficam aqui: use os menus Produtos e Categorias.",
+      ] },
+      { titulo: "Nossas linhas", passos: [
+        "Até 6 linhas. Use o mesmo nome da categoria (ex.: Sakura Essencial Care), assim o botão Conhecer produtos mostra os produtos dela.",
+        "Benefícios: um por linha, até 4.",
+        "Adicionar linha e Remover esta linha mudam a lista no site.",
+      ] },
+      { titulo: "Vídeos", texto: "Publique o vídeo no YouTube (pode ser como Não listado) e cole o link no painel. No site, o vídeo toca dentro da página. Link do Instagram abre o post. Sem link, o cartão fica só com o texto." },
+      { titulo: "Tamanho das imagens", tabela: { cabecalho: ["Imagem", "Ideal"], linhas: [
+        ["Topo da página", "Quadrada, 1400 × 1400 px, fundo claro ou sem fundo"],
+        ["Foto de cada linha", "Quadrada, 1200 × 1200 px"],
+        ["Presentes especiais", "900 × 900 px, fundo claro"],
+      ] }, dicas: ["JPG, PNG ou WebP até 15 MB. O painel reduz e converte sozinho para carregar rápido."] },
     ],
   },
   {
@@ -576,6 +604,7 @@ export const MANUAL: SecaoManual[] = [
         ["Frete e frete grátis", "Configurações → aba Pagamentos e entrega."],
         ["Pagamento online ou combinado", "Configurações → aba Pagamentos e entrega."],
         ["Retirar na loja / Entrega a combinar", "Configurações → aba Pagamentos e entrega."],
+        ["Topo, Nossas linhas, faixas, Presentes especiais, vídeos e rodapé", "Conteúdo do site."],
       ] } },
       { titulo: "Conferir as mudanças", passos: [
         "Depois de salvar no painel, abra o site e atualize a página (no celular, puxe a tela para baixo).",

@@ -49,6 +49,7 @@ img[data-product-image]{object-fit:contain!important;object-position:center!impo
 .category:nth-child(4) .category-circle .category-tile{object-position:33.333333% center}
 .category:nth-child(5) .category-circle .category-tile{object-position:66.666667% center}
 .category:nth-child(6) .category-circle .category-tile{object-position:100% center}
+.video-abrir{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;width:100%;text-align:center}.video-abrir strong{font-size:12px;color:#b3125f;text-decoration:underline}.video-abrir:focus-visible{outline:2px solid #b3125f;outline-offset:4px;border-radius:12px}.video-player iframe{width:min(80vw,900px);aspect-ratio:16/9;border:0;border-radius:12px;display:block;margin-top:12px}
 .gift-banner>img.category-tile{object-fit:cover;object-position:33.333333% center;mix-blend-mode:normal}
 .hero-products img,.line-banner-image img{padding:0;background:transparent;border:0;box-shadow:none;border-radius:0}
 .category-circle{position:relative}
@@ -155,9 +156,9 @@ let currentCategory='Todas',query='',favoritesOnly=false,currentView='Início',a
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));return true}catch{notify('O navegador bloqueou o armazenamento. As alterações valem apenas nesta aba.');return false}}
 function notify(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),4500)}
 function normalize(value){return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-const asset=key=>ASSETS[key]||ASSETS['sakura.webp'];
+const asset=key=>String(key).startsWith('/api/loja/conteudo/imagens/')?key:(ASSETS[key]||ASSETS['sakura.webp']);
 function productCard(p){const favorite=state.favorites.includes(p.id);return `<article class="product-card"><button class="icon-button favorite" data-favorite="${esc(p.id)}" aria-label="${favorite?'Remover dos favoritos':'Favoritar'} ${esc(p.name)}" aria-pressed="${favorite}">${icon('heart')}</button><div class="product-media"><img data-product-image src="${p.imageUrl?esc(p.imageUrl):asset(p.image)}" alt="${esc(p.name)} ${esc(p.line)} - embalagem inteira" loading="lazy"></div><p class="product-line">${esc(p.line)}</p><h3>${esc(p.name)}</h3><p>${esc(p.size)}</p><button class="pink-button" data-product="${esc(p.id)}">Ver produto ${icon('arrow')}</button></article>`}
-function renderProducts(){const list=state.products.filter(p=>p.active&&(currentCategory==='Todas'||p.category===currentCategory)&&(!favoritesOnly||state.favorites.includes(p.id))&&normalize(p.name+' '+p.line+' '+p.category).includes(normalize(query)));document.getElementById('productGrid').innerHTML=list.length?list.map(productCard).join(''):`<div class="empty-products">${favoritesOnly?'Você ainda não tem favoritos nesta seleção.':'Nenhum produto encontrado.'}<button class="gold-button" data-action="clearFilters">Ver todos os produtos</button></div>`;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===currentCategory)));document.getElementById('resultCount').textContent=(favoritesOnly?'Seus favoritos · ':'')+list.length+' '+(list.length===1?'produto':'produtos');document.getElementById('favCount').textContent=state.favorites.length;document.getElementById('favoritesToggle').setAttribute('aria-pressed',String(favoritesOnly))}
+function renderProducts(){const list=state.products.filter(p=>p.active&&(currentCategory==='Todas'||p.category===currentCategory)&&(!favoritesOnly||state.favorites.includes(p.id))&&normalize(p.name+' '+p.line+' '+p.category).includes(normalize(query)));document.getElementById('productGrid').innerHTML=list.length?list.map(productCard).join(''):`<div class="empty-products">${!state.products.length?'Em breve, novos produtos por aqui ♡':favoritesOnly?'Você ainda não tem favoritos nesta seleção.':'Nenhum produto encontrado.'}${state.products.length?'<button class="gold-button" data-action="clearFilters">Ver todos os produtos</button>':''}</div>`;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===currentCategory)));document.getElementById('resultCount').textContent=(favoritesOnly?'Seus favoritos · ':'')+list.length+' '+(list.length===1?'produto':'produtos');document.getElementById('favCount').textContent=state.favorites.length;document.getElementById('favoritesToggle').setAttribute('aria-pressed',String(favoritesOnly))}
 function chooseCategory(category){currentCategory=category;query='';favoritesOnly=false;document.getElementById('query').value='';renderProducts();closeMenu()}
 function closeMenu(){document.getElementById('storeNav').classList.remove('open');document.getElementById('menuToggle').setAttribute('aria-expanded','false');document.getElementById('menuToggle').setAttribute('aria-label','Abrir menu')}
 const dialog=document.getElementById('dialog');
@@ -268,6 +269,71 @@ async function carregarCatalogoReal(){
  }catch{state.products=[]}
  desenharCategoriasReais();renderProducts();
 }
-carregarCatalogoReal();
+
+/* Conteúdo do site editado no painel (Conteúdo do site). Sem conteúdo salvo, fica o texto original desta página. */
+const imagemSite=id=>'/api/loja/conteudo/imagens/'+encodeURIComponent(id);
+const textoEm=(el,valor)=>{if(el&&typeof valor==='string')el.textContent=valor};
+const LINHAS_ORIGINAIS=treatmentLines.slice();
+function aplicarTopo(t){
+ const copia=document.querySelector('.hero-copy');if(!copia)return;
+ textoEm(copia.querySelector('.overline'),t.selo);
+ const h1=document.getElementById('heroTitle');if(h1)h1.innerHTML=esc(t.titulo)+(t.destaque?'<br><em>'+esc(t.destaque)+'</em>':'')+'<span class="hero-heart">♡</span>';
+ textoEm(copia.querySelector('p'),t.texto);
+ const botao=copia.querySelector('.gold-button');if(botao)botao.innerHTML=esc(t.botao)+' '+icon('arrow');
+ const img=document.querySelector('.hero-products img');if(img&&t.imagemId){img.src=imagemSite(t.imagemId);img.alt=t.legendaImagem||'Produtos Juliana Souza'}
+ textoEm(document.querySelector('.hero-products span'),t.legendaImagem);
+}
+function aplicarFaixas(c){
+ const faixa=document.querySelector('.care-banner');
+ if(faixa){textoEm(faixa.querySelector('h2'),c.banner.titulo);const b=faixa.querySelector('.gold-button');if(b)b.innerHTML=esc(c.banner.botao)+' '+icon('arrow')}
+ const presente=document.querySelector('.gift-banner');
+ if(presente){
+  textoEm(presente.querySelector('h3'),c.presentes.titulo);textoEm(presente.querySelector('p'),c.presentes.texto);
+  const img=presente.querySelector('img');if(img&&c.presentes.imagemId)img.src=imagemSite(c.presentes.imagemId);
+  const b=presente.querySelector('.gold-button');
+  if(b){b.innerHTML=esc(c.presentes.botao)+' '+icon('arrow');const cat=categories.find(n=>/presente/i.test(n));if(cat){b.removeAttribute('data-future');b.dataset.presentes=cat}}
+ }
+ const nov=document.querySelector('.newsletter-grid');if(nov){textoEm(nov.querySelector('h2'),c.novidades.titulo);textoEm(nov.querySelector('h2+p'),c.novidades.texto)}
+ textoEm(document.querySelector('.footer-grid>div>p'),c.rodape.texto);
+}
+document.addEventListener('click',event=>{const b=event.target.closest('[data-presentes]');if(!b)return;currentCategory=b.dataset.presentes;renderProducts();document.getElementById('destaques')?.scrollIntoView({behavior:'smooth'})});
+function aplicarLinhas(l){
+ treatmentLines.splice(0,treatmentLines.length,...l.itens.map((item,i)=>{
+  const original=LINHAS_ORIGINAIS.find(o=>o.name===item.nome)||LINHAS_ORIGINAIS[i];
+  const foto=item.imagemId?imagemSite(item.imagemId):null;
+  return {id:(!foto&&original&&original.name===item.nome)?original.id:'linha-'+i,name:item.nome,headline:item.titulo,benefits:item.beneficios,stage:item.etapa,stageText:item.etapaTexto,
+   items:(original&&original.name===item.nome)?original.items:item.beneficios,symbol:original?original.symbol:'leaf',
+   image:foto||(original?original.image:'sakura.webp'),mask:foto||(original?original.mask:'sakura.webp')};
+ }));
+ renderTreatments();
+ const sec=document.getElementById('treatmentsContent');if(!sec)return;
+ document.getElementById('linhas').hidden=!treatmentLines.length;
+ textoEm(document.getElementById('treatmentsTitle'),l.titulo);textoEm(sec.querySelector('.treatments-heading p'),l.texto);
+ const aviso=sec.querySelector('.treatment-ribbon:not(.how-to)');if(aviso){textoEm(aviso.querySelector('h3'),l.dicaTitulo);textoEm(aviso.querySelector('p'),l.dicaTexto);aviso.hidden=!l.dicaTitulo&&!l.dicaTexto}
+ sec.querySelectorAll('.schedule-stage').forEach((el,i)=>{if(!treatmentLines[i]?.stage)el.hidden=true});
+ refreshIcons(sec);
+}
+function idYoutube(link){const m=String(link).match(/^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null}
+function aplicarVideos(v){
+ const sec=document.getElementById('videos');if(!sec)return;
+ textoEm(sec.querySelector('h2 span'),v.titulo);textoEm(sec.querySelector(':scope>p'),v.texto);
+ const lista=sec.querySelector('.video-previews');if(!lista)return;
+ const icones=['play','heart','leaf'];
+ lista.innerHTML=v.itens.map((item,i)=>{
+  const yt=idYoutube(item.link),corpo=`<i>${icon(item.link?'play':icones[i]||'leaf')}</i><h3 class="script">${esc(item.titulo)}</h3><span>${esc(item.texto)}</span>`;
+  if(yt)return `<article><button class="video-abrir" data-youtube="${yt}" data-titulo="${esc(item.titulo)}">${corpo}<strong>Assistir</strong></button></article>`;
+  if(item.link)return `<article><a class="video-abrir" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${corpo}<strong>Assistir no Instagram</strong></a></article>`;
+  return `<article>${corpo}</article>`}).join('');
+ sec.hidden=!v.itens.length;
+}
+document.addEventListener('click',event=>{const b=event.target.closest('[data-youtube]');if(!b)return;
+ openDialog(`<div class="video-player"><h2 id="dialogTitle">${esc(b.dataset.titulo||'Vídeo')}</h2><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.youtube)}?autoplay=1&rel=0" title="${esc(b.dataset.titulo||'Vídeo')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`)});
+document.getElementById('dialog')?.addEventListener('close',()=>{const f=document.querySelector('.video-player iframe');if(f)f.remove()});
+async function carregarConteudoSite(){
+ try{const r=await fetch('/api/loja/conteudo',{cache:'no-store'});if(!r.ok)return;const c=await r.json();
+  aplicarTopo(c.topo);aplicarLinhas(c.linhas);aplicarFaixas(c);aplicarVideos(c.videos);
+ }catch{}
+}
+carregarCatalogoReal().then(carregarConteudoSite);
 </script>
 <script src="/original-storefront-bridge.js" defer></script></body></html>

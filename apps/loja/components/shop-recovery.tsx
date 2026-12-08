@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ShopFrame, shopRequest } from "./shop-common";
 export function ShopRecovery({ redefinir = false }: { redefinir?: boolean }) {
   const [email, setEmail] = useState(""),
@@ -8,15 +8,20 @@ export function ShopRecovery({ redefinir = false }: { redefinir?: boolean }) {
     [confirmacao, setConfirmacao] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [concluido, setConcluido] = useState(false);
+  // Evita mandar duas vezes (clique duplo): a 2ª chamada falharia com "link inválido".
+  const enviando = useRef(false);
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (enviando.current) return;
     setError("");
     setMessage("");
     if (redefinir && senha !== confirmacao) {
       setError("As senhas devem ser iguais.");
       return;
     }
+    enviando.current = true;
     setBusy(true);
     try {
       const result = await shopRequest<{ message: string }>(
@@ -28,6 +33,7 @@ export function ShopRecovery({ redefinir = false }: { redefinir?: boolean }) {
         setSenha("");
         setConfirmacao("");
         history.replaceState(null, "", window.location.pathname);
+        setConcluido(true);
       }
     } catch (error) {
       setError(
@@ -36,6 +42,7 @@ export function ShopRecovery({ redefinir = false }: { redefinir?: boolean }) {
           : "Não foi possível concluir. Tente novamente.",
       );
     } finally {
+      enviando.current = false;
       setBusy(false);
     }
   }
@@ -43,6 +50,12 @@ export function ShopRecovery({ redefinir = false }: { redefinir?: boolean }) {
     <ShopFrame>
       <div className="shop-account-form">
         <h1>{redefinir ? "Definir nova senha" : "Recuperar senha"}</h1>
+        {concluido ? (
+          <div className="shop-form">
+            <p role="status">{message}</p>
+            <Link href="/entrar">Entrar com a nova senha</Link>
+          </div>
+        ) : (
         <form className="shop-form" onSubmit={submit}>
           <fieldset disabled={busy}>
             {redefinir ? (
@@ -94,7 +107,8 @@ export function ShopRecovery({ redefinir = false }: { redefinir?: boolean }) {
                 : "Enviar instruções"}
           </button>
         </form>
-        <Link href="/entrar">Voltar para o login</Link>
+        )}
+        {!concluido && <Link href="/entrar">Voltar para o login</Link>}
       </div>
     </ShopFrame>
   );

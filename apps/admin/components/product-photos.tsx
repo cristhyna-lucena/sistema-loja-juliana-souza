@@ -27,11 +27,17 @@ function put(url: string, body: Blob, type: string, progress: (value:number)=>vo
     xhr.send(body);
   });
 }
+// Cada opção mostra a foto no tamanho em que ela aparece na loja.
+const AJUDA_PREVIA: Record<string, string> = {
+  "card.webp": "Como aparece na vitrine e nas listas de produtos (tamanho pequeno).",
+  "produto.webp": "Como aparece na página do produto (tamanho médio).",
+  "zoom.webp": "Tamanho real usado no zoom: role a imagem para conferir os detalhes.",
+};
 function PhotoPreview({photo,src,close}:{photo:FotoDTO;src:(id:string,variant:string)=>string;close:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);
   const [variant,setVariant]=useState("produto.webp");
   useEffect(()=>{ref.current?.showModal();},[]);
-  return <dialog className="photo-dialog" ref={ref} onClose={close}><div className="photo-dialog-heading"><h2>Pré-visualização da foto</h2><button type="button" className="secondary" onClick={()=>ref.current?.close()}>Fechar</button></div><label htmlFor="preview-size">Tamanho da prévia</label><select id="preview-size" value={variant} onChange={event=>setVariant(event.target.value)}><option value="card.webp">Card do catálogo</option><option value="produto.webp">Página do produto</option><option value="zoom.webp">Zoom</option></select><img src={src(photo.id,variant)} alt={photo.alt}/></dialog>;
+  return <dialog className="photo-dialog" ref={ref} onClose={close}><div className="photo-dialog-heading"><h2>Pré-visualização da foto</h2><button type="button" className="secondary" onClick={()=>ref.current?.close()}>Fechar</button></div><label htmlFor="preview-size">Tamanho da prévia</label><select id="preview-size" value={variant} onChange={event=>setVariant(event.target.value)}><option value="card.webp">Card do catálogo</option><option value="produto.webp">Página do produto</option><option value="zoom.webp">Zoom</option></select><p className="muted photo-preview-help">{AJUDA_PREVIA[variant]}</p><div className={"photo-preview-area photo-preview-"+variant.replace(".webp","")}><img key={variant} src={src(photo.id,variant)} alt={photo.alt} onLoad={event=>{const area=event.currentTarget.parentElement;if(variant==="zoom.webp"&&area){area.scrollLeft=(area.scrollWidth-area.clientWidth)/2;area.scrollTop=(area.scrollHeight-area.clientHeight)/2;}}}/></div></dialog>;
 }
 function PhotoCard({photo,index,principal,busy,total,src,move,primary,saveAlt,remove,replace,confirm,cancel,dragStart,dragEnd,drop,preview}:{photo:FotoDTO;index:number;principal:boolean;busy:boolean;total:number;src:(id:string,variant:string)=>string;move:(delta:number)=>void;primary:()=>void;saveAlt:(alt:string)=>void;remove:()=>void;replace:(file:File)=>void;confirm:()=>void;cancel:()=>void;dragStart:()=>void;dragEnd:()=>void;drop:()=>void;preview:()=>void}) {
   const [alt,setAlt]=useState(photo.alt);

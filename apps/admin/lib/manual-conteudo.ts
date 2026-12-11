@@ -136,7 +136,7 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "Criar uma categoria", passos: [
         "Menu Categorias → Nova categoria.",
-        "Digite o nome (ex.: Capilares, Skincare, Kits) e, se quiser, uma descrição.",
+        "Digite o nome (ex.: Capilares, Skincare, Kits).",
         "Deixe marcado Categoria ativa e clique em Salvar categoria.",
       ] },
       { titulo: "Editar ou desativar", passos: [

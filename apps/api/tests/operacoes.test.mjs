@@ -339,6 +339,95 @@ test(
         },
       );
       await t.test(
+        "BUG-005: parcelas do parcelamento manual podem ser canceladas após o estorno",
+        async () => {
+          const titulo = await financeiro.criarTitulo(user, {
+            ...chave(),
+            tipo: "RECEBER",
+            descricao: "Conta parcelada QA",
+            valor: "60.00",
+            vencimento: hoje,
+            clienteId: cliente.id,
+            fornecedorId: null,
+          });
+          const parcelas = await extra.parcelar(user, {
+            ...chave(),
+            tituloId: titulo.id,
+            parcelas: [
+              { valor: "30.00", vencimento: hoje },
+              { valor: "30.00", vencimento: hoje },
+            ],
+          });
+          assert.equal(parcelas.length, 2);
+          const baixa = await financeiro.baixar(user, parcelas[0].id, {
+            ...chave(),
+            contaId: caixa.id,
+            forma: "DINHEIRO",
+            valor: "30.00",
+            data: hoje,
+          });
+          await assert.rejects(
+            financeiro.cancelarTitulo(user, parcelas[0].id, {
+              ...chave(),
+              motivo: "Lançamento incorreto",
+            }),
+            /Estorne as baixas/,
+          );
+          await financeiro.estornar(user, baixa.id, {
+            ...chave(),
+            motivo: "Recebimento lançado errado",
+          });
+          for (const parcela of parcelas) {
+            const cancelada = await financeiro.cancelarTitulo(
+              user,
+              parcela.id,
+              { ...chave(), motivo: "Lançamento incorreto" },
+            );
+            assert.equal(cancelada.status, "CANCELADO");
+            assert.equal(cancelada.saldo, "0.00");
+          }
+        },
+      );
+      await t.test(
+        "BUG-003: serviço pode ser desativado com insumo inativo na ficha",
+        async () => {
+          const insumo = await db.produto.create({
+            data: {
+              empresaId: empresa.id,
+              nome: "Insumo que sai de linha QA",
+              sku: "INSUMO-INATIVO-QA",
+              unidade: "ML",
+              tipo: "INSUMO",
+              precoVenda: "5.00",
+            },
+          });
+          const ficha = servicoSchema.parse({
+            ...chave(),
+            nome: "Serviço com insumo inativo QA",
+            preco: "40",
+            duracaoMin: 30,
+            insumos: [{ produtoId: insumo.id, quantidade: "1" }],
+          });
+          const servico = await servicos.salvar(user, ficha);
+          await db.produto.update({
+            where: { id: insumo.id },
+            data: { ativo: false },
+          });
+          const desativado = await servicos.salvar(
+            user,
+            { ...ficha, ...chave(), ativo: false },
+            servico.id,
+            servico.versao,
+          );
+          assert.equal(desativado.ativo, false);
+          assert.equal(desativado.insumos.length, 1);
+          await assert.rejects(
+            servicos.salvar(user, { ...ficha, ...chave(), nome: "Outro QA" }),
+            /insumos ativos/,
+          );
+        },
+      );
+      await t.test(
         "Taxa de recebimento acompanha a baixa e seu estorno",
         async () => {
           const titulo = await financeiro.criarTitulo(user, {

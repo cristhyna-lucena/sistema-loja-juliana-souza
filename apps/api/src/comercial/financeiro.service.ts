@@ -113,7 +113,7 @@ export class FinanceiroService {
     return this.comercial.executar(user, "CANCELAR_TITULO:" + id, input, async tx => {
       const { row, pago } = await this.tituloTx(tx, user.empresaId, id);
       if (row.vendaId) throw new ConflictException("Esta conta pertence a uma venda. Cancele a venda para devolver o estoque e estornar os recebimentos.");
-      if (row.origemTipo) throw new ConflictException("Cancele esta conta pela operação de origem.");
+      if (row.origemTipo && row.origemTipo !== "PARCELAMENTO") throw new ConflictException("Cancele esta conta pela operação de origem.");
       if (row.canceladoEm) throw new ConflictException("Conta já cancelada.");
       if (!pago.isZero()) throw new ConflictException("Estorne as baixas antes de cancelar esta conta.");
       await tx.tituloFinanceiro.update({ where: { id }, data: { canceladoEm: new Date(), motivoCancelamento: input.motivo } });

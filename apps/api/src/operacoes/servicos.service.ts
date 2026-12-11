@@ -88,15 +88,28 @@ export class ServicosService {
       "SALVAR_SERVICO:" + (id ?? "novo"),
       operacao,
       async (tx) => {
+        // Insumo que já estava na ficha continua aceito mesmo inativo:
+        // sem isso não dá para desativar (nem editar) o próprio serviço.
+        const jaNaFicha = id
+          ? (
+              await tx.servicoInsumo.findMany({
+                where: { empresaId: user.empresaId, servicoId: id },
+                select: { produtoId: true },
+              })
+            ).map((item) => item.produtoId)
+          : [];
+        const novos = input.insumos
+          .map((item) => item.produtoId)
+          .filter((produtoId) => !jaNaFicha.includes(produtoId));
         const produtos = await tx.produto.findMany({
           where: {
             empresaId: user.empresaId,
-            id: { in: input.insumos.map((item) => item.produtoId) },
+            id: { in: novos },
             ativo: true,
             tipo: { in: ["INSUMO", "AMBOS"] },
           },
         });
-        if (produtos.length !== input.insumos.length)
+        if (produtos.length !== novos.length)
           throw new BadRequestException(
             "Selecione insumos ativos do tipo insumo ou ambos.",
           );

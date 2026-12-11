@@ -548,7 +548,8 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "Como as notas chegam", passos: [
         "O sistema pergunta à SEFAZ a cada 2 horas se há notas novas contra o CNPJ da loja.",
-        "Para buscar na hora, vá em Fiscal → Notas recebidas → Buscar notas recebidas. Se clicar várias vezes seguidas, a SEFAZ bloqueia novas buscas por 1 hora: espere e tente depois.",
+        "Para buscar na hora, vá em Fiscal → Notas recebidas → Buscar notas recebidas. O quadro no alto da tela mostra o que está acontecendo: Buscando notas na SEFAZ, quantas notas novas vieram ou Nenhuma nota nova, sempre com a data e a hora da última busca.",
+        "A SEFAZ exige 1 hora entre uma busca e outra quando não há nota nova: nesse intervalo o botão fica desligado e o quadro mostra a hora em que ele volta. O sistema também busca sozinho a cada 2 horas.",
         "A SEFAZ guarda as notas por cerca de 90 dias; notas mais antigas só pelo XML do fornecedor (veja Importar XML).",
       ] },
       { titulo: "Manifestar ciência e dar entrada", passos: [

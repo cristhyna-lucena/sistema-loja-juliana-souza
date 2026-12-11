@@ -18,7 +18,7 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path: string
     [/^conteudo-site\/imagens$/, ["POST"]],
     [/^conteudo-site\/imagens\/[a-z0-9]{20,40}$/, ["GET"]],
     [new RegExp("^fiscal/integracoes/"+trecho+"/repetir$"), ["POST"]],
-    [/^fiscal\/(recebidas|integracoes|opcoes|exportar)$/, ["GET"]],
+    [/^fiscal\/(recebidas|busca-recebidas|integracoes|opcoes|exportar)$/, ["GET"]],
     [/^fiscal\/emitidas$/, ["GET", "POST"]],
     [/^fiscal\/(recebidas\/xml|sincronizar)$/, ["POST"]],
     [new RegExp("^fiscal/recebidas/"+trecho+"$"), ["GET"]],

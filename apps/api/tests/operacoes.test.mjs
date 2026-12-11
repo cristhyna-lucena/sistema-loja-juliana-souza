@@ -923,6 +923,58 @@ test(
         },
       );
       await t.test(
+        "Busca de notas recebidas informa andamento, resultado e pausa da SEFAZ",
+        async () => {
+          await db.integracaoJob.deleteMany({
+            where: { empresaId: empresa.id, tipo: "FOCUS_SINCRONIZAR" },
+          });
+          const inicio = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(inicio.ultima, null);
+          assert.equal(inicio.emAndamento, false);
+          const job = await db.integracaoJob.create({
+            data: {
+              empresaId: empresa.id,
+              tipo: "FOCUS_SINCRONIZAR",
+              referencia: "busca-qa",
+              payload: {},
+            },
+          });
+          const buscando = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(buscando.emAndamento, true);
+          assert.equal(buscando.ultima.situacao, "BUSCANDO");
+          await db.integracaoJob.update({
+            where: { id: job.id },
+            data: {
+              status: "CONCLUIDO",
+              payload: {
+                resultado: {
+                  notasNovas: 0,
+                  documentos: 0,
+                  continua: false,
+                  concluidaEm: new Date().toISOString(),
+                },
+              },
+            },
+          });
+          const vazia = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(vazia.emAndamento, false);
+          assert.equal(vazia.ultima.situacao, "CONCLUIDA");
+          assert.equal(vazia.ultima.notasNovas, 0);
+          assert.ok(vazia.proximaBuscaEm, "pausa de 1 hora após busca sem novidade");
+          await db.integracaoJob.update({
+            where: { id: job.id },
+            data: {
+              status: "ERRO",
+              erro: "Falha na integração SEFAZ (consulta bloqueada por 1 hora: consumo indevido) (429).",
+            },
+          });
+          const bloqueada = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(bloqueada.ultima.situacao, "BLOQUEADA");
+          assert.ok(bloqueada.proximaBuscaEm);
+          await db.integracaoJob.delete({ where: { id: job.id } });
+        },
+      );
+      await t.test(
         "Fila fiscal guarda XML, fatura todos os vouchers e envia cada nota uma vez",
         async () => {
           const originalFetch = globalThis.fetch;

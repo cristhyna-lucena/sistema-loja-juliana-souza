@@ -52,7 +52,10 @@ function banco({ ultimoNsuDfe = 0n, notas = [] } = {}) {
         for (const n of estado.notas) if (n.chave === where.chave && (where.compraId !== null || !n.compraId)) Object.assign(n, data);
       },
     },
-    integracaoJob: { createMany: async ({ data }) => estado.jobs.push(...data) },
+    integracaoJob: {
+      createMany: async ({ data }) => estado.jobs.push(...data),
+      update: async ({ data }) => Object.assign(estado, { resultado: data.payload.resultado }),
+    },
   };
   return { db, estado };
 }
@@ -76,12 +79,16 @@ test("sincronizar: guarda o resumo como nota NOVA, avança o NSU e para no últi
   assert.equal(estado.notas[0].fornecedorDocumento, "11222333000181");
   assert.equal(estado.notas[0].dados.origem, "SEFAZ");
   assert.equal(estado.jobs.length, 0);
+  // A tela usa este resultado para dizer quantas notas vieram contra o CNPJ.
+  assert.deepEqual({ ...estado.resultado, concluidaEm: "" }, { notasNovas: 1, documentos: 2, continua: false, concluidaEm: "" });
 });
 
 test("sincronizar: nada novo (137) não muda nada; muitas páginas continuam numa nova rotina", async () => {
   const vazio = banco({ ultimoNsuDfe: 5n });
   await sincronizarSefaz(vazio.db, JOB, vazio.estado.config, { certificado: () => CERT, envio: async () => distribuicao("137", "5", "5") });
   assert.equal(vazio.estado.config.ultimoNsuDfe, 5n);
+  assert.equal(vazio.estado.resultado.notasNovas, 0);
+  assert.equal(vazio.estado.resultado.continua, false);
   let nsu = 0;
   const cheio = banco();
   await sincronizarSefaz(cheio.db, JOB, cheio.estado.config, {
@@ -90,6 +97,7 @@ test("sincronizar: nada novo (137) não muda nada; muitas páginas continuam num
   });
   assert.equal(cheio.estado.config.ultimoNsuDfe, 500n);
   assert.deepEqual(cheio.estado.jobs.map((j) => j.tipo), ["FOCUS_SINCRONIZAR"]);
+  assert.equal(cheio.estado.resultado.continua, true);
 });
 
 test("sincronizar: consumo indevido (656) para sem repetir na hora", async () => {

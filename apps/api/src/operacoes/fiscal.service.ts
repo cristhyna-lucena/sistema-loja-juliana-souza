@@ -724,6 +724,92 @@ export class FiscalService {
       throw new NotFoundException("PDF disponível só para NF-e ou NFC-e autorizada pela SEFAZ direta.");
     return Buffer.from(await gerarDanfe(nota.xml));
   }
+  /** Situação da busca de notas recebidas, em linguagem de tela: o que está acontecendo e o que veio. */
+  async situacaoBusca(empresaId: string) {
+    const [empresa, config, ultima, totalNotas] = await Promise.all([
+      this.db.client.empresa.findUniqueOrThrow({
+        where: { id: empresaId },
+        select: { cnpj: true },
+      }),
+      this.db.client.configuracaoEmpresa.findUnique({
+        where: { empresaId },
+        select: { integracoes: true },
+      }),
+      this.db.client.integracaoJob.findFirst({
+        where: { empresaId, tipo: "FOCUS_SINCRONIZAR" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: {
+          status: true,
+          erro: true,
+          payload: true,
+          createdAt: true,
+          proximaEm: true,
+          referencia: true,
+        },
+      }),
+      this.db.client.notaRecebida.count({ where: { empresaId } }),
+    ]);
+    const flags = config?.integracoes as
+      | { sefaz?: boolean; focus?: boolean }
+      | null
+      | undefined;
+    const bruto = (ultima?.payload as { resultado?: unknown } | null)
+      ?.resultado as
+      | {
+          notasNovas?: unknown;
+          continua?: unknown;
+          concluidaEm?: unknown;
+        }
+      | undefined;
+    const resultado =
+      bruto && typeof bruto.concluidaEm === "string"
+        ? {
+            notasNovas: Number(bruto.notasNovas) || 0,
+            continua: bruto.continua === true,
+            concluidaEm: bruto.concluidaEm,
+          }
+        : null;
+    const emAndamento =
+      !!ultima &&
+      (ultima.status === "PENDENTE" ||
+        ultima.status === "PROCESSANDO" ||
+        (ultima.status === "CONCLUIDO" && !!resultado?.continua));
+    const bloqueada =
+      ultima?.status === "ERRO" && /consumo indevido/.test(ultima.erro ?? "");
+    // A SEFAZ bloqueia por 1 hora quem repete a consulta logo depois de "nada novo".
+    const base = bloqueada
+      ? ultima.proximaEm > ultima.createdAt
+        ? ultima.proximaEm
+        : ultima.createdAt
+      : ultima?.status === "CONCLUIDO" && resultado && !resultado.continua
+        ? new Date(resultado.concluidaEm)
+        : null;
+    const liberadaEm = base ? new Date(base.getTime() + 3_600_000) : null;
+    return {
+      ligada: !!(flags?.sefaz || flags?.focus),
+      cnpj: empresa.cnpj,
+      totalNotas,
+      emAndamento,
+      ultima: ultima
+        ? {
+            situacao: emAndamento
+              ? "BUSCANDO"
+              : bloqueada
+                ? "BLOQUEADA"
+                : ultima.status === "ERRO"
+                  ? "ERRO"
+                  : "CONCLUIDA",
+            automatica: ultima.referencia.startsWith("periodo-"),
+            pedidaEm: ultima.createdAt.toISOString(),
+            concluidaEm: resultado?.concluidaEm ?? null,
+            notasNovas: resultado?.notasNovas ?? null,
+            erro: ultima.status === "ERRO" ? ultima.erro : null,
+          }
+        : null,
+      proximaBuscaEm:
+        liberadaEm && liberadaEm > new Date() ? liberadaEm.toISOString() : null,
+    };
+  }
   jobs(empresaId: string) {
     return this.db.client.integracaoJob.findMany({
       where: { empresaId },

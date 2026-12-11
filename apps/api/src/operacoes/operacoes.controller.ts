@@ -197,6 +197,9 @@ export class FiscalController {
       validar(listaOperacoesSchema, query),
     );
   }
+  @Get("busca-recebidas") situacaoBusca(@Req() req: AuthRequest) {
+    return this.service.situacaoBusca(req.usuario.empresaId);
+  }
   @Get("recebidas/:id") recebida(
     @Req() req: AuthRequest,
     @Param("id") id: string,

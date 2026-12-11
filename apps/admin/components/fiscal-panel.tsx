@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatPrice } from "@sistema/shared";
 import {
   useComercialAction,
@@ -26,6 +26,104 @@ type Emitida = {
   danfeUrl: string | null;
   createdAt: string;
 };
+type SituacaoBusca = {
+  ligada: boolean;
+  cnpj: string | null;
+  totalNotas: number;
+  emAndamento: boolean;
+  ultima: {
+    situacao: "BUSCANDO" | "BLOQUEADA" | "ERRO" | "CONCLUIDA";
+    automatica: boolean;
+    pedidaEm: string;
+    concluidaEm: string | null;
+    notasNovas: number | null;
+    erro: string | null;
+  } | null;
+  proximaBuscaEm: string | null;
+};
+const dataHora = (iso: string) =>
+  new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const hora = (iso: string) =>
+  new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const formatarCnpj = (cnpj: string | null) =>
+  cnpj && /^\d{14}$/.test(cnpj)
+    ? cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")
+    : (cnpj ?? "da loja");
+
+/** Diz, em palavras simples, o que a busca de notas recebidas está fazendo e o que ela encontrou. */
+function BuscaRecebidas({
+  busca,
+  ocupado,
+  onBuscar,
+}: {
+  busca: SituacaoBusca | null;
+  ocupado: boolean;
+  onBuscar: () => void;
+}) {
+  if (!busca) return <p className="muted">Carregando a situação da busca…</p>;
+  const cnpj = formatarCnpj(busca.cnpj);
+  const ultima = busca.ultima;
+  const quando = ultima ? dataHora(ultima.concluidaEm ?? ultima.pedidaEm) : "";
+  let titulo = "Nenhuma busca feita ainda";
+  let texto = `Clique em Buscar notas recebidas para consultar na SEFAZ as notas emitidas contra o CNPJ ${cnpj}.`;
+  if (!busca.ligada) {
+    titulo = "Busca na SEFAZ desligada";
+    texto =
+      "Para o sistema buscar as notas emitidas contra o CNPJ da loja, ligue “SEFAZ direta: notas recebidas” em Configurações → Integrações.";
+  } else if (ultima?.situacao === "BUSCANDO") {
+    titulo = "Buscando notas na SEFAZ…";
+    texto = `O sistema está consultando agora as notas emitidas contra o CNPJ ${cnpj}. Costuma levar menos de 1 minuto e esta tela se atualiza sozinha: não precisa clicar de novo.`;
+  } else if (ultima?.situacao === "BLOQUEADA") {
+    titulo = "A SEFAZ pausou as consultas por 1 hora";
+    texto =
+      "Isso acontece quando a busca é repetida em seguida sem haver nota nova. Nada foi perdido: o sistema volta a buscar sozinho depois da pausa.";
+  } else if (ultima?.situacao === "ERRO") {
+    titulo = "A última busca não funcionou";
+    texto = `${ultima.erro ?? "Não foi possível consultar a SEFAZ."} Tentativa de ${quando}. Tente de novo; se continuar, confira o certificado A1 e os dados da empresa em Configurações.`;
+  } else if (ultima?.situacao === "CONCLUIDA") {
+    if (ultima.notasNovas === null) {
+      titulo = "Busca concluída";
+      texto = `Última busca em ${quando}. As notas encontradas estão na lista abaixo.`;
+    } else if (ultima.notasNovas > 0) {
+      titulo =
+        ultima.notasNovas === 1
+          ? "1 nota nova encontrada"
+          : `${ultima.notasNovas} notas novas encontradas`;
+      texto = `Última busca em ${quando}. ${ultima.notasNovas === 1 ? "Ela está" : "Elas estão"} na lista abaixo, emitida${ultima.notasNovas === 1 ? "" : "s"} contra o CNPJ ${cnpj}.`;
+    } else {
+      titulo = "Nenhuma nota nova";
+      texto =
+        `Última busca em ${quando}: a SEFAZ não tem nota nova emitida contra o CNPJ ${cnpj}. ` +
+        (busca.totalNotas
+          ? `As ${busca.totalNotas === 1 ? "1 nota já encontrada continua" : busca.totalNotas + " notas já encontradas continuam"} na lista abaixo.`
+          : "Até agora nenhum fornecedor emitiu nota para este CNPJ (a SEFAZ mostra só os últimos 90 dias).");
+    }
+  }
+  const buscando = ultima?.situacao === "BUSCANDO";
+  return (
+    <section className="notice" aria-live="polite" data-testid="situacao-busca">
+      <h2>{titulo}</h2>
+      <p>{texto}</p>
+      {busca.ligada && (
+        <p className="muted">
+          {ultima && !buscando && ultima.automatica
+            ? "Essa foi uma busca automática. "
+            : ""}
+          O sistema busca sozinho a cada 2 horas.
+          {busca.proximaBuscaEm && !buscando
+            ? ` A SEFAZ exige 1 hora entre uma busca e outra: a busca manual fica liberada às ${hora(busca.proximaBuscaEm)}.`
+            : ""}
+        </p>
+      )}
+      <button
+        disabled={ocupado || buscando || !busca.ligada || !!busca.proximaBuscaEm}
+        onClick={onBuscar}
+      >
+        {buscando ? "Buscando…" : "Buscar notas recebidas"}
+      </button>
+    </section>
+  );
+}
 // Nomes internos das rotinas vêm da época da Focus; hoje rodam direto na SEFAZ e no Emissor Nacional.
 const operacoes: Record<string, string> = {
   FOCUS_EMITIR: "Emitir nota",
@@ -62,6 +160,24 @@ export function FiscalPanel({
     emitidas = useComercialData<{ itens: Emitida[]; pages: number }>(
       "fiscal/emitidas?page=" + page,
     );
+  const busca = useComercialData<SituacaoBusca>("fiscal/busca-recebidas");
+  const buscando = busca.data?.emAndamento ?? false;
+  const recarregarBusca = useRef(busca.reload);
+  recarregarBusca.current = busca.reload;
+  const recarregarRecebidas = useRef(recebidas.reload);
+  recarregarRecebidas.current = recebidas.reload;
+  const estavaBuscando = useRef(false);
+  useEffect(() => {
+    // Enquanto a busca roda, confere a cada 5 segundos; ao terminar, recarrega a lista.
+    if (!buscando) {
+      if (estavaBuscando.current) recarregarRecebidas.current();
+      estavaBuscando.current = false;
+      return;
+    }
+    estavaBuscando.current = true;
+    const timer = setInterval(() => recarregarBusca.current(), 5000);
+    return () => clearInterval(timer);
+  }, [buscando]);
   const opcoes = useComercialData<{
     vendas: { id: string; numero: number; clienteNome: string | null }[];
     vouchers: { id: string; codigo: string; servicoNome: string }[];
@@ -93,6 +209,7 @@ export function FiscalPanel({
   const action = useComercialAction();
   function atualizar() {
     recebidas.reload();
+    busca.reload();
     emitidas.reload();
     jobs.reload();
     opcoes.reload();
@@ -212,18 +329,18 @@ export function FiscalPanel({
       {fileError && <p role="alert">{fileError}</p>}
       {tab === "recebidas" && (
         <>
-          <button
-            disabled={action.busy}
-            onClick={() =>
+          <BuscaRecebidas
+            busca={busca.data}
+            ocupado={action.busy}
+            onBuscar={() =>
               executar(
                 "fiscal/sincronizar",
                 {},
-                "Busca de notas recebidas agendada. As notas aparecem aqui em alguns minutos.",
+                "Busca iniciada. Acompanhe o andamento no quadro abaixo.",
               )
             }
-          >
-            Buscar notas recebidas
-          </button>
+          />
+          {busca.error && !busca.data && <p role="alert">{busca.error}</p>}
           {recebidas.error && <p role="alert">{recebidas.error}</p>}
           <div className="table-scroll">
             <table>
@@ -237,6 +354,14 @@ export function FiscalPanel({
                 </tr>
               </thead>
               <tbody>
+                {recebidas.data?.itens.length === 0 && (
+                  <tr>
+                    <td colSpan={5}>
+                      Nenhuma nota recebida até agora. Quando um fornecedor
+                      emitir nota contra o CNPJ da loja, ela aparece aqui.
+                    </td>
+                  </tr>
+                )}
                 {recebidas.data?.itens.map((nota) => (
                   <tr key={nota.id}>
                     <td>

@@ -339,6 +339,95 @@ test(
         },
       );
       await t.test(
+        "BUG-005: parcelas do parcelamento manual podem ser canceladas após o estorno",
+        async () => {
+          const titulo = await financeiro.criarTitulo(user, {
+            ...chave(),
+            tipo: "RECEBER",
+            descricao: "Conta parcelada QA",
+            valor: "60.00",
+            vencimento: hoje,
+            clienteId: cliente.id,
+            fornecedorId: null,
+          });
+          const parcelas = await extra.parcelar(user, {
+            ...chave(),
+            tituloId: titulo.id,
+            parcelas: [
+              { valor: "30.00", vencimento: hoje },
+              { valor: "30.00", vencimento: hoje },
+            ],
+          });
+          assert.equal(parcelas.length, 2);
+          const baixa = await financeiro.baixar(user, parcelas[0].id, {
+            ...chave(),
+            contaId: caixa.id,
+            forma: "DINHEIRO",
+            valor: "30.00",
+            data: hoje,
+          });
+          await assert.rejects(
+            financeiro.cancelarTitulo(user, parcelas[0].id, {
+              ...chave(),
+              motivo: "Lançamento incorreto",
+            }),
+            /Estorne as baixas/,
+          );
+          await financeiro.estornar(user, baixa.id, {
+            ...chave(),
+            motivo: "Recebimento lançado errado",
+          });
+          for (const parcela of parcelas) {
+            const cancelada = await financeiro.cancelarTitulo(
+              user,
+              parcela.id,
+              { ...chave(), motivo: "Lançamento incorreto" },
+            );
+            assert.equal(cancelada.status, "CANCELADO");
+            assert.equal(cancelada.saldo, "0.00");
+          }
+        },
+      );
+      await t.test(
+        "BUG-003: serviço pode ser desativado com insumo inativo na ficha",
+        async () => {
+          const insumo = await db.produto.create({
+            data: {
+              empresaId: empresa.id,
+              nome: "Insumo que sai de linha QA",
+              sku: "INSUMO-INATIVO-QA",
+              unidade: "ML",
+              tipo: "INSUMO",
+              precoVenda: "5.00",
+            },
+          });
+          const ficha = servicoSchema.parse({
+            ...chave(),
+            nome: "Serviço com insumo inativo QA",
+            preco: "40",
+            duracaoMin: 30,
+            insumos: [{ produtoId: insumo.id, quantidade: "1" }],
+          });
+          const servico = await servicos.salvar(user, ficha);
+          await db.produto.update({
+            where: { id: insumo.id },
+            data: { ativo: false },
+          });
+          const desativado = await servicos.salvar(
+            user,
+            { ...ficha, ...chave(), ativo: false },
+            servico.id,
+            servico.versao,
+          );
+          assert.equal(desativado.ativo, false);
+          assert.equal(desativado.insumos.length, 1);
+          await assert.rejects(
+            servicos.salvar(user, { ...ficha, ...chave(), nome: "Outro QA" }),
+            /insumos ativos/,
+          );
+        },
+      );
+      await t.test(
         "Taxa de recebimento acompanha a baixa e seu estorno",
         async () => {
           const titulo = await financeiro.criarTitulo(user, {
@@ -831,6 +920,58 @@ test(
           assert.equal(resumo.custoVendido, "35.00");
           assert.equal(resumo.valorEstoque, "15.00");
           assert.equal(resumo.pedidosEnviar, 1);
+        },
+      );
+      await t.test(
+        "Busca de notas recebidas informa andamento, resultado e pausa da SEFAZ",
+        async () => {
+          await db.integracaoJob.deleteMany({
+            where: { empresaId: empresa.id, tipo: "FOCUS_SINCRONIZAR" },
+          });
+          const inicio = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(inicio.ultima, null);
+          assert.equal(inicio.emAndamento, false);
+          const job = await db.integracaoJob.create({
+            data: {
+              empresaId: empresa.id,
+              tipo: "FOCUS_SINCRONIZAR",
+              referencia: "busca-qa",
+              payload: {},
+            },
+          });
+          const buscando = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(buscando.emAndamento, true);
+          assert.equal(buscando.ultima.situacao, "BUSCANDO");
+          await db.integracaoJob.update({
+            where: { id: job.id },
+            data: {
+              status: "CONCLUIDO",
+              payload: {
+                resultado: {
+                  notasNovas: 0,
+                  documentos: 0,
+                  continua: false,
+                  concluidaEm: new Date().toISOString(),
+                },
+              },
+            },
+          });
+          const vazia = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(vazia.emAndamento, false);
+          assert.equal(vazia.ultima.situacao, "CONCLUIDA");
+          assert.equal(vazia.ultima.notasNovas, 0);
+          assert.ok(vazia.proximaBuscaEm, "pausa de 1 hora após busca sem novidade");
+          await db.integracaoJob.update({
+            where: { id: job.id },
+            data: {
+              status: "ERRO",
+              erro: "Falha na integração SEFAZ (consulta bloqueada por 1 hora: consumo indevido) (429).",
+            },
+          });
+          const bloqueada = await fiscal.situacaoBusca(empresa.id);
+          assert.equal(bloqueada.ultima.situacao, "BLOQUEADA");
+          assert.ok(bloqueada.proximaBuscaEm);
+          await db.integracaoJob.delete({ where: { id: job.id } });
         },
       );
       await t.test(

@@ -28,11 +28,13 @@ function ufDaEmpresa(config: Config) {
   return uf;
 }
 
-async function guardarDocumento(db: PrismaClient, empresaId: string, nsu: bigint, schema: string, xml: string) {
+/** Guarda o documento; devolve true quando ele é uma nota que ainda não estava na lista. */
+async function guardarDocumento(db: PrismaClient, empresaId: string, nsu: bigint, schema: string, xml: string): Promise<boolean> {
   if (schema.startsWith("resNFe")) {
     const resumo = lerResumoNfe(xml);
-    if (!/^\d{11,14}$/.test(resumo.fornecedorDocumento) || !resumo.emitidaEm || !resumo.valorTotal) return;
+    if (!/^\d{11,14}$/.test(resumo.fornecedorDocumento) || !resumo.emitidaEm || !resumo.valorTotal) return false;
     const where = { empresaId, chave: resumo.chave };
+    const nova = !(await db.notaRecebida.findFirst({ where, select: { id: true } }));
     const dados = { origem: "SEFAZ", nsu: nsu.toString(), ...resumo } as Prisma.InputJsonObject;
     await db.notaRecebida.upsert({
       where: { empresaId_chave: where },
@@ -48,11 +50,12 @@ async function guardarDocumento(db: PrismaClient, empresaId: string, nsu: bigint
       // Nota já com XML completo não volta a ser resumo.
       update: {},
     });
-    return;
+    return nova;
   }
   if (schema.startsWith("procNFe")) {
     const nota = lerNfe(xml);
     const where = { empresaId, chave: nota.chave };
+    const nova = !(await db.notaRecebida.findFirst({ where, select: { id: true } }));
     await db.notaRecebida.upsert({
       where: { empresaId_chave: where },
       create: {
@@ -68,8 +71,20 @@ async function guardarDocumento(db: PrismaClient, empresaId: string, nsu: bigint
       },
       update: { xml, dados: nota as unknown as Prisma.InputJsonObject },
     });
+    return nova;
   }
   // Eventos (resEvento, procEventoNFe) não mudam a lista de notas recebidas.
+  return false;
+}
+
+/** Resultado da busca, guardado na própria rotina para a tela mostrar o que aconteceu. */
+export type ResultadoBuscaSefaz = { notasNovas: number; documentos: number; continua: boolean; concluidaEm: string };
+async function registrarResultado(db: PrismaClient, job: Job, dep: DependenciasSefaz, resultado: Omit<ResultadoBuscaSefaz, "concluidaEm">) {
+  const payload = (job.payload && typeof job.payload === "object" && !Array.isArray(job.payload) ? job.payload : {}) as Prisma.InputJsonObject;
+  await db.integracaoJob.update({
+    where: { id: job.id },
+    data: { payload: { ...payload, resultado: { ...resultado, concluidaEm: (dep.agora?.() ?? new Date()).toISOString() } } },
+  });
 }
 
 /** Busca as notas novas a partir do último NSU; guarda o NSU a cada lote para não reler. */
@@ -79,6 +94,8 @@ export async function sincronizarSefaz(db: PrismaClient, job: Job, config: Confi
   const certificado = (dep.certificado ?? carregarCertificadoA1)();
   const uf = ufDaEmpresa(config);
   let ultNSU = config.ultimoNsuDfe;
+  let notasNovas = 0;
+  let documentos = 0;
   for (let consulta = 0; consulta < CONSULTAS_POR_RODADA; consulta++) {
     const r = await distribuicaoDFe(
       { ambiente: config.ambienteFiscal, cnpj: empresa.cnpj, uf, certificado, ultNSU },
@@ -87,14 +104,21 @@ export async function sincronizarSefaz(db: PrismaClient, job: Job, config: Confi
     // 656 (consumo indevido): a SEFAZ bloqueia por cerca de 1 h; a rotina periódica tenta depois.
     if (r.cStat === "656") throw new IntegrationError("SEFAZ (consulta bloqueada por 1 hora: consumo indevido)", 429, false);
     if (r.cStat !== "137" && r.cStat !== "138") throw new IntegrationError(`SEFAZ (${r.cStat} ${r.motivo})`, 422, false);
-    for (const doc of r.documentos) await guardarDocumento(db, job.empresaId, doc.nsu, doc.schema, doc.xml);
+    for (const doc of r.documentos) {
+      documentos++;
+      if (await guardarDocumento(db, job.empresaId, doc.nsu, doc.schema, doc.xml)) notasNovas++;
+    }
     if (r.ultNSU > ultNSU) {
       ultNSU = r.ultNSU;
       await db.configuracaoEmpresa.update({ where: { empresaId: job.empresaId }, data: { ultimoNsuDfe: ultNSU } });
     }
     // 137 = nada novo; ou já alcançou o último disponível.
-    if (r.cStat === "137" || r.ultNSU >= r.maxNSU) return;
+    if (r.cStat === "137" || r.ultNSU >= r.maxNSU) {
+      await registrarResultado(db, job, dep, { notasNovas, documentos, continua: false });
+      return;
+    }
   }
+  await registrarResultado(db, job, dep, { notasNovas, documentos, continua: true });
   // Ainda há documentos: continua numa nova rotina (não prende o processador).
   await db.integracaoJob.createMany({
     data: [{ empresaId: job.empresaId, tipo: "FOCUS_SINCRONIZAR", referencia: job.id, payload: {} }],

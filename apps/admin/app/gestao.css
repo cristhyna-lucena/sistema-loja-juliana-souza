@@ -8,3 +8,5 @@
 @media(max-width:1000px){.stock-alert-filter{grid-template-columns:1fr 1fr}.stock-alert-filter>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){.stock-alert-filter{grid-template-columns:1fr}.page-heading-actions{width:100%}.page-heading-actions .button-link{flex:1;justify-content:center}.stock-summary .stock-cost{font-size:20px}}
 .stock-cost-summary .metric-card{display:flex}.stock-cost-summary .metric-card span{line-height:1.5}.stock-cost-summary .stock-cost{line-height:1.4}
+/* Botão em forma de link dentro das ações do formulário: mantém o texto branco (a regra dos links cinza não vale para ele). */
+.form-actions a.button-link,.form-actions a.button-link:hover{color:#fff;font-size:12px}

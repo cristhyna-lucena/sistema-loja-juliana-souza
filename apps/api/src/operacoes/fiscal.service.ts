@@ -193,6 +193,17 @@ export class FiscalService {
       where: { empresaId: user.empresaId, id },
     });
     if (!nota) throw new NotFoundException("Nota não encontrada.");
+    // Clique repetido (ou ciência automática já na fila): reaproveita o pedido em andamento.
+    const emAndamento = await this.db.client.integracaoJob.findFirst({
+      where: {
+        empresaId: user.empresaId,
+        tipo: "FOCUS_MANIFESTAR",
+        status: { in: ["PENDENTE", "PROCESSANDO"] },
+        payload: { path: ["chave"], equals: nota.chave },
+      },
+      select: { id: true, status: true, tipo: true },
+    });
+    if (emAndamento) return emAndamento;
     return this.agendar(
       user,
       "FOCUS_MANIFESTAR",

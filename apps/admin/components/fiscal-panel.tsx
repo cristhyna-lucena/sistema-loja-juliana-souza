@@ -712,20 +712,56 @@ export function ReceivedInvoice({
           numero: number;
           descricao: string;
           quantidade: string;
+          unidade?: string;
           total: string;
         }[];
+        desconto?: string;
+        frete?: string;
+        despesas?: string;
       };
     }
   >("fiscal/recebidas/" + id);
   if (data.error) return <p role="alert">{data.error}</p>;
   if (!data.data) return <p role="status">Carregando nota…</p>;
   const nota = data.data;
+  const itens = nota.dados.itens ?? [];
+  const valor = (v?: string) => Number(v ?? 0) || 0;
+  const produtos = itens.reduce((soma, item) => soma + valor(item.total), 0);
+  const ajustes = [
+    ["Desconto", -valor(nota.dados.desconto)],
+    ["Frete", valor(nota.dados.frete)],
+    ["Outras despesas", valor(nota.dados.despesas)],
+  ] as const;
   return (
     <>
       <h1>Nota recebida {nota.numero}</h1>
       <p>{nota.fornecedorNome}</p>
       <p>{nota.chave}</p>
-      <p>Total {formatPrice(nota.valorTotal)}</p>
+      {itens.length > 0 && ajustes.some(([, v]) => v !== 0) ? (
+        <dl className="nota-valores">
+          <div>
+            <dt>Produtos</dt>
+            <dd>{formatPrice(produtos.toFixed(2))}</dd>
+          </div>
+          {ajustes
+            .filter(([, v]) => v !== 0)
+            .map(([rotulo, v]) => (
+              <div key={rotulo}>
+                <dt>{rotulo}</dt>
+                <dd>
+                  {v < 0 ? "− " : "+ "}
+                  {formatPrice(Math.abs(v).toFixed(2))}
+                </dd>
+              </div>
+            ))}
+          <div className="nota-valores-total">
+            <dt>Total da nota</dt>
+            <dd>{formatPrice(nota.valorTotal)}</dd>
+          </div>
+        </dl>
+      ) : (
+        <p>Total {formatPrice(nota.valorTotal)}</p>
+      )}
       <div className="table-scroll">
         <table>
           <thead>
@@ -736,10 +772,15 @@ export function ReceivedInvoice({
             </tr>
           </thead>
           <tbody>
-            {nota.dados.itens?.map((item) => (
+            {itens.map((item) => (
               <tr key={item.numero}>
                 <td>{item.descricao}</td>
-                <td>{item.quantidade}</td>
+                <td>
+                  {Number(item.quantidade).toLocaleString("pt-BR", {
+                    maximumFractionDigits: 4,
+                  })}
+                  {item.unidade ? " " + item.unidade : ""}
+                </td>
                 <td>{formatPrice(item.total)}</td>
               </tr>
             ))}

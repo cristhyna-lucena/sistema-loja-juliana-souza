@@ -10,3 +10,5 @@
 .stock-cost-summary .metric-card{display:flex}.stock-cost-summary .metric-card span{line-height:1.5}.stock-cost-summary .stock-cost{line-height:1.4}
 /* Botão em forma de link dentro das ações do formulário: mantém o texto branco (a regra dos links cinza não vale para ele). */
 .form-actions a.button-link,.form-actions a.button-link:hover{color:#fff;font-size:12px}
+/* Resumo de valores da nota recebida: produtos, desconto, frete e total. */
+.nota-valores{display:grid;gap:6px;max-width:340px;margin:0 0 22px;padding:16px 18px;background:#fff;border:1px solid #e6cbd4;border-radius:12px;font-size:12px}.nota-valores>div{display:flex;justify-content:space-between;gap:20px}.nota-valores dt{color:#705965}.nota-valores dd{margin:0;color:#705965;font-variant-numeric:tabular-nums}.nota-valores-total{border-top:1px solid #ead5dd;padding-top:8px;margin-top:4px}.nota-valores-total dt,.nota-valores-total dd{color:#8f3154;font-weight:600}

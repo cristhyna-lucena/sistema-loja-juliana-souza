@@ -301,9 +301,6 @@ export function FiscalPanel({
             Notas recebidas, emissão e acompanhamento das integrações.
           </p>
         </div>
-        <button className="secondary" onClick={atualizar}>
-          Atualizar notas
-        </button>
       </div>
       <nav className="commercial-tabs" aria-label="Áreas fiscais">
         {[

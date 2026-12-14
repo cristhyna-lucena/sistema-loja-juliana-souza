@@ -43,6 +43,8 @@ function banco({ ultimoNsuDfe = 0n, notas = [] } = {}) {
     configuracaoEmpresa: { update: async ({ data }) => Object.assign(estado.config, data) },
     notaRecebida: {
       findFirst: async ({ where }) => estado.notas.find((n) => n.chave === where.chave) ?? null,
+      findMany: async ({ where }) =>
+        estado.notas.filter((n) => n.status === where.status && !n.xml && !n.compraId).map((n) => ({ chave: n.chave })),
       upsert: async ({ where, create, update }) => {
         const atual = estado.notas.find((n) => n.chave === where.empresaId_chave.chave);
         if (atual) Object.assign(atual, update);
@@ -53,7 +55,13 @@ function banco({ ultimoNsuDfe = 0n, notas = [] } = {}) {
       },
     },
     integracaoJob: {
-      createMany: async ({ data }) => estado.jobs.push(...data),
+      createMany: async ({ data, skipDuplicates }) => {
+        for (const j of data) {
+          const repetido = estado.jobs.some((x) => x.tipo === j.tipo && x.referencia === j.referencia);
+          if (repetido && skipDuplicates) continue;
+          estado.jobs.push(j);
+        }
+      },
       update: async ({ data }) => Object.assign(estado, { resultado: data.payload.resultado }),
     },
   };
@@ -78,7 +86,8 @@ test("sincronizar: guarda o resumo como nota NOVA, avança o NSU e para no últi
   assert.equal(estado.notas[0].status, "NOVA");
   assert.equal(estado.notas[0].fornecedorDocumento, "11222333000181");
   assert.equal(estado.notas[0].dados.origem, "SEFAZ");
-  assert.equal(estado.jobs.length, 0);
+  // Nenhuma nova rotina de busca; só a ciência automática da nota que veio em resumo.
+  assert.deepEqual(estado.jobs.map((j) => j.tipo), ["FOCUS_MANIFESTAR"]);
   // A tela usa este resultado para dizer quantas notas vieram contra o CNPJ.
   assert.deepEqual({ ...estado.resultado, concluidaEm: "" }, { notasNovas: 1, documentos: 2, continua: false, concluidaEm: "" });
 });
@@ -152,4 +161,22 @@ test("manifestação recusada pela SEFAZ não é repetida; confirmação não ba
     envio: async (url) => { chamadas.push(url); return evento("135"); },
   });
   assert.equal(chamadas.length, 1);
+});
+
+test("sincronizar: nota que chega só com o resumo ganha ciência automática, sem pedido repetido", async () => {
+  const { db, estado } = banco({ ultimoNsuDfe: 10n });
+  const envio = async () =>
+    distribuicao("138", "000000000000011", "000000000000011", [doc("000000000000011", "resNFe_v1.01.xsd", resumo(CHAVE))]);
+  await sincronizarSefaz(db, JOB, estado.config, { certificado: () => CERT, envio });
+  await sincronizarSefaz(db, JOB, estado.config, { certificado: () => CERT, envio: async () => distribuicao("137", "000000000000011", "000000000000011") });
+  const ciencias = estado.jobs.filter((j) => j.tipo === "FOCUS_MANIFESTAR");
+  assert.equal(ciencias.length, 1);
+  assert.deepEqual(ciencias[0].payload, { chave: CHAVE, tipo: "ciencia" });
+  assert.equal(ciencias[0].referencia, "ciencia-automatica:" + CHAVE);
+});
+
+test("sincronizar: nota já com XML ou com entrada não ganha ciência automática", async () => {
+  const { db, estado } = banco({ notas: [{ chave: CHAVE, status: "CIENCIA", xml: "<x/>", compraId: null }] });
+  await sincronizarSefaz(db, JOB, estado.config, { certificado: () => CERT, envio: async () => distribuicao("137", "0", "0") });
+  assert.equal(estado.jobs.filter((j) => j.tipo === "FOCUS_MANIFESTAR").length, 0);
 });

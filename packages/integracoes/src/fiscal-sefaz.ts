@@ -87,6 +87,28 @@ async function registrarResultado(db: PrismaClient, job: Job, dep: DependenciasS
   });
 }
 
+/**
+ * Ciência automática: toda nota que chegou só com o resumo (NOVA, sem XML e sem entrada) ganha um pedido
+ * de manifestação de ciência, que baixa o XML completo. A ciência só registra que a loja conhece a nota;
+ * não confirma a operação. A referência fixa por chave impede pedido repetido para a mesma nota.
+ */
+async function agendarCienciaAutomatica(db: PrismaClient, empresaId: string) {
+  const pendentes = await db.notaRecebida.findMany({
+    where: { empresaId, status: "NOVA", xml: null, compraId: null },
+    select: { chave: true },
+  });
+  if (!pendentes.length) return;
+  await db.integracaoJob.createMany({
+    data: pendentes.map((n) => ({
+      empresaId,
+      tipo: "FOCUS_MANIFESTAR",
+      referencia: "ciencia-automatica:" + n.chave,
+      payload: { chave: n.chave, tipo: "ciencia" },
+    })),
+    skipDuplicates: true,
+  });
+}
+
 /** Busca as notas novas a partir do último NSU; guarda o NSU a cada lote para não reler. */
 export async function sincronizarSefaz(db: PrismaClient, job: Job, config: Config, dep: DependenciasSefaz = {}) {
   const empresa = await db.empresa.findUniqueOrThrow({ where: { id: job.empresaId } });
@@ -114,10 +136,12 @@ export async function sincronizarSefaz(db: PrismaClient, job: Job, config: Confi
     }
     // 137 = nada novo; ou já alcançou o último disponível.
     if (r.cStat === "137" || r.ultNSU >= r.maxNSU) {
+      await agendarCienciaAutomatica(db, job.empresaId);
       await registrarResultado(db, job, dep, { notasNovas, documentos, continua: false });
       return;
     }
   }
+  await agendarCienciaAutomatica(db, job.empresaId);
   await registrarResultado(db, job, dep, { notasNovas, documentos, continua: true });
   // Ainda há documentos: continua numa nova rotina (não prende o processador).
   await db.integracaoJob.createMany({

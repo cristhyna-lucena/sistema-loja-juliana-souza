@@ -2,7 +2,7 @@ import { Body, Controller, Get, Inject, Param, Post, Req, Res, UseGuards } from 
 import type { Response } from "express";
 import { pipeline } from "node:stream/promises";
 import type { Readable } from "node:stream";
-import { conteudoSiteSchema, imagemSiteSchema } from "@sistema/shared";
+import { conteudoSiteSchema, imagemSiteSchema, idVideoSite, videoInicioSchema } from "@sistema/shared";
 import { AuthGuard, AuthRequest, Perfis } from "../auth/auth.guard";
 import { CatalogoOriginGuard } from "../catalogo/catalogo.controller";
 import { validar } from "../operacoes/operacoes.controller";
@@ -42,6 +42,15 @@ export class ConteudoSiteController {
     if (!valido) return void res.status(404).end();
     await enviarArquivo(res, await this.service.arquivo(req.usuario.empresaId, valido), "no-store");
   }
+  @Post("videos") video(@Req() req: AuthRequest, @Body() body: unknown) {
+    return this.service.iniciarVideo(req.usuario, validar(videoInicioSchema, body));
+  }
+  @Post("videos/:id/confirmar") confirmarVideo(@Req() req: AuthRequest, @Param("id") id: string) {
+    return this.service.confirmarVideo(req.usuario, validar(idVideoSite, id));
+  }
+  @Get("videos/:id") urlVideo(@Req() req: AuthRequest, @Param("id") id: string) {
+    return this.service.urlVideo(req.usuario.empresaId, validar(idVideoSite, id));
+  }
 }
 
 // Site: lê o conteúdo publicado e as imagens (as imagens nunca mudam: cada envio ganha um id novo).
@@ -53,6 +62,9 @@ export class LojaConteudoController {
   ) {}
   @Get() async obter() {
     return (await this.service.obter(await this.loja.empresaId())).dados;
+  }
+  @Get("videos/:id") async video(@Param("id") id: string) {
+    return this.service.urlVideo(await this.loja.empresaId(), validar(idVideoSite, id));
   }
   @Get("imagens/:id") async arquivo(@Param("id") id: string, @Res() res: Response) {
     const valido = idImagem(id);

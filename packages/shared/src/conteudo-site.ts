@@ -30,10 +30,18 @@ export const linhaSiteSchema = z.strictObject({
   etapa: texto(40),
   etapaTexto: texto(300),
 });
+// Vídeo enviado pelo painel: fica guardado no site e toca sozinho no quadro (sem som), com som ao clicar.
+export const idVideoSite = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+export const MAX_VIDEO_SITE_BYTES = 250 * 1024 * 1024;
 export const videoSiteSchema = z.strictObject({
   titulo: obrigatorio(60),
   texto: texto(100),
   link: linkVideo,
+  videoId: idVideoSite.nullable().default(null),
+});
+export const videoInicioSchema = z.strictObject({
+  tamanho: z.number().int().positive().max(MAX_VIDEO_SITE_BYTES, "O vídeo pode ter até 250 MB."),
+  mimeTipo: z.enum(["video/mp4", "video/webm", "video/quicktime"], { message: "Envie um vídeo MP4, MOV ou WebM." }),
 });
 // Um slide do topo da página. O botão leva aos produtos (ou só aos da categoria informada).
 export const slideTopoSchema = z.strictObject({

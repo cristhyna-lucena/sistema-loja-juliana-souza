@@ -125,6 +125,38 @@ export class ConteudoSiteService {
     });
     return { id: row.id, largura: row.largura, altura: row.altura };
   }
+  // Vídeo do site: o navegador envia direto para o armazenamento; aqui só autorizamos e conferimos.
+  private chaveVideo(empresaId: string, id: string) {
+    return "site/" + empresaId + "/videos/" + id;
+  }
+  async iniciarVideo(user: Identity, input: { tamanho: number; mimeTipo: string }) {
+    const id = randomUUID();
+    try {
+      const url = await this.files().presignPut(this.chaveVideo(user.empresaId, id), input.tamanho, input.mimeTipo, 3600);
+      return { id, url };
+    } catch {
+      throw new ServiceUnavailableException("Não foi possível preparar o envio do vídeo. Tente de novo.");
+    }
+  }
+  async confirmarVideo(user: Identity, id: string) {
+    try {
+      const info = await this.files().head(this.chaveVideo(user.empresaId, id));
+      if (!info.ContentLength || !String(info.ContentType ?? "").startsWith("video/"))
+        throw new BadRequestException("O arquivo enviado não é um vídeo.");
+      return { id, bytes: info.ContentLength };
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
+      throw new NotFoundException("O vídeo não chegou ao armazenamento. Envie de novo.");
+    }
+  }
+  /** Link temporário (12 h) para o site tocar o vídeo. */
+  async urlVideo(empresaId: string, id: string) {
+    try {
+      return { url: await this.files().presignGet(this.chaveVideo(empresaId, id), 12 * 3600) };
+    } catch {
+      throw new ServiceUnavailableException("Vídeo indisponível no momento.");
+    }
+  }
   async arquivo(empresaId: string, id: string) {
     const row = await this.db.client.imagemSite.findFirst({
       where: { empresaId, id },

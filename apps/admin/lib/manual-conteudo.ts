@@ -502,10 +502,22 @@ export const MANUAL: SecaoManual[] = [
         ["NF-e de venda com entrega", "Venda enviada pelos Correios, venda para empresa (CNPJ) ou para outro estado.", "Uma venda confirmada"],
         ["NFS-e de serviço", "Procedimento de estética (serviço).", "Um voucher de serviço"],
       ] } },
+      { titulo: "Jeito mais rápido: emitir a nota na própria venda", passos: [
+        "Produto: em Vendas → Nova venda, monte a venda e marque Emitir nota fiscal (NFC-e) ao confirmar. Ao clicar em Confirmar venda, a NFC-e é emitida e aparece o link Abrir / imprimir DANFE.",
+        "Esqueceu de marcar? Abra a venda (Vendas → a venda) e, na parte Nota fiscal, clique em Emitir nota fiscal (NFC-e).",
+        "Serviço: em Vouchers, escolha a cliente (com CPF) e o serviço, marque Emitir nota fiscal de serviço (NFS-e) ao gerar e clique em Gerar voucher e conta a receber.",
+        "Voucher já criado? Na lista de vouchers clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",
+        "A tela Fiscal continua servindo para consultar, baixar XML, cancelar e exportar as notas para a contadora.",
+      ], dicas: ["Cada nota emitida é real e vai para a Receita. Marque a caixinha só quando a venda for de verdade.", "Se a nota for rejeitada, o motivo aparece na hora e também em Fiscal → Notas emitidas."] },
+      { titulo: "Códigos da nota de serviço no cadastro do serviço", texto: "Preencha uma vez em Serviços → editar o serviço, e a NFS-e usa sozinha:", passos: [
+        "Código do serviço na nota (00.00.00): ex.: 06.02.01 para estética.",
+        "Código NBS: ex.: 1.2602.30.00 (bem-estar físico).",
+        "Alíquota da nota (%): ex.: 6 (Simples, informado pela contadora).",
+      ], dicas: ["Confirme os códigos de cada serviço com a contadora.", "Na tela Fiscal, deixar os códigos em branco faz o sistema usar os do cadastro."] },
       { titulo: "Antes da primeira nota (uma vez só)", dicas: [
         "Todos os produtos vendidos precisam de NCM, CFOP e CSOSN (veja Dados fiscais do produto).",
         "Para NF-e, a cliente precisa de CPF/CNPJ e endereço completo.",
-        "Para NFS-e, peça à contadora o código de tributação nacional do serviço (formato 00.00.00, ex.: 06.03.01).",
+        "Para NFS-e, peça à contadora o código de tributação nacional do serviço (formato 00.00.00, ex.: 06.02.01) e o NBS, e grave no cadastro do serviço.",
         "A emissão de NF-e (modelo 55) precisa estar liberada (credenciada) na SEFAZ-MT para o CNPJ. A NFC-e já está liberada.",
       ] },
       { titulo: "Emitir", passos: [

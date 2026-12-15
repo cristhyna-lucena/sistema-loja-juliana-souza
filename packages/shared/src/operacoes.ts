@@ -53,9 +53,16 @@ export const servicoSchema = z.strictObject({
   preco: valorPositivo,
   duracaoMin: z.number().int().min(1).max(1440),
   codigoMunicipal: z.string().trim().max(30).nullable().default(null),
+  // NFS-e Nacional: código de tributação nacional 00.00.00 (aceita o antigo 00.00).
   codigoListaServico: z
     .string()
-    .regex(/^\d{2}\.\d{2}$/)
+    .regex(/^\d{2}\.\d{2}(\.\d{2})?$/, "Use o formato 00.00.00 (ex.: 06.02.01).")
+    .nullable()
+    .default(null),
+  // Nomenclatura Brasileira de Serviços: 9 dígitos, com ou sem pontos (ex.: 1.2602.30.00).
+  codigoNbs: z
+    .string()
+    .regex(/^\d\.?\d{4}\.?\d{2}\.?\d{2}$/, "Use 9 dígitos (ex.: 1.2602.30.00).")
     .nullable()
     .default(null),
   aliquotaIss: z

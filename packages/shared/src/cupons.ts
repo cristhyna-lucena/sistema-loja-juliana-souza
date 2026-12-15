@@ -10,6 +10,8 @@ export const codigoCupomSchema = z
   .regex(/^[A-Z0-9_-]{3,30}$/, "Use de 3 a 30 letras, números, - ou _ (sem espaço).");
 const data = z.iso.date().nullable().default(null);
 const cupomCampos = z.strictObject({
+  // O painel manda a chave da operação em todo envio; o cupom não precisa dela (código é único).
+  chaveOperacao: z.string().max(100).optional(),
   codigo: codigoCupomSchema,
   descricao: z.string().trim().max(200).nullable().default(null),
   tipoDesconto: z.enum(["PERCENTUAL", "VALOR"]).nullable().default(null),

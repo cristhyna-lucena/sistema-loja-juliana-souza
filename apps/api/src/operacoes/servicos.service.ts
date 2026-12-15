@@ -363,6 +363,10 @@ export class ServicosService {
     });
     if (!voucher || voucher.status === "CANCELADO")
       throw new ConflictException("Voucher indisponível ou cancelado.");
+    if (voucher.vendaId)
+      throw new ConflictException(
+        "Este serviço foi vendido junto com outros itens numa venda. Para desfazer, cancele a venda em Vendas.",
+      );
     if (
       await tx.notaEmitida.count({
         where: {

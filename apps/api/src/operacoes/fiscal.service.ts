@@ -362,10 +362,45 @@ export class FiscalService {
             throw new BadRequestException(
               "NF-e exige documento e endereço completo do destinatário.",
             );
-          const descontos = ratearValor(
-            venda.desconto,
+          if (!venda.itens.length)
+            throw new BadRequestException(
+              "Esta venda só tem serviços: emita a nota de serviço (NFS-e) de cada serviço.",
+            );
+          // A NFC-e/NF-e leva só os produtos. Desconto de cada item + a parte do desconto geral (vendas antigas).
+          const servicosVenda = await tx.voucher.findMany({
+            where: { empresaId: user.empresaId, vendaId: venda.id },
+            select: { id: true },
+          });
+          const descontoItens = venda.itens.reduce(
+            (soma, item) => soma.plus(item.desconto.toString()),
+            new Dinheiro("0"),
+          );
+          const descontoGeral = servicosVenda.length
+            ? new Dinheiro("0")
+            : new Dinheiro(venda.desconto.toString()).minus(descontoItens);
+          const rateioGeral = ratearValor(
+            descontoGeral,
             venda.itens.map((item) => item.total),
           );
+          const descontos = venda.itens.map((item, index) =>
+            rateioGeral[index].plus(item.desconto.toString()),
+          );
+          const subtotalProdutos = venda.itens.reduce(
+            (soma, item) => soma.plus(item.total.toString()),
+            new Dinheiro("0"),
+          );
+          const descontoNota = descontos.reduce(
+            (soma, valor) => soma.plus(valor),
+            new Dinheiro("0"),
+          );
+          const vendaNota = {
+            ...venda,
+            subtotal: new Prisma.Decimal(subtotalProdutos.toFixed(2)),
+            desconto: new Prisma.Decimal(descontoNota.toFixed(2)),
+            total: new Prisma.Decimal(
+              subtotalProdutos.minus(descontoNota).plus(venda.frete.toString()).toFixed(2),
+            ),
+          };
           const fretes = ratearValor(
             venda.frete,
             venda.itens.map((item) => item.total),
@@ -487,10 +522,10 @@ export class FiscalService {
             uf_emitente: endereco.data.uf,
             cep_emitente: endereco.data.cep,
             modalidade_frete: pedido ? "0" : "9",
-            valor_produtos: venda.subtotal.toFixed(2),
-            valor_desconto: venda.desconto.toFixed(2),
+            valor_produtos: vendaNota.subtotal.toFixed(2),
+            valor_desconto: vendaNota.desconto.toFixed(2),
             valor_frete: venda.frete.toFixed(2),
-            valor_total: venda.total.toFixed(2),
+            valor_total: vendaNota.total.toFixed(2),
             serie: input.modelo === "NFCE" ? config.serieNfce : config.serieNfe,
             items: itens,
             ...(venda.cliente?.cpfCnpj
@@ -520,7 +555,7 @@ export class FiscalService {
               cnpj: empresa.cnpj,
               config,
               endereco: endereco.data,
-              venda,
+              venda: vendaNota,
               destino: destino.success ? destino.data : null,
               itens,
               online: !!pedido,
@@ -594,7 +629,13 @@ export class FiscalService {
     });
     const porForma = new Map<string, InstanceType<typeof Dinheiro>>();
     for (const l of lancamentos) porForma.set(FORMAS[l.forma] ?? "99", (porForma.get(FORMAS[l.forma] ?? "99") ?? new Dinheiro("0")).plus(l.valor.toString()));
-    const pagamentos = [...porForma].filter(([, v]) => Number(v.toFixed(2)) > 0).map(([tPag, v]) => ({ tPag, valor: v.toFixed(2), ...(tPag === "99" ? { descricao: "Outros" } : {}) }));
+    // Venda com serviços: o que foi pago também cobre os serviços; a nota leva só até o total dos produtos.
+    let restante = new Dinheiro(d.venda.total.toString());
+    const pagamentos = [...porForma].filter(([, v]) => Number(v.toFixed(2)) > 0).map(([tPag, v]) => {
+      const parte = v.greaterThan(restante) ? restante : v;
+      restante = restante.minus(parte);
+      return { tPag, valor: parte.toFixed(2), ...(tPag === "99" ? { descricao: "Outros" } : {}) };
+    }).filter(p => Number(p.valor) > 0);
     const pago = pagamentos.reduce((t, p) => t.plus(p.valor), new Dinheiro("0"));
     const falta = new Dinheiro(d.venda.total.toString()).minus(pago.toFixed(2));
     if (Number(falta.toFixed(2)) > 0) pagamentos.push({ tPag: "99", valor: falta.toFixed(2), descricao: "A prazo" });

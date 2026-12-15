@@ -33,6 +33,15 @@ export class MediaStorage {
     await this.ensureBucket();
     return getSignedUrl(this.client, new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentLength: size, ContentType: contentType }), { expiresIn: PHOTO_UPLOAD_EXPIRES_SECONDS, signableHeaders: new Set(["content-type", "content-length"]) });
   }
+  /** Envio direto do navegador com prazo próprio (vídeos grandes). */
+  async presignPut(key: string, size: number, contentType: string, expiresIn: number) {
+    await this.ensureBucket();
+    return getSignedUrl(this.client, new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentLength: size, ContentType: contentType }), { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) });
+  }
+  /** Link temporário para ler um arquivo (o vídeo toca direto do armazenamento, com avanço e retrocesso). */
+  async presignGet(key: string, expiresIn: number) {
+    return getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: key }), { expiresIn });
+  }
   async head(key: string) { return this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key })); }
   async read(key: string, etag?: string | null) {
     const response = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: key, ...(etag ? { IfMatch: etag } : {}) }));

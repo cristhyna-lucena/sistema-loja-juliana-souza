@@ -9,6 +9,7 @@ async function proxy(
   const get =
     /^(configuracao|produtos|categorias|conta|servicos|conteudo)$/.test(route) ||
     /^conteudo\/imagens\/[a-z0-9]{20,40}$/.test(route) ||
+    /^conteudo\/videos\/[0-9a-f-]{36}$/.test(route) ||
     new RegExp("^(produtos|pedidos|servicos|cep)/" + id + "$").test(route) ||
     new RegExp(
       "^imagens/" + id + "/" + id + "/(thumb|card|produto|zoom)\\.(webp|avif)$",

@@ -344,16 +344,20 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "Fazer uma venda", passos: [
         "Operação → Vendas → Nova venda.",
-        "Em Escolher produtos, busque pelo nome ou SKU e clique em Adicionar. Ajuste a quantidade de cada item em Itens da venda.",
+        "Em Escolher produtos e serviços, busque pelo nome (ou SKU) e clique em Adicionar. Aparecem produtos e serviços: dá para pôr os dois na mesma venda.",
+        "Em Itens da venda, ajuste a quantidade (ou o número de Sessões do serviço) e, se quiser, o Desconto (R$) de cada linha. O valor da linha já aparece com o desconto.",
         "Em Cliente e pagamento, busque a cliente (nome, CPF/CNPJ ou e-mail) ou deixe Consumidor não identificado. Não tem cadastro? Cadastrar cliente.",
-        "Desconto da venda (R$), se houver.",
+        "Desconto geral da venda (R$), opcional: só aparece quando a venda não tem serviço. Com serviço, use o desconto de cada linha.",
         "Condição de pagamento: Receber total agora, Receber parte agora ou Receber depois (com Vencimento do saldo).",
         "Escolha a Conta financeira (Caixa, Banco…) e a Forma de pagamento: Dinheiro, Pix, Cartão de crédito, Cartão de débito, Transferência ou Boleto.",
+        "Quer a nota? Marque Emitir nota fiscal ao confirmar: sai a NFC-e dos produtos e uma NFS-e para cada sessão de serviço.",
         "Marque Confirmei o recebimento do valor informado e clique em Confirmar venda.",
       ], dicas: [
+        "Venda com serviço exige a cliente cadastrada com CPF (a nota de serviço sai no nome dela). Cada sessão vira um serviço vendido, que aparece em Serviços vendidos para marcar como atendido.",
+        "Para cancelar uma venda com serviço, cancele a venda inteira em Vendas. Se alguma sessão já foi atendida, a venda não pode mais ser cancelada.",
         "Venda com saldo a receber exige cliente identificada.",
         "Se o preço de um produto mudou enquanto a venda estava aberta, clique em Atualizar preços.",
-        "Depois de confirmar, emita a NFC-e em Fiscal (veja Emitir nota fiscal).",
+        "Esqueceu de marcar a nota? Abra a venda e, na parte Nota fiscal, clique no botão de cada nota (veja Emitir nota fiscal).",
       ] },
       { titulo: "Receber depois ou em partes", passos: [
         "Operação → Vendas → abra a venda (busque pelo número ou filtre por Status da venda).",
@@ -503,7 +507,7 @@ export const MANUAL: SecaoManual[] = [
         ["NFS-e de serviço", "Procedimento de estética (serviço).", "Um serviço vendido"],
       ] } },
       { titulo: "Jeito mais rápido: emitir a nota na própria venda", passos: [
-        "Produto: em Vendas → Nova venda, monte a venda e marque Emitir nota fiscal (NFC-e) ao confirmar. Ao clicar em Confirmar venda, a NFC-e é emitida e aparece o link Abrir / imprimir DANFE.",
+        "Produto (e serviço junto): em Vendas → Nova venda, monte a venda e marque Emitir nota fiscal ao confirmar. Ao clicar em Confirmar venda, a NFC-e é emitida e aparece o link Abrir / imprimir DANFE.",
         "Esqueceu de marcar? Abra a venda (Vendas → a venda) e, na parte Nota fiscal, clique em Emitir nota fiscal (NFC-e).",
         "Serviço: em Serviços vendidos, escolha a cliente (com CPF) e o serviço, marque Emitir nota fiscal de serviço (NFS-e) ao gerar e clique em Vender serviço.",
         "Serviço já vendido? Na lista de Serviços vendidos clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",

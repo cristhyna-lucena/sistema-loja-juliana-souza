@@ -1,7 +1,9 @@
 import { z } from "zod";
 const nome = z.string().trim().min(1, "Informe o nome.").max(160, "Use até 160 caracteres.").transform(value => value.replace(/\s+/g, " "));
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/, "Identificador inválido.");
-export const precoSchema = z.string().trim().regex(/^\d{1,10}([.,]\d{1,2})?$/, "Informe um preço não negativo, com até duas casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(2, "0"); });
+const MILHAR = /^\d{1,3}(\.\d{3}){1,3}(,\d{1,2})?$/;
+/** Aceita 7000, 7000,50, 7000.50 e também com ponto de milhar: 7.000 ou 7.000,50. */
+export const precoSchema = z.string().trim().regex(/^(\d{1,10}([.,]\d{1,2})?|\d{1,3}(\.\d{3}){1,3}(,\d{1,2})?)$/, "Informe um valor não negativo, com até duas casas decimais (ex.: 7.000,00).").transform(value => { const limpo = MILHAR.test(value) ? value.replace(/\./g, "") : value; const [inteiro, decimal = ""] = limpo.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(2, "0"); });
 export const custoSchema = z.string().trim().regex(/^\d{1,8}([.,]\d{1,4})?$/, "Informe um custo não negativo, com até quatro casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(4, "0"); });
 export const estoqueMinimoSchema = z.string().trim().regex(/^\d{1,9}([.,]\d{1,3})?$/, "Informe uma quantidade não negativa, com até três casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(3, "0"); });
 export const percentualSchema = z.string().trim().regex(/^\d{1,2}([.,]\d{1,2})?$/, "Informe um percentual de 0 a 99,99, com até duas casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(2, "0"); });

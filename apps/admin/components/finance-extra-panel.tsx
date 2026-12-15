@@ -175,8 +175,14 @@ export function FinanceExtraPanel() {
   }
   return (
     <>
-      <h1>Conferência financeira</h1>
-      <Link href="/financeiro">Voltar para financeiro</Link>
+      <Link href="/financeiro" className="back-link">← Voltar para financeiro</Link>
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">GESTÃO FINANCEIRA</p>
+          <h1>Conferência financeira</h1>
+          <p className="muted">Ajuste de saldo, transferências, fechamento de caixa, conciliação, parcelamento e categorias.</p>
+        </div>
+      </div>
       <CommercialFeedback error={action.error} uncertain={action.uncertain} />
       {success && <p role="status">{success}</p>}
       {[
@@ -194,6 +200,8 @@ export function FinanceExtraPanel() {
             {error}
           </p>
         ))}
+      <div className="conferencia-grid">
+      <section className="commercial-card conferencia-card">
       <form className="catalog-form" id="ajuste-saldo" onSubmit={ajustarSaldo}>
         <h2>Ajustar saldo da conta</h2>
         <p className="muted">
@@ -239,7 +247,7 @@ export function FinanceExtraPanel() {
         </fieldset>
         <button disabled={action.busy}>{ajusteTipo === "ENTRADA" ? "Colocar saldo" : "Retirar saldo"}</button>
       </form>
-      <h2>Ajustes de saldo registrados</h2>
+      <h3>Ajustes de saldo registrados</h3>
       {ajustes.data?.length === 0 && <p className="muted">Nenhum ajuste de saldo.</p>}
       {ajustes.data?.map((item) => (
         <div className="form-actions" key={item.id}>
@@ -261,6 +269,8 @@ export function FinanceExtraPanel() {
           <button disabled={action.busy}>Confirmar estorno do ajuste</button>
         </form>
       )}
+      </section>
+      <section className="commercial-card conferencia-card">
       <form className="catalog-form" onSubmit={transferir}>
         <h2>Transferir entre contas</h2>
         <fieldset disabled={action.locked}>
@@ -339,7 +349,7 @@ export function FinanceExtraPanel() {
         </fieldset>
         <button disabled={action.busy}>Registrar transferência</button>
       </form>
-      <h2>Transferências registradas</h2>
+      <h3>Transferências registradas</h3>
       {transferencias.data?.map((item) => (
         <div className="form-actions" key={item.id}>
           <span>
@@ -376,6 +386,8 @@ export function FinanceExtraPanel() {
           </button>
         </form>
       )}
+      </section>
+      <section className="commercial-card conferencia-card">
       <form className="catalog-form" onSubmit={fechar}>
         <h2>Conferir e fechar caixa</h2>
         <p className="muted">
@@ -462,6 +474,8 @@ export function FinanceExtraPanel() {
           </tbody>
         </table>
       </div>
+      </section>
+      <section className="commercial-card conferencia-card">
       <form className="catalog-form" onSubmit={conciliar}>
         <h2>Conciliar com extrato</h2>
         <fieldset disabled={action.locked}>
@@ -493,6 +507,8 @@ export function FinanceExtraPanel() {
         </fieldset>
         <button disabled={action.busy}>Confirmar conciliação</button>
       </form>
+      </section>
+      <section className="commercial-card conferencia-card">
       <form className="catalog-form" onSubmit={parcelar}>
         <h2>Parcelar saldo de conta manual</h2>
         <fieldset disabled={action.locked}>
@@ -572,6 +588,8 @@ export function FinanceExtraPanel() {
         </fieldset>
         <button disabled={action.busy}>Confirmar parcelamento</button>
       </form>
+      </section>
+      <section className="commercial-card conferencia-card">
       <form className="catalog-form" onSubmit={categoria}>
         <h2>Categorias financeiras</h2>
         <ul>
@@ -604,6 +622,8 @@ export function FinanceExtraPanel() {
         </fieldset>
         <button disabled={action.busy}>Criar categoria financeira</button>
       </form>
+      </section>
+      </div>
     </>
   );
 }

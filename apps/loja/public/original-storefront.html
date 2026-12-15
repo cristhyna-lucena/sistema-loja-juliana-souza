@@ -50,7 +50,7 @@ img[data-product-image]{object-fit:contain!important;object-position:center!impo
 .category:nth-child(5) .category-circle .category-tile{object-position:66.666667% center}
 .category:nth-child(6) .category-circle .category-tile{object-position:100% center}
 .hero{position:relative}.hero-grid{transition:opacity .28s ease}.hero-grid.hero-trocando{opacity:0}.hero-dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;z-index:3}.hero-dots button{width:11px;height:11px;border-radius:50%;border:1.5px solid #b3125f;background:#ffffffb3;padding:0;cursor:pointer}.hero-dots button[aria-current=true]{background:#b3125f;width:26px;border-radius:8px}@media(prefers-reduced-motion:reduce){.hero-grid{transition:none}}
-.video-abrir{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;width:100%;text-align:center}.video-abrir strong{font-size:12px;color:#b3125f;text-decoration:underline}.video-abrir:focus-visible{outline:2px solid #b3125f;outline-offset:4px;border-radius:12px}.video-player iframe{width:min(80vw,900px);aspect-ratio:16/9;border:0;border-radius:12px;display:block;margin-top:12px}
+.video-player.vertical iframe{width:min(80vw,380px);aspect-ratio:9/16;max-height:78vh}.video-player.instagram iframe,.video-player.tiktok iframe{width:min(86vw,420px);aspect-ratio:auto;height:min(78vh,740px);background:#fff}.video-abrir{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;width:100%;text-align:center}.video-abrir strong{font-size:12px;color:#b3125f;text-decoration:underline}.video-abrir:focus-visible{outline:2px solid #b3125f;outline-offset:4px;border-radius:12px}.video-player iframe{width:min(80vw,900px);aspect-ratio:16/9;border:0;border-radius:12px;display:block;margin-top:12px}
 .gift-banner>img.category-tile{object-fit:cover;object-position:33.333333% center;mix-blend-mode:normal}
 .hero-products img,.line-banner-image img{padding:0;background:transparent;border:0;box-shadow:none;border-radius:0}
 .category-circle{position:relative}
@@ -350,6 +350,14 @@ function aplicarLinhas(l){
  refreshIcons(sec);
 }
 function idYoutube(link){const m=String(link).match(/^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null}
+// Vídeo tocando no próprio quadro: YouTube, Instagram (post/reel) e TikTok.
+function embedVideo(link){const l=String(link||'');const yt=idYoutube(l);
+ if(yt)return{tipo:/\/shorts\//.test(l)?'vertical':'horizontal',src:'https://www.youtube-nocookie.com/embed/'+yt+'?rel=0&playsinline=1'};
+ const ig=l.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)/);
+ if(ig)return{tipo:'instagram',src:'https://www.instagram.com/'+(ig[1]==='p'?'p':ig[1]==='tv'?'tv':'reel')+'/'+ig[2]+'/embed'};
+ const tt=l.match(/^https:\/\/(?:www\.)?tiktok\.com\/@[^/]+\/video\/(\d+)/);
+ if(tt)return{tipo:'tiktok',src:'https://www.tiktok.com/embed/v2/'+tt[1]};
+ return null}
 function aplicarVideos(v){
  const sec=document.getElementById('videos');if(!sec)return;
  textoEm(sec.querySelector('h2 span'),v.titulo);textoEm(sec.querySelector(':scope>p'),v.texto);
@@ -357,13 +365,16 @@ function aplicarVideos(v){
  const icones=['play','heart','leaf'];
  lista.innerHTML=v.itens.map((item,i)=>{
   const yt=idYoutube(item.link),corpo=`<i>${icon(item.link?'play':icones[i]||'leaf')}</i><h3 class="script">${esc(item.titulo)}</h3><span>${esc(item.texto)}</span>`;
-  if(yt)return `<article><button class="video-abrir" data-youtube="${yt}" data-titulo="${esc(item.titulo)}">${corpo}<strong>Assistir</strong></button></article>`;
-  if(item.link)return `<article><a class="video-abrir" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${corpo}<strong>Assistir no Instagram</strong></a></article>`;
+  const emb=embedVideo(item.link);
+  if(emb)return `<article><button class="video-abrir" data-video="${esc(emb.src)}" data-tipo="${emb.tipo}" data-titulo="${esc(item.titulo)}">${corpo}<strong>Assistir</strong></button></article>`;
+  if(item.link)return `<article><a class="video-abrir" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${corpo}<strong>Assistir</strong></a></article>`;
   return `<article>${corpo}</article>`}).join('');
  sec.hidden=!v.itens.length;
 }
-document.addEventListener('click',event=>{const b=event.target.closest('[data-youtube]');if(!b)return;
- openDialog(`<div class="video-player"><h2 id="dialogTitle">${esc(b.dataset.titulo||'Vídeo')}</h2><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.youtube)}?autoplay=1&rel=0" title="${esc(b.dataset.titulo||'Vídeo')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`)});
+// Clique no quadro: abre o vídeo numa janela, tocando no próprio site.
+document.addEventListener('click',event=>{const b=event.target.closest('[data-video]');if(!b)return;
+ const src=b.dataset.video+(b.dataset.tipo==='horizontal'||b.dataset.tipo==='vertical'?'&autoplay=1':'');
+ openDialog(`<div class="video-player ${esc(b.dataset.tipo||'')}"><h2 id="dialogTitle">${esc(b.dataset.titulo||'Vídeo')}</h2><iframe src="${esc(src)}" title="${esc(b.dataset.titulo||'Vídeo')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)});
 document.getElementById('dialog')?.addEventListener('close',()=>{const f=document.querySelector('.video-player iframe');if(f)f.remove()});
 async function carregarConteudoSite(){
  try{const r=await fetch('/api/loja/conteudo',{cache:'no-store'});if(!r.ok)return;const c=await r.json();

@@ -217,7 +217,7 @@ export function SiteContentPanel() {
               <Campo id={"video-titulo-" + i} rotulo="Título" max={60} valor={video.titulo} alterar={(v) => mudar((x) => { x.videos.itens[i]!.titulo = v; })} />
               <Campo id={"video-texto-" + i} rotulo="Texto curto" max={100} valor={video.texto} alterar={(v) => mudar((x) => { x.videos.itens[i]!.texto = v; })} />
             </div>
-            <Campo id={"video-link-" + i} rotulo="Link do vídeo (YouTube ou Instagram)" max={300} valor={video.link}
+            <Campo id={"video-link-" + i} rotulo="Link do vídeo (YouTube, Instagram ou TikTok)" max={300} valor={video.link}
               dica="Deixe em branco para mostrar só o cartão. Com link, o cartão vira um botão &quot;Assistir&quot;."
               alterar={(v) => mudar((x) => { x.videos.itens[i]!.link = v; })} />
           </fieldset>

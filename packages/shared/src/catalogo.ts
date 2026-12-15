@@ -39,7 +39,7 @@ export function formatPrice(value: string) { const [whole, cents = "00"] = value
 /** Formação de preço: custos em R$ e percentuais sobre o preço de venda (texto com vírgula ou ponto; vazio = 0). */
 export type PrecificacaoEntrada = { custoCompra?: string | null; custoFrete?: string | null; custoEmbalagem?: string | null; custoImpostoCompra?: string | null; impostoPercentual?: string | null; margemLucroPercentual?: string | null; precoVenda?: string | null };
 export type PrecificacaoResultado = { custoTotal: number; precoSugerido: number | null; lucroNoPreco: number | null; margemNoPreco: number | null };
-const numero = (valor?: string | null) => { const n = Number(String(valor ?? "").trim().replace(",", ".")); return Number.isFinite(n) && n > 0 ? n : 0; };
+const numero = (valor?: string | null) => { const t = String(valor ?? "").trim(); const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); return Number.isFinite(n) && n > 0 ? n : 0; };
 const centavos = (valor: number) => Math.round(valor * 100) / 100;
 export function calcularPrecificacao(entrada: PrecificacaoEntrada): PrecificacaoResultado {
   const custoTotal = numero(entrada.custoCompra) + numero(entrada.custoFrete) + numero(entrada.custoEmbalagem) + numero(entrada.custoImpostoCompra);

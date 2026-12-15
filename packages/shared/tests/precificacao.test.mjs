@@ -39,3 +39,8 @@ test("schema aceita o imposto da compra", () => {
   const p = produtoSchema.parse({ nome: "F", descricao: null, sku: "F1", precoVenda: "50", categoriaId: null, ativo: true, tipo: "REVENDA", unidade: "UN", custoImpostoCompra: "7,9" });
   assert.equal(p.custoImpostoCompra, "7.9000");
 });
+test("aceita número com ponto de milhar (2.577,40)", () => {
+  assert.equal(ratearImpostoDaNota({ valorUnitario: "24,90", impostoNota: "817,97", totalProdutosNota: "2.577,40" }).porUnidade, 7.9);
+  assert.equal(calcularPrecificacao({ custoCompra: "1.000,50" }).custoTotal, 1000.5);
+  assert.equal(calcularPrecificacao({ custoCompra: "10.5" }).custoTotal, 10.5);
+});

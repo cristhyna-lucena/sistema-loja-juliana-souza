@@ -164,6 +164,7 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
             dados: {
               numero: string;
               chave: string;
+              fornecedorNome: string;
               fornecedorDocumento: string;
               emitidaEm: string;
               valorTotal: string;
@@ -193,9 +194,17 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
           throw new Error(
             "Aguarde o XML completo da nota antes de dar entrada.",
           );
-        const fornecedor = fornecedoresNota.itens.find(
+        let fornecedor: { id: string } | undefined = fornecedoresNota.itens.find(
           (item) => item.cpfCnpj === nota.dados.fornecedorDocumento,
         );
+        // Fornecedor novo: cadastra sozinho com o nome e o CNPJ da nota (o CNPJ não se repete no sistema).
+        if (!fornecedor && nota.dados.fornecedorNome)
+          fornecedor = await gestaoRequest<{ id: string }>("fornecedores", {
+            method: "POST",
+            body: JSON.stringify({ nome: nota.dados.fornecedorNome.slice(0, 160), cpfCnpj: nota.dados.fornecedorDocumento }),
+          })
+            .then((novo) => { fornecedores.reload(); return novo; })
+            .catch(() => undefined);
         const vinculos = fornecedor
           ? await gestaoRequest<
               {

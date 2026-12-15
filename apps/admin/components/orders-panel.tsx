@@ -42,6 +42,9 @@ type Pedido = {
   numero: number;
   status: string;
   total: string;
+  desconto?: string;
+  cupom?: string | null;
+  brinde?: { nome: string } | null;
   gateway: string;
   formaPagamento: string | null;
   vendaId: string | null;
@@ -203,6 +206,13 @@ export function OrderDetail({ id }: { id: string }) {
             {item.quantidade} × {item.nome} · {formatPrice(item.total)}
           </p>
         ))}
+        {pedido.cupom && (
+          <p>
+            Cupom {pedido.cupom}
+            {pedido.desconto && pedido.desconto !== "0.00" ? " · desconto " + formatPrice(pedido.desconto) : ""}
+            {pedido.brinde ? " · brinde: " + pedido.brinde.nome : ""}
+          </p>
+        )}
         <strong>{formatPrice(pedido.total)}</strong>
         <p>
           Pagamento: {pagamentoTexto(pedido)} · Entrega:{" "}

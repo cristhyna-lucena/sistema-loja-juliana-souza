@@ -168,9 +168,9 @@ export const CONTEUDO_SITE_PADRAO: ConteudoSite = {
     titulo: "O cuidado na vida real",
     texto: "Dicas de uso e rotinas de cuidado da Juliana Souza.",
     itens: [
-      { titulo: "Seu ritual, seu momento", texto: "Vídeos autorizados em preparação", link: "" },
-      { titulo: "Amor em cada detalhe", texto: "Novas histórias de cuidado em breve", link: "" },
-      { titulo: "Um momento só seu", texto: "Conheça as linhas pelo catálogo", link: "" },
+      { titulo: "Seu ritual, seu momento", texto: "Vídeos autorizados em preparação", link: "", videoId: null },
+      { titulo: "Amor em cada detalhe", texto: "Novas histórias de cuidado em breve", link: "", videoId: null },
+      { titulo: "Um momento só seu", texto: "Conheça as linhas pelo catálogo", link: "", videoId: null },
     ],
   },
   novidades: {

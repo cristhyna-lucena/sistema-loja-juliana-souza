@@ -105,6 +105,17 @@ export const MANUAL: SecaoManual[] = [
         "Descartar alterações volta ao que está publicado.",
         "Produtos, preços, fotos de produto e categorias não ficam aqui: use os menus Produtos e Categorias.",
       ] },
+      { titulo: "Vídeos da seção O cuidado na vida real", passos: [
+        "Conteúdo do site → aba Vídeos.",
+        "Em cada Vídeo, em Vídeo enviado, clique em Escolher arquivo e escolha o vídeo do celular ou do computador (MP4, MOV ou WebM, até 250 MB).",
+        "Espere a barra chegar a 100%: a prévia aparece. Clique em Salvar conteúdo do site.",
+        "No site, o quadro mostra o vídeo rodando sozinho, sem som. Clicando, abre grande e com som.",
+      ], dicas: [
+        "O vídeo enviado é o que aparece. O Link do vídeo (YouTube, Instagram ou TikTok) só é usado quando não há vídeo enviado.",
+        "Vídeo do Instagram com música muitas vezes não toca fora do Instagram: prefira enviar o arquivo.",
+        "Vídeo de iPhone que não tocar no computador: mande para você mesma pelo WhatsApp, salve e envie de novo (ele vira MP4).",
+        "Remover vídeo tira o vídeo do quadro (depois clique em Salvar).",
+      ] },
       { titulo: "Carrossel do topo (slides)", passos: [
         "Aba Topo da página. O Slide 1 é o principal; clique em Adicionar slide para criar mais (até 4 além do principal).",
         "Cada slide tem: frase pequena de cima, título, destaque (palavra rosa grande), texto, texto do botão, categoria do botão, foto do produto e etiqueta da foto.",

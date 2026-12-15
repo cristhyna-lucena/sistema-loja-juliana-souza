@@ -10,6 +10,7 @@ import { gestaoRequest } from "../lib/gestao-client";
 import { useComercialAction } from "../lib/comercial-client";
 import { CommercialFeedback } from "./comercial-common";
 import { SiteImageField } from "./site-content-image";
+import { SiteVideoField } from "./site-content-video";
 
 const LOJA = process.env.NEXT_PUBLIC_LOJA_URL ?? "https://julianasouzaoficial.com.br";
 const IMAGENS_PADRAO = {
@@ -218,8 +219,9 @@ export function SiteContentPanel() {
               <Campo id={"video-texto-" + i} rotulo="Texto curto" max={100} valor={video.texto} alterar={(v) => mudar((x) => { x.videos.itens[i]!.texto = v; })} />
             </div>
             <Campo id={"video-link-" + i} rotulo="Link do vídeo (YouTube, Instagram ou TikTok)" max={300} valor={video.link}
-              dica="Deixe em branco para mostrar só o cartão. Com link, o cartão vira um botão &quot;Assistir&quot;."
+              dica="Opcional. Se enviar um vídeo abaixo, o vídeo enviado é o que aparece no site (o link fica de reserva)."
               alterar={(v) => mudar((x) => { x.videos.itens[i]!.link = v; })} />
+            <SiteVideoField id={"video-arquivo-" + i} valor={video.videoId ?? null} alterar={(v) => mudar((x) => { x.videos.itens[i]!.videoId = v; })} />
           </fieldset>
         ))}
       </section>

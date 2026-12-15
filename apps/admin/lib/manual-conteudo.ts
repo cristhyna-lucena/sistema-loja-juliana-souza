@@ -18,7 +18,7 @@ export const MANUAL: SecaoManual[] = [
         "Início: resumo do catálogo e atalhos.",
         "Produtos e Categorias: o catálogo da loja.",
         "Financeiro, Fiscal e Relatórios: dinheiro, notas fiscais e números do negócio.",
-        "Operação: abre Vendas, Pedidos da loja, Compras, Serviços, Vouchers, Clientes, Fornecedores e Estoque.",
+        "Operação: abre Vendas, Pedidos da loja, Compras, Serviços, Serviços vendidos, Clientes, Fornecedores e Estoque.",
         "Configurações: dados da empresa, notas fiscais, pagamentos, entrega e usuários (só administrador).",
         "Manual: esta página.",
       ] },
@@ -43,7 +43,7 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "Perfis de acesso", tabela: { cabecalho: ["Perfil", "O que pode fazer"], linhas: [
         ["Administrador", "Tudo, inclusive Configurações e usuários."],
-        ["Operador", "Catálogo, estoque, vendas, pedidos, compras, serviços, vouchers, clientes e fornecedores. Não vê Financeiro, Fiscal, Relatórios nem Configurações."],
+        ["Operador", "Catálogo, estoque, vendas, pedidos, compras, serviços, serviços vendidos, clientes e fornecedores. Não vê Financeiro, Fiscal, Relatórios nem Configurações."],
         ["Contadora", "Financeiro, Fiscal (inclusive exportar XMLs) e Relatórios. Não mexe no catálogo nem na operação."],
       ] } },
       { titulo: "Cadastrar um usuário", passos: [
@@ -425,32 +425,32 @@ export const MANUAL: SecaoManual[] = [
   },
   {
     id: "servicos",
-    titulo: "Serviços e vouchers",
-    resumo: "Procedimentos da estética: cadastro, venda em voucher, atendimento e consumo de insumos.",
+    titulo: "Serviços e serviços vendidos",
+    resumo: "Procedimentos da estética: cadastro, venda do serviço, atendimento e consumo de insumos.",
     blocos: [
       { titulo: "Cadastrar um serviço", passos: [
         "Operação → Serviços → Cadastrar serviço.",
         "Nome, Preço (R$), Duração em minutos e Descrição.",
-        "Validade do voucher em dias: prazo para a cliente usar o serviço comprado.",
+        "Prazo para usar o serviço (dias): prazo para a cliente usar o serviço comprado.",
         "Dados para a NFS-e: Item da lista de serviços (00.00) e Alíquota ISS (%), informados pela contadora. Código municipal é opcional.",
         "Ficha de insumos: busque os produtos do tipo Insumo usados em cada atendimento e a quantidade (ex.: 10 ML de máscara). Eles saem do estoque quando o atendimento é registrado.",
         "Publicar serviço na loja: mostra o serviço no site.",
         "Deixe Ativo e clique em Salvar serviço.",
       ] },
-      { titulo: "Vender um serviço (voucher)", passos: [
-        "Operação → Vouchers (ou Serviços → Vender e acompanhar vouchers).",
+      { titulo: "Vender um serviço", passos: [
+        "Menu Serviços vendidos (ou Serviços → Vender e acompanhar serviços).",
         "Em Vender serviço, escolha o serviço, a Cliente e o Vencimento da conta a receber.",
-        "Clique em Gerar voucher e conta a receber. O voucher recebe um Código e a cobrança vai para o Financeiro, onde você registra o pagamento.",
+        "Clique em Vender serviço. A venda recebe um Código e a cobrança vai para o Financeiro, onde você registra o pagamento.",
       ] },
       { titulo: "Registrar o atendimento", passos: [
-        "Em Vouchers, busque pelo código ou serviço.",
-        "Clique em Registrar atendimento e depois em Confirmar atendimento e consumir insumos. O voucher fica Atendido e os insumos saem do estoque.",
+        "Em Serviços vendidos, busque pelo código ou serviço.",
+        "Clique em Registrar atendimento e depois em Confirmar atendimento e consumir insumos. O serviço fica Atendido e os insumos saem do estoque.",
         "Para emitir a nota do serviço, vá em Fiscal → Emitir nota fiscal → NFS-e de serviço.",
       ] },
-      { titulo: "Cancelar um voucher", passos: [
-        "Clique em Cancelar voucher, escreva o Motivo ou observação e confirme em Cancelar voucher e estornar operações.",
+      { titulo: "Cancelar a venda de um serviço", passos: [
+        "Clique em Cancelar venda do serviço, escreva o Motivo ou observação e confirme em Cancelar venda do serviço e estornar.",
         "A conta a receber é cancelada e os recebimentos são estornados.",
-      ], dicas: ["Voucher não usado até a validade fica Expirado."] },
+      ], dicas: ["Serviço vendido e não usado dentro do prazo fica Expirado."] },
     ],
   },
   {
@@ -460,7 +460,7 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "As três áreas do Financeiro", tabela: { cabecalho: ["Área", "Para que serve"], linhas: [
         ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual."],
-        ["Pagar e receber", "Contas a pagar (fornecedores, aluguel, luz) e a receber (vendas a prazo, vouchers, parcelas)."],
+        ["Pagar e receber", "Contas a pagar (fornecedores, aluguel, luz) e a receber (vendas a prazo, serviços vendidos, parcelas)."],
         ["Contas financeiras", "Onde o dinheiro fica: Caixa (dinheiro da loja) e Banco (conta bancária, Pix, maquininha)."],
       ] } },
       { titulo: "Criar uma conta financeira", passos: [
@@ -500,13 +500,13 @@ export const MANUAL: SecaoManual[] = [
       { titulo: "Qual nota usar", tabela: { cabecalho: ["Modelo", "Quando usar", "Vem de"], linhas: [
         ["NFC-e de venda no balcão", "Venda de produto para consumidor na loja (o “cupom fiscal”).", "Uma venda confirmada"],
         ["NF-e de venda com entrega", "Venda enviada pelos Correios, venda para empresa (CNPJ) ou para outro estado.", "Uma venda confirmada"],
-        ["NFS-e de serviço", "Procedimento de estética (serviço).", "Um voucher de serviço"],
+        ["NFS-e de serviço", "Procedimento de estética (serviço).", "Um serviço vendido"],
       ] } },
       { titulo: "Jeito mais rápido: emitir a nota na própria venda", passos: [
         "Produto: em Vendas → Nova venda, monte a venda e marque Emitir nota fiscal (NFC-e) ao confirmar. Ao clicar em Confirmar venda, a NFC-e é emitida e aparece o link Abrir / imprimir DANFE.",
         "Esqueceu de marcar? Abra a venda (Vendas → a venda) e, na parte Nota fiscal, clique em Emitir nota fiscal (NFC-e).",
-        "Serviço: em Vouchers, escolha a cliente (com CPF) e o serviço, marque Emitir nota fiscal de serviço (NFS-e) ao gerar e clique em Gerar voucher e conta a receber.",
-        "Voucher já criado? Na lista de vouchers clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",
+        "Serviço: em Serviços vendidos, escolha a cliente (com CPF) e o serviço, marque Emitir nota fiscal de serviço (NFS-e) ao gerar e clique em Vender serviço.",
+        "Serviço já vendido? Na lista de Serviços vendidos clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",
         "A tela Fiscal continua servindo para consultar, baixar XML, cancelar e exportar as notas para a contadora.",
       ], dicas: ["Cada nota emitida é real e vai para a Receita. Marque a caixinha só quando a venda for de verdade.", "Se a nota for rejeitada, o motivo aparece na hora e também em Fiscal → Notas emitidas."] },
       { titulo: "Códigos da nota de serviço no cadastro do serviço", texto: "Preencha uma vez em Serviços → editar o serviço, e a NFS-e usa sozinha:", passos: [
@@ -521,10 +521,10 @@ export const MANUAL: SecaoManual[] = [
         "A emissão de NF-e (modelo 55) precisa estar liberada (credenciada) na SEFAZ-MT para o CNPJ. A NFC-e já está liberada.",
       ] },
       { titulo: "Emitir", passos: [
-        "Primeiro registre e confirme a venda (ou gere o voucher do serviço).",
+        "Primeiro registre e confirme a venda (ou venda o serviço em Serviços vendidos).",
         "Menu Fiscal → parte Emitir nota fiscal.",
         "Modelo: escolha NFC-e, NF-e ou NFS-e.",
-        "Venda (ou Voucher de serviço): escolha na lista (aparecem as vendas confirmadas e os vouchers ativos mais recentes, pelo número e nome da cliente).",
+        "Venda (ou Serviço vendido): escolha na lista (aparecem as vendas confirmadas e os serviços vendidos ativos mais recentes, pelo número e nome da cliente).",
         "Na NFS-e, preencha também o Código do serviço (NFS-e Nacional).",
         "Clique em Solicitar emissão. A mensagem “Solicitação enviada para a fila” aparece e em poucos segundos a nota fica Autorizada em Notas emitidas.",
       ], dicas: [

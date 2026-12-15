@@ -118,7 +118,7 @@ export function ServicesList() {
         >
           Próxima
         </button>
-        <Link href="/vouchers">Vender e acompanhar vouchers</Link>
+        <Link href="/vouchers">Vender e acompanhar serviços</Link>
       </div>
     </>
   );
@@ -276,7 +276,7 @@ export function ServiceForm({ id }: { id?: string }) {
             </div>
             <div>
               <label htmlFor="validade-servico">
-                Validade do voucher em dias
+                Prazo para usar o serviço (dias)
               </label>
               <input
                 id="validade-servico"
@@ -479,7 +479,7 @@ export function VouchersPanel() {
   }
   return (
     <>
-      <h1>Vouchers e atendimentos</h1>
+      <h1>Serviços vendidos e atendimentos</h1>
       <form className="catalog-form" onSubmit={vender}>
         <h2>Vender serviço</h2>
         <fieldset disabled={action.locked || !!selected}>
@@ -537,7 +537,7 @@ export function VouchersPanel() {
             Emitir nota fiscal de serviço (NFS-e) ao gerar
           </label>
           <button disabled={action.busy}>
-            Gerar voucher e conta a receber
+            Vender serviço
           </button>
         </fieldset>
       </form>
@@ -627,7 +627,7 @@ export function VouchersPanel() {
                           setSelected({ id: item.id, acao: "cancelar" })
                         }
                       >
-                        Cancelar voucher
+                        Cancelar venda do serviço
                       </button>
                     )}
                   </div>
@@ -642,7 +642,7 @@ export function VouchersPanel() {
           <h2>
             {selected.acao === "usar"
               ? "Confirmar atendimento e consumir insumos"
-              : "Cancelar voucher e estornar operações"}
+              : "Cancelar venda do serviço e estornar"}
           </h2>
           <label htmlFor="motivo-voucher">Motivo ou observação</label>
           <textarea

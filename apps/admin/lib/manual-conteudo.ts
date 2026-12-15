@@ -162,6 +162,14 @@ export const MANUAL: SecaoManual[] = [
         "Categoria e Descrição (aparece na página do produto no site).",
         "Deixe Produto ativo marcado e clique em Salvar produto.",
       ] },
+      { titulo: "Formação de preço e lucro real", texto: "No cadastro do produto, a parte Formação de preço soma todos os custos de cada unidade e mostra o preço sugerido e o lucro real no preço que você escolher.", passos: [
+        "Custo do produto (compra) (R$): o valor unitário da nota. Ou clique em Usar custo médio das notas: ele já vem com o frete e o imposto da nota divididos entre os itens (nesse caso deixe o imposto da compra em branco).",
+        "Frete (R$) e Embalagem (R$): a parte que cabe a cada unidade.",
+        "Imposto pago na compra (R$): quando a nota traz imposto em valor (ex.: ICMS-ST + FCP nos dados adicionais). Abra Calcular pela nota, informe o imposto total da nota, o total dos produtos da nota e o valor unitário deste produto, e clique em Usar este valor.",
+        "Exemplo: nota com R$ 817,97 de imposto e R$ 2.577,40 de produtos → 31,74%. Um fluido de R$ 24,90 tem R$ 7,90 de imposto por unidade.",
+        "Imposto na venda (%): a alíquota do Simples (ME) que você paga ao vender. Peça o percentual à contadora.",
+        "Margem de lucro desejada (%): o sistema calcula o Preço sugerido. Ao informar o Preço de venda, ele mostra o lucro em R$ e em %.",
+      ], dicas: ["Os números podem ser digitados com ponto de milhar e vírgula (ex.: 2.577,40).", "Mudou o custo nas próximas compras? Atualize o custo (ou use o custo médio) para o lucro continuar real."] },
       { titulo: "Depois de salvar", texto: "Abra o produto de novo (Produtos → Editar). A tela tem três abas: Informações (os dados acima), Fotos e Fiscal e loja online, além do botão Gerenciar estoque no topo. Cada aba tem o seu próprio botão de salvar. Veja as seções seguintes deste manual." },
       { titulo: "Buscar, editar e desativar", passos: [
         "Em Produtos, digite nome ou SKU na busca e use o filtro Status (Todos, Ativos, Inativos).",
@@ -474,6 +482,8 @@ export const MANUAL: SecaoManual[] = [
         "Para cancelar uma conta, estorne antes as baixas e clique em Cancelar conta.",
       ] },
       { titulo: "Conferência financeira", texto: "Financeiro → Conferência financeira reúne as rotinas de controle:", passos: [
+        "Ajustar saldo da conta: em Financeiro clique em Ajustar saldo da conta. Escolha a conta (ex.: NUBANK), Colocar saldo (+) ou Retirar saldo (−), o valor, a data e a justificativa (ex.: saldo que já estava no banco). O ajuste já fica baixado e não conta como receita nem despesa nos relatórios.",
+        "Errou um ajuste? Em Ajustes de saldo registrados clique em Estornar ajuste e informe o motivo: o saldo volta ao que era.",
         "Transferir entre contas: ex.: depositar o dinheiro do caixa no banco. Escolha origem, destino, valor, data e motivo e clique em Registrar transferência.",
         "Conferir e fechar caixa: no fim do dia, informe o Dinheiro contado (R$). O sistema mostra Esperado, Contado e Diferença.",
         "Conciliar com extrato: marque os lançamentos que conferem com o extrato do banco (Referência do extrato).",

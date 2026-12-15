@@ -339,6 +339,38 @@ test(
         },
       );
       await t.test(
+        "Ajuste de saldo coloca e retira valor, fica fora do relatório e estorna",
+        async () => {
+          const relatorios = new RelatoriosService(database);
+          const antes = await relatorios.resumo(empresa.id, { de: hoje, ate: hoje });
+          const entrada = { ...chave(), contaId: banco.id, tipo: "ENTRADA", valor: "7000.00", data: hoje, motivo: "Saldo inicial do banco" };
+          const titulo = await extra.ajustarSaldo(user, entrada);
+          await extra.ajustarSaldo(user, entrada);
+          assert.equal(titulo.origemTipo, "AJUSTE_SALDO");
+          await extra.ajustarSaldo(user, { ...chave(), contaId: banco.id, tipo: "SAIDA", valor: "200.00", data: hoje, motivo: "Tarifa lançada fora" });
+          const saldoBanco = async () => (await financeiro.contas(empresa.id)).find((conta) => conta.id === banco.id).saldo;
+          assert.equal(await saldoBanco(), "6800.00");
+          const depois = await relatorios.resumo(empresa.id, { de: hoje, ate: hoje });
+          assert.equal(depois.entradas, antes.entradas);
+          assert.equal(depois.saidas, antes.saidas);
+          const lista = await extra.ajustesSaldo(empresa.id);
+          assert.equal(lista.length, 2);
+          assert.equal(lista.find((a) => a.tipo === "ENTRADA").conta, banco.nome);
+          await assert.rejects(
+            extra.ajustarSaldo(user, { ...chave(), contaId: banco.id, tipo: "ENTRADA", valor: "1.00", data: "2999-01-01", motivo: "Futuro" }),
+            /data futura/,
+          );
+          for (const ajuste of lista)
+            await extra.estornarAjusteSaldo(user, ajuste.id, { ...chave(), motivo: "Teste" });
+          assert.equal(await saldoBanco(), "0.00");
+          assert.ok((await extra.ajustesSaldo(empresa.id)).every((a) => a.estornado));
+          await assert.rejects(
+            extra.estornarAjusteSaldo(user, lista[0].id, { ...chave(), motivo: "De novo" }),
+            /já estornado/,
+          );
+        },
+      );
+      await t.test(
         "BUG-005: parcelas do parcelamento manual podem ser canceladas após o estorno",
         async () => {
           const titulo = await financeiro.criarTitulo(user, {

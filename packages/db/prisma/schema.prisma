@@ -127,6 +127,7 @@ model Produto {
   custoCompra Decimal? @db.Decimal(12,4)
   custoFrete Decimal? @db.Decimal(12,4)
   custoEmbalagem Decimal? @db.Decimal(12,4)
+  custoImpostoCompra Decimal? @db.Decimal(12,4)
   impostoPercentual Decimal? @db.Decimal(5,2)
   margemLucroPercentual Decimal? @db.Decimal(5,2)
   estoqueMinimo Decimal @default(0) @db.Decimal(12,3)

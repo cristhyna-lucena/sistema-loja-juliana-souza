@@ -38,3 +38,7 @@ ADD COLUMN     "brinde" JSONB;
 
 -- AddForeignKey
 ALTER TABLE "PedidoOnline" ADD CONSTRAINT "PedidoOnline_empresaId_cupomId_fkey" FOREIGN KEY ("empresaId", "cupomId") REFERENCES "Cupom"("empresaId", "id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- O total do pedido passa a descontar o cupom (pedidos antigos têm desconto 0, a regra continua valendo para eles).
+ALTER TABLE "PedidoOnline" DROP CONSTRAINT "PedidoOnline_total_check";
+ALTER TABLE "PedidoOnline" ADD CONSTRAINT "PedidoOnline_total_check" CHECK (subtotal > 0 AND frete >= 0 AND desconto >= 0 AND desconto < subtotal AND total = subtotal - desconto + frete);

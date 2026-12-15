@@ -23,6 +23,7 @@ import {
   gestaoId,
   categoriaFinanceiraSchema,
   transferenciaSchema,
+  ajusteSaldoSchema,
   fechamentoSchema,
   conciliacaoSchema,
   parcelamentoSchema,
@@ -434,6 +435,26 @@ export class FinanceiroExtraController {
     @Body() body: unknown,
   ) {
     return this.service.estornarTransferencia(
+      req.usuario,
+      validar(gestaoId, id),
+      validar(acaoOperacaoSchema, body),
+    );
+  }
+  @Post("ajustes-saldo") @Perfis("ADMIN") ajustarSaldo(
+    @Req() req: AuthRequest,
+    @Body() body: unknown,
+  ) {
+    return this.service.ajustarSaldo(req.usuario, validar(ajusteSaldoSchema, body));
+  }
+  @Get("ajustes-saldo") ajustesSaldo(@Req() req: AuthRequest) {
+    return this.service.ajustesSaldo(req.usuario.empresaId);
+  }
+  @Post("ajustes-saldo/:id/estornar") @Perfis("ADMIN") estornarAjusteSaldo(
+    @Req() req: AuthRequest,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    return this.service.estornarAjusteSaldo(
       req.usuario,
       validar(gestaoId, id),
       validar(acaoOperacaoSchema, body),

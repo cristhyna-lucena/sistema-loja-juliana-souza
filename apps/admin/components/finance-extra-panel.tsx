@@ -20,6 +20,16 @@ export function FinanceExtraPanel() {
   const categorias = useComercialData<
     { id: string; nome: string; tipo: string }[]
   >("financeiro/categorias");
+  const ajustes = useComercialData<
+    { id: string; tipo: "ENTRADA" | "SAIDA"; descricao: string; valor: string; data: string; conta: string | null; estornado: boolean }[]
+  >("financeiro/ajustes-saldo");
+  const [ajusteConta, setAjusteConta] = useState(""),
+    [ajusteTipo, setAjusteTipo] = useState<"ENTRADA" | "SAIDA">("ENTRADA"),
+    [ajusteValor, setAjusteValor] = useState(""),
+    [ajusteData, setAjusteData] = useState(diaLocal()),
+    [ajusteMotivo, setAjusteMotivo] = useState(""),
+    [ajusteEstornoId, setAjusteEstornoId] = useState(""),
+    [ajusteEstornoMotivo, setAjusteEstornoMotivo] = useState("");
   const transferencias = useComercialData<
     {
       id: string;
@@ -70,12 +80,39 @@ export function FinanceExtraPanel() {
       contas.reload();
       categorias.reload();
       transferencias.reload();
+      ajustes.reload();
       fechamentos.reload();
       caixa.reload();
       titulos.reload();
       return true;
     }
     return false;
+  }
+  async function ajustarSaldo(event: FormEvent) {
+    event.preventDefault();
+    if (
+      await executar(
+        "financeiro/ajustes-saldo",
+        { contaId: ajusteConta, tipo: ajusteTipo, valor: ajusteValor, data: ajusteData, motivo: ajusteMotivo },
+        ajusteTipo === "ENTRADA" ? "Saldo colocado na conta." : "Saldo retirado da conta.",
+      )
+    ) {
+      setAjusteValor("");
+      setAjusteMotivo("");
+    }
+  }
+  async function estornarAjuste(event: FormEvent) {
+    event.preventDefault();
+    if (
+      await executar(
+        "financeiro/ajustes-saldo/" + ajusteEstornoId + "/estornar",
+        { motivo: ajusteEstornoMotivo },
+        "Ajuste de saldo estornado.",
+      )
+    ) {
+      setAjusteEstornoId("");
+      setAjusteEstornoMotivo("");
+    }
   }
   async function transferir(event: FormEvent) {
     event.preventDefault();
@@ -146,6 +183,7 @@ export function FinanceExtraPanel() {
         contas.error,
         categorias.error,
         transferencias.error,
+        ajustes.error,
         fechamentos.error,
         caixa.error,
         titulos.error,
@@ -156,6 +194,73 @@ export function FinanceExtraPanel() {
             {error}
           </p>
         ))}
+      <form className="catalog-form" id="ajuste-saldo" onSubmit={ajustarSaldo}>
+        <h2>Ajustar saldo da conta</h2>
+        <p className="muted">
+          Coloque o dinheiro que já está na conta (saldo inicial) ou retire um valor, com a justificativa.
+          O ajuste já fica baixado e não entra como receita nem despesa nos relatórios.
+        </p>
+        <fieldset disabled={action.locked}>
+          <div className="form-grid">
+            <div>
+              <label htmlFor="conta-ajuste">Conta</label>
+              <select id="conta-ajuste" required value={ajusteConta} onChange={(event) => setAjusteConta(event.target.value)}>
+                <option value="">Selecione</option>
+                {contas.data
+                  ?.filter((conta) => conta.ativa)
+                  .map((conta) => (
+                    <option key={conta.id} value={conta.id}>
+                      {conta.nome}
+                      {conta.saldo ? " · saldo atual " + formatPrice(conta.saldo) : ""}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="tipo-ajuste">O que fazer</label>
+              <select id="tipo-ajuste" value={ajusteTipo} onChange={(event) => setAjusteTipo(event.target.value as "ENTRADA" | "SAIDA")}>
+                <option value="ENTRADA">Colocar saldo (+)</option>
+                <option value="SAIDA">Retirar saldo (−)</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="valor-ajuste">Valor (R$)</label>
+              <input id="valor-ajuste" required inputMode="decimal" placeholder="0,00" value={ajusteValor} onChange={(event) => setAjusteValor(event.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="data-ajuste">Data</label>
+              <input id="data-ajuste" required type="date" max={diaLocal()} value={ajusteData} onChange={(event) => setAjusteData(event.target.value)} />
+            </div>
+            <div className="span-full">
+              <label htmlFor="motivo-ajuste">Justificativa</label>
+              <input id="motivo-ajuste" required minLength={3} maxLength={500} placeholder="Ex.: saldo que já estava no Nubank em 15/12" value={ajusteMotivo} onChange={(event) => setAjusteMotivo(event.target.value)} />
+            </div>
+          </div>
+        </fieldset>
+        <button disabled={action.busy}>{ajusteTipo === "ENTRADA" ? "Colocar saldo" : "Retirar saldo"}</button>
+      </form>
+      <h2>Ajustes de saldo registrados</h2>
+      {ajustes.data?.length === 0 && <p className="muted">Nenhum ajuste de saldo.</p>}
+      {ajustes.data?.map((item) => (
+        <div className="form-actions" key={item.id}>
+          <span>
+            {item.data.split("-").reverse().join("/")} · {item.conta ?? "—"} · {item.tipo === "ENTRADA" ? "+" : "−"}
+            {formatPrice(item.valor)} · {item.descricao} · {item.estornado ? "Estornado" : "Registrado"}
+          </span>
+          {!item.estornado && (
+            <button className="secondary" disabled={action.locked} onClick={() => setAjusteEstornoId(item.id)}>
+              Estornar ajuste
+            </button>
+          )}
+        </div>
+      ))}
+      {ajusteEstornoId && (
+        <form className="catalog-form" onSubmit={estornarAjuste}>
+          <label htmlFor="motivo-estorno-ajuste">Motivo do estorno do ajuste</label>
+          <input id="motivo-estorno-ajuste" required minLength={3} maxLength={500} disabled={action.locked} value={ajusteEstornoMotivo} onChange={(event) => setAjusteEstornoMotivo(event.target.value)} />
+          <button disabled={action.busy}>Confirmar estorno do ajuste</button>
+        </form>
+      )}
       <form className="catalog-form" onSubmit={transferir}>
         <h2>Transferir entre contas</h2>
         <fieldset disabled={action.locked}>

@@ -116,6 +116,16 @@ export const transferenciaSchema = z
     (value) => value.origemId !== value.destinoId,
     "Selecione contas diferentes.",
   );
+/** Ajuste de saldo de uma conta financeira: coloca (ENTRADA) ou tira (SAIDA) valor com justificativa; já fica baixado. */
+export const ajusteSaldoSchema = z.strictObject({
+  chaveOperacao: operacaoId,
+  contaId: gestaoId,
+  tipo: z.enum(["ENTRADA", "SAIDA"]),
+  valor: valorPositivo,
+  data: z.iso.date(),
+  motivo: z.string().trim().min(3, "Escreva a justificativa (mínimo 3 letras).").max(500),
+});
+export type AjusteSaldoInput = z.infer<typeof ajusteSaldoSchema>;
 export const fechamentoSchema = z.strictObject({
   chaveOperacao: operacaoId,
   contaId: gestaoId,

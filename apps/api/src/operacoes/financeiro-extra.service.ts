@@ -210,6 +210,115 @@ export class FinanceiroExtraService {
         }),
     );
   }
+  /** Ajuste de saldo: título já baixado na conta, marcado como AJUSTE_SALDO (fora de receitas/despesas nos relatórios). */
+  ajustarSaldo(
+    user: Identity,
+    input: {
+      chaveOperacao: string;
+      contaId: string;
+      tipo: "ENTRADA" | "SAIDA";
+      valor: string;
+      data: string;
+      motivo: string;
+    },
+  ) {
+    return this.comercial.executar(
+      user,
+      "AJUSTE_SALDO",
+      input,
+      async (tx) => {
+        if (input.data > dataLoja())
+          throw new BadRequestException("O ajuste não pode ter data futura.");
+        const conta = await tx.contaFinanceira.findFirst({
+          where: { empresaId: user.empresaId, id: input.contaId, ativa: true },
+        });
+        if (!conta) throw new BadRequestException("Selecione uma conta ativa.");
+        const origemId = randomUUID();
+        const titulo = await tx.tituloFinanceiro.create({
+          data: {
+            empresaId: user.empresaId,
+            tipo: input.tipo === "ENTRADA" ? "RECEBER" : "PAGAR",
+            descricao:
+              (input.tipo === "ENTRADA" ? "Ajuste de saldo (+) · " : "Ajuste de saldo (−) · ") +
+              input.motivo,
+            valor: input.valor,
+            vencimento: new Date(input.data + "T00:00:00Z"),
+            origemTipo: "AJUSTE_SALDO",
+            origemId,
+          },
+        });
+        await this.financeiro.baixarTx(tx, user, titulo.id, {
+          contaId: conta.id,
+          valor: input.valor,
+          forma: conta.tipo === "CAIXA" ? "DINHEIRO" : "TRANSFERENCIA",
+          data: input.data,
+        });
+        await this.comercial.auditar(tx, user, "AjusteSaldo", origemId, "AJUSTAR", {
+          contaId: conta.id,
+          tipo: input.tipo,
+          valor: input.valor,
+          data: input.data,
+          motivo: input.motivo,
+        });
+        return origemId;
+      },
+      (tx, id) =>
+        tx.tituloFinanceiro.findFirstOrThrow({
+          where: { empresaId: user.empresaId, origemTipo: "AJUSTE_SALDO", origemId: id },
+        }),
+    );
+  }
+  async ajustesSaldo(empresaId: string) {
+    const titulos = await this.db.client.tituloFinanceiro.findMany({
+      where: { empresaId, origemTipo: "AJUSTE_SALDO" },
+      include: { lancamentos: { where: { estornoDeId: null }, include: { conta: true }, take: 1 } },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+    return titulos.map((t) => ({
+      id: t.origemId,
+      tipo: t.tipo === "RECEBER" ? "ENTRADA" : "SAIDA",
+      descricao: t.descricao,
+      valor: t.valor.toFixed(2),
+      data: t.vencimento.toISOString().slice(0, 10),
+      conta: t.lancamentos[0]?.conta.nome ?? null,
+      estornado: Boolean(t.canceladoEm),
+      motivoEstorno: t.motivoCancelamento,
+    }));
+  }
+  estornarAjusteSaldo(
+    user: Identity,
+    id: string,
+    input: { chaveOperacao: string; motivo: string },
+  ) {
+    return this.comercial.executar(
+      user,
+      "ESTORNAR_AJUSTE_SALDO:" + id,
+      input,
+      async (tx) => {
+        const titulo = await tx.tituloFinanceiro.findFirst({
+          where: { empresaId: user.empresaId, origemTipo: "AJUSTE_SALDO", origemId: id },
+        });
+        if (!titulo || titulo.canceladoEm)
+          throw new ConflictException("Ajuste indisponível ou já estornado.");
+        const baixas = await tx.lancamentoFinanceiro.findMany({
+          where: { empresaId: user.empresaId, tituloId: titulo.id, estornoDeId: null, estornos: { none: {} } },
+        });
+        for (const baixa of baixas)
+          await this.financeiro.estornarTx(tx, user, baixa.id, input.motivo);
+        await tx.tituloFinanceiro.update({
+          where: { id: titulo.id },
+          data: { canceladoEm: new Date(), motivoCancelamento: input.motivo },
+        });
+        await this.comercial.auditar(tx, user, "AjusteSaldo", id, "ESTORNAR", { motivo: input.motivo });
+        return id;
+      },
+      (tx, result) =>
+        tx.tituloFinanceiro.findFirstOrThrow({
+          where: { empresaId: user.empresaId, origemTipo: "AJUSTE_SALDO", origemId: result },
+        }),
+    );
+  }
   parcelar(
     user: Identity,
     input: {

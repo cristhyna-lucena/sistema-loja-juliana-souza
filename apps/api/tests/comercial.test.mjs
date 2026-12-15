@@ -70,6 +70,28 @@ test("Vendas e financeiro: transações reais, concorrência e navegador isolado
       assert.equal(so.itens.length,0);assert.equal(so.total,"120.00");
       await post("/vendas/"+so.id+"/cancelar",{motivo:"Limpa o caixa para os próximos testes",...chave()});
     });
+    await t.test("Notas da venda mista: NFC-e só com produtos e uma NFS-e por sessão",async()=>{
+      await db.empresa.update({where:{id:empresa.id},data:{cnpj:"11222333000181"}});
+      await db.configuracaoEmpresa.upsert({where:{empresaId:empresa.id},create:{empresaId:empresa.id},update:{}});
+      await db.configuracaoEmpresa.update({where:{empresaId:empresa.id},data:{razaoSocial:"Loja QA LTDA",inscricaoEstadual:"131234567",inscricaoMunicipal:"12345",regimeTributario:"SIMPLES",endereco:{cep:"78400000",logradouro:"Rua QA",numero:"10",complemento:"",bairro:"Centro",cidade:"Vera",uf:"MT",codigoIbge:"5108501"},integracoes:{nfseNacional:true}}});
+      const p=await produto("PRODUTO-NOTA",{precoVenda:"50.00"});await entrada(p,"5");
+      await db.produtoComplemento.create({data:{produtoId:p.id,empresaId:empresa.id,ncm:"33049910",cfopVenda:"5102",csosn:"102",slug:"produto-nota-qa"}});
+      const contaNota=await db.contaFinanceira.create({data:{empresaId:empresa.id,nome:"Banco Notas QA",nomeChave:"banco notas qa",tipo:"BANCO"}});
+      const clienteCpf=await db.cliente.create({data:{empresaId:empresa.id,nome:"Cliente Nota QA",cpfCnpj:"52998224725"}});
+      const servico=await db.servico.create({data:{empresaId:empresa.id,nome:"Drenagem Nota QA",preco:"120.00",duracaoMin:60,codigoListaServico:"06.02.01",codigoNbs:"1.2602.30.00",aliquotaIss:"6"}});
+      const venda=await post("/vendas",{clienteId:clienteCpf.id,itens:[{produtoId:p.id,quantidade:"2",precoUnitario:"50.00",desconto:"10.00"}],servicos:[{servicoId:servico.id,quantidade:2,precoUnitario:"120.00",desconto:"20.00"}],recebimento:{contaId:contaNota.id,forma:"PIX",valor:"310.00"},...chave()});
+      assert.equal(venda.total,"310.00");
+      const nfce=await post("/fiscal/emitidas",{modelo:"NFCE",vendaId:venda.id,...chave()});
+      const notaP=await db.notaEmitida.findUnique({where:{id:nfce.id}});const pl=notaP.payload;
+      assert.equal(pl.itens.length,1);assert.equal(pl.totais.produtos,"100.00");assert.equal(pl.totais.desconto,"10.00");assert.equal(pl.totais.total,"90.00");
+      assert.deepEqual(pl.pagamentos,[{tPag:"17",valor:"90.00"}]);
+      const valores=[];
+      for(const sv of venda.servicos){const n=await post("/fiscal/emitidas",{modelo:"NFSE",voucherId:sv.id,...chave()});const pn=(await db.notaEmitida.findUnique({where:{id:n.id}})).payload;assert.equal(pn.valores.valorServico,sv.valor);assert.equal(pn.servico.codigoTributacaoNacional,"060201");valores.push(sv.valor);}
+      assert.deepEqual(valores,["110.00","110.00"]);
+      assert.equal(await db.notaEmitida.count({where:{empresaId:empresa.id,OR:[{vendaId:venda.id},{voucherId:{in:venda.servicos.map(s=>s.id)}}]}}),3);
+      const so=await post("/vendas",{clienteId:clienteCpf.id,servicos:[{servicoId:servico.id,quantidade:1,precoUnitario:"120.00",desconto:"0"}],recebimento:{contaId:contaNota.id,forma:"PIX",valor:"120.00"},...chave()});
+      await post("/fiscal/emitidas",{modelo:"NFCE",vendaId:so.id,...chave()},400);
+    });
     let vendaCompleta;
     await t.test("Venda parcial, FEFO sem vencidos, recebimentos concorrentes, caixa e cancelamento",async()=>{
       const p=await produto("PRODUTO-FEFO",{precoVenda:"19.90"});

@@ -130,7 +130,7 @@ export class VendasService {
       if (venda.status === "CANCELADA" || !venda.titulo) throw new ConflictException("Venda já cancelada ou sem conta a receber.");
       if (await tx.notaEmitida.count({ where: { empresaId: user.empresaId, vendaId: id, status: { in: ["PENDENTE", "PROCESSANDO", "AUTORIZADA"] } } })) throw new ConflictException("Conclua o cancelamento da nota fiscal na área Fiscal antes de cancelar esta venda.");
       const servicosVenda = await tx.voucher.findMany({ where: { empresaId: user.empresaId, vendaId: id, status: { not: "CANCELADO" } } });
-      if (servicosVenda.some(v => v.status === "USADO")) throw new ConflictException("Um serviço desta venda já foi atendido. Cancele só os serviços não atendidos em Serviços vendidos.");
+      if (servicosVenda.some(v => v.status === "USADO")) throw new ConflictException("Um serviço desta venda já foi atendido, por isso a venda não pode ser cancelada.");
       if (servicosVenda.length && await tx.notaEmitida.count({ where: { empresaId: user.empresaId, voucherId: { in: servicosVenda.map(v => v.id) }, status: { in: ["PENDENTE", "PROCESSANDO", "AUTORIZADA"] } } })) throw new ConflictException("Cancele antes, na área Fiscal, a nota de serviço desta venda.");
       await this.estoque.devolverVenda(tx, user, id, ("Cancelamento da venda " + venda.numero + ": " + motivo).slice(0, 500));
       if (servicosVenda.length) await tx.voucher.updateMany({ where: { empresaId: user.empresaId, id: { in: servicosVenda.map(v => v.id) } }, data: { status: "CANCELADO", canceladoEm: new Date(), motivo: ("Venda " + venda.numero + " cancelada: " + motivo).slice(0, 500) } });

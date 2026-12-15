@@ -553,7 +553,7 @@ export function FiscalPanel({
                 <option value="NFSE">NFS-e de serviço</option>
               </select>
               <label htmlFor="operacao-nota">
-                {modelo === "NFSE" ? "Voucher de serviço" : "Venda"}
+                {modelo === "NFSE" ? "Serviço vendido" : "Venda"}
               </label>
               <select
                 id="operacao-nota"

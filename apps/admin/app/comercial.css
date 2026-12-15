@@ -4,3 +4,11 @@
 .commercial-table td.commercial-description{white-space:normal;min-width:220px;max-width:320px;overflow-wrap:anywhere}.commercial-description .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;max-width:320px}.commercial-options small,.commercial-cart small,.commercial-total>*{overflow-wrap:anywhere}
 
 .commercial-tabs a.button-link{flex:1 1 130px;justify-content:center;text-align:center}.commercial-tabs a.button-link.secondary{background:#fffaf8;color:var(--brand-pink-text,#8c3e5c);border-color:#e7d3ae;font-weight:400}.commercial-tabs a.button-link.secondary:hover{background:#fdeef3;color:#a52653}
+.conferencia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:20px 0 40px;align-items:start}
+@media(max-width:1000px){.conferencia-grid{grid-template-columns:1fr}}
+.conferencia-card{min-width:0}.conferencia-card .catalog-form{border:0;padding:0;margin:0;box-shadow:none;background:transparent;max-width:none;width:100%}
+.conferencia-card h2{margin-top:0;font-size:20px}.conferencia-card h3{margin:22px 0 6px;font-size:15px;color:#8c3e5c}
+.conferencia-card>.form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;margin:0;border-top:1px solid var(--line,#eadde1);font-size:13px}
+.conferencia-card>.form-actions button{min-height:34px;padding:4px 12px;font-size:12px;flex:none}
+.conferencia-card .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.conferencia-card .form-grid .span-full{grid-column:1/-1}
+@media(max-width:600px){.conferencia-card .form-grid{grid-template-columns:1fr}}

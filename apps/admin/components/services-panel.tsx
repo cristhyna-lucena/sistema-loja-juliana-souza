@@ -42,7 +42,8 @@ type Voucher = {
   status: string;
   expirado: boolean;
   validoAte: string;
-  tituloId: string;
+  tituloId?: string;
+  vendaId?: string | null;
 };
 
 export function ServicesList() {
@@ -118,7 +119,7 @@ export function ServicesList() {
         >
           Próxima
         </button>
-        <Link href="/vouchers">Vender e acompanhar serviços</Link>
+        <Link href="/vouchers">Atendimentos</Link>
       </div>
     </>
   );
@@ -434,10 +435,6 @@ export function ServiceForm({ id }: { id?: string }) {
 export function VouchersPanel() {
   const [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
-    [servicoId, setServicoId] = useState(""),
-    [clienteId, setClienteId] = useState(""),
-    [vencimento, setVencimento] = useState(diaLocal()),
-    [emitirNota, setEmitirNota] = useState(false),
     [notaVoucher, setNotaVoucher] = useState<{ id: string; auto: boolean } | null>(null);
   const [motivo, setMotivo] = useState(""),
     [selected, setSelected] = useState<{
@@ -447,23 +444,7 @@ export function VouchersPanel() {
   const data = useComercialData<{ itens: Voucher[]; pages: number }>(
     "vouchers?q=" + encodeURIComponent(query) + "&page=" + page,
   );
-  const servicos = useComercialData<{ itens: Servico[] }>(
-      "servicos?pageSize=100",
-    ),
-    clientes = useComercialData<{ itens: { id: string; nome: string }[] }>(
-      "clientes?status=ativos&pageSize=100",
-    );
   const action = useComercialAction();
-  async function vender(event: FormEvent) {
-    event.preventDefault();
-    const voucher = await action.run<{ id: string }>("vouchers", { servicoId, clienteId, vencimento });
-    if (voucher) {
-      if (emitirNota) setNotaVoucher({ id: voucher.id, auto: true });
-      data.reload();
-      setServicoId("");
-      setClienteId("");
-    }
-  }
   async function confirmar(event: FormEvent) {
     event.preventDefault();
     if (
@@ -479,73 +460,16 @@ export function VouchersPanel() {
   }
   return (
     <>
-      <h1>Serviços vendidos e atendimentos</h1>
-      <form className="catalog-form" onSubmit={vender}>
-        <h2>Vender serviço</h2>
-        <fieldset disabled={action.locked || !!selected}>
-          <div className="form-grid">
-            <div>
-              <label htmlFor="voucher-servico">Serviço</label>
-              <select
-                id="voucher-servico"
-                required
-                value={servicoId}
-                onChange={(event) => setServicoId(event.target.value)}
-              >
-                <option value="">Selecione</option>
-                {servicos.data?.itens
-                  .filter((item) => item.ativo)
-                  .map((item) => (
-                    <option value={item.id} key={item.id}>
-                      {item.nome} · {formatPrice(item.preco)}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="voucher-cliente">Cliente</label>
-              <select
-                id="voucher-cliente"
-                required
-                value={clienteId}
-                onChange={(event) => setClienteId(event.target.value)}
-              >
-                <option value="">Selecione</option>
-                {clientes.data?.itens.map((item) => (
-                  <option value={item.id} key={item.id}>
-                    {item.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="voucher-vencimento">
-                Vencimento da conta a receber
-              </label>
-              <input
-                id="voucher-vencimento"
-                type="date"
-                required
-                min={diaLocal()}
-                value={vencimento}
-                onChange={(event) => setVencimento(event.target.value)}
-              />
-            </div>
-          </div>
-          <label className="checkbox-label">
-            <input type="checkbox" checked={emitirNota} onChange={(event) => setEmitirNota(event.target.checked)} />
-            Emitir nota fiscal de serviço (NFS-e) ao gerar
-          </label>
-          <button disabled={action.busy}>
-            Vender serviço
-          </button>
-        </fieldset>
-      </form>
+      <h1>Atendimentos</h1>
+      <p className="notice">
+        Cada sessão de serviço vendida aparece aqui. Quando a cliente vier, clique em Marcar como atendido.
+        Para vender um serviço (sozinho ou junto com produtos), use <Link href="/vendas/nova">Vendas → Nova venda</Link>.
+      </p>
       {notaVoucher && (
         <EmitirNotaRapida key={notaVoucher.id} modelo="NFSE" voucherId={notaVoucher.id} automatico={notaVoucher.auto} />
       )}
       <CommercialFeedback error={action.error} uncertain={action.uncertain} />
-      {[data.error, servicos.error, clientes.error]
+      {[data.error]
         .filter(Boolean)
         .map((error, index) => (
           <p role="alert" key={index}>
@@ -592,9 +516,13 @@ export function VouchersPanel() {
                       }[item.status]}
                 </td>
                 <td>
-                  <Link href={"/financeiro/titulos/" + item.tituloId}>
-                    Conta a receber
-                  </Link>
+                  {item.vendaId ? (
+                    <Link href={"/vendas/" + item.vendaId}>Ver venda</Link>
+                  ) : item.tituloId ? (
+                    <Link href={"/financeiro/titulos/" + item.tituloId}>
+                      Conta a receber
+                    </Link>
+                  ) : null}
                   <div className="form-actions">
                     {item.status === "ATIVO" && !item.expirado && (
                       <button

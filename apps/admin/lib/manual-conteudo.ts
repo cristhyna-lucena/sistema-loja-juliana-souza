@@ -18,7 +18,7 @@ export const MANUAL: SecaoManual[] = [
         "Início: resumo do catálogo e atalhos.",
         "Produtos e Categorias: o catálogo da loja.",
         "Financeiro, Fiscal e Relatórios: dinheiro, notas fiscais e números do negócio.",
-        "Operação: abre Vendas, Pedidos da loja, Compras, Serviços, Serviços vendidos, Clientes, Fornecedores e Estoque.",
+        "Operação: abre Vendas, Pedidos da loja, Compras, Serviços, Atendimentos, Clientes, Fornecedores e Estoque.",
         "Configurações: dados da empresa, notas fiscais, pagamentos, entrega e usuários (só administrador).",
         "Manual: esta página.",
       ] },
@@ -353,7 +353,7 @@ export const MANUAL: SecaoManual[] = [
         "Quer a nota? Marque Emitir nota fiscal ao confirmar: sai a NFC-e dos produtos e uma NFS-e para cada sessão de serviço.",
         "Marque Confirmei o recebimento do valor informado e clique em Confirmar venda.",
       ], dicas: [
-        "Venda com serviço exige a cliente cadastrada com CPF (a nota de serviço sai no nome dela). Cada sessão vira um serviço vendido, que aparece em Serviços vendidos para marcar como atendido.",
+        "Venda com serviço exige a cliente cadastrada com CPF (a nota de serviço sai no nome dela). Cada sessão vira um serviço vendido, que aparece em Atendimentos para marcar como atendido.",
         "Para cancelar uma venda com serviço, cancele a venda inteira em Vendas. Se alguma sessão já foi atendida, a venda não pode mais ser cancelada.",
         "Venda com saldo a receber exige cliente identificada.",
         "Se o preço de um produto mudou enquanto a venda estava aberta, clique em Atualizar preços.",
@@ -442,19 +442,19 @@ export const MANUAL: SecaoManual[] = [
         "Deixe Ativo e clique em Salvar serviço.",
       ] },
       { titulo: "Vender um serviço", passos: [
-        "Menu Serviços vendidos (ou Serviços → Vender e acompanhar serviços).",
-        "Em Vender serviço, escolha o serviço, a Cliente e o Vencimento da conta a receber.",
-        "Clique em Vender serviço. A venda recebe um Código e a cobrança vai para o Financeiro, onde você registra o pagamento.",
+        "Vendas → Nova venda (a mesma tela dos produtos).",
+        "Busque o serviço, clique em Adicionar e informe quantas Sessões e o desconto, se houver.",
+        "Escolha a cliente (com CPF), o pagamento e clique em Confirmar venda. Cada sessão aparece em Atendimentos.",
       ] },
       { titulo: "Registrar o atendimento", passos: [
-        "Em Serviços vendidos, busque pelo código ou serviço.",
+        "Menu Atendimentos: busque pelo código ou serviço.",
         "Clique em Registrar atendimento e depois em Confirmar atendimento e consumir insumos. O serviço fica Atendido e os insumos saem do estoque.",
-        "Para emitir a nota do serviço, vá em Fiscal → Emitir nota fiscal → NFS-e de serviço.",
+        "Para emitir a nota do serviço, abra a venda (Ver venda) ou clique em Emitir NFS-e na linha do atendimento.",
       ] },
       { titulo: "Cancelar a venda de um serviço", passos: [
         "Clique em Cancelar venda do serviço, escreva o Motivo ou observação e confirme em Cancelar venda do serviço e estornar.",
         "A conta a receber é cancelada e os recebimentos são estornados.",
-      ], dicas: ["Serviço vendido e não usado dentro do prazo fica Expirado."] },
+      ], dicas: ["Serviço vendido e não usado dentro do prazo fica Expirado.", "Sessão vendida pela Nova venda: cancele pela venda (Ver venda → Cancelar venda)."] },
     ],
   },
   {
@@ -509,8 +509,8 @@ export const MANUAL: SecaoManual[] = [
       { titulo: "Jeito mais rápido: emitir a nota na própria venda", passos: [
         "Produto (e serviço junto): em Vendas → Nova venda, monte a venda e marque Emitir nota fiscal ao confirmar. Ao clicar em Confirmar venda, a NFC-e é emitida e aparece o link Abrir / imprimir DANFE.",
         "Esqueceu de marcar? Abra a venda (Vendas → a venda) e, na parte Nota fiscal, clique em Emitir nota fiscal (NFC-e).",
-        "Serviço: em Serviços vendidos, escolha a cliente (com CPF) e o serviço, marque Emitir nota fiscal de serviço (NFS-e) ao gerar e clique em Vender serviço.",
-        "Serviço já vendido? Na lista de Serviços vendidos clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",
+        "Serviço: venda em Vendas → Nova venda e marque Emitir nota fiscal ao confirmar. Sai uma NFS-e por sessão.",
+        "Serviço já vendido? Em Atendimentos clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",
         "A tela Fiscal continua servindo para consultar, baixar XML, cancelar e exportar as notas para a contadora.",
       ], dicas: ["Cada nota emitida é real e vai para a Receita. Marque a caixinha só quando a venda for de verdade.", "Se a nota for rejeitada, o motivo aparece na hora e também em Fiscal → Notas emitidas."] },
       { titulo: "Códigos da nota de serviço no cadastro do serviço", texto: "Preencha uma vez em Serviços → editar o serviço, e a NFS-e usa sozinha:", passos: [
@@ -525,7 +525,7 @@ export const MANUAL: SecaoManual[] = [
         "A emissão de NF-e (modelo 55) precisa estar liberada (credenciada) na SEFAZ-MT para o CNPJ. A NFC-e já está liberada.",
       ] },
       { titulo: "Emitir", passos: [
-        "Primeiro registre e confirme a venda (ou venda o serviço em Serviços vendidos).",
+        "Primeiro registre e confirme a venda (produtos e serviços, em Vendas → Nova venda).",
         "Menu Fiscal → parte Emitir nota fiscal.",
         "Modelo: escolha NFC-e, NF-e ou NFS-e.",
         "Venda (ou Serviço vendido): escolha na lista (aparecem as vendas confirmadas e os serviços vendidos ativos mais recentes, pelo número e nome da cliente).",

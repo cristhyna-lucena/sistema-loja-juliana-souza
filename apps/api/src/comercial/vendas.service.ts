@@ -53,7 +53,7 @@ export class VendasService {
         const total = new Dinheiro(i.quantidade).times(i.precoUnitario).toDecimalPlaces(2);
         if (total.greaterThan("9999999999.99")) throw new BadRequestException("O valor do item excede o limite permitido.");
         const descontoItem = new Dinheiro(i.desconto ?? "0");
-        if (descontoItem.greaterThanOrEqualTo(total)) throw new BadRequestException("O desconto de " + produto.nome + " deve ser menor que o total do item.");
+        if (descontoItem.greaterThan(total) || (!opcoes?.precosReservados && descontoItem.equals(total))) throw new BadRequestException("O desconto de " + produto.nome + " deve ser menor que o total do item.");
         return { empresaId: user.empresaId, produtoId: produto.id, nome: produto.nome, sku: produto.sku, unidade: produto.unidade, quantidade: i.quantidade, precoUnitario: i.precoUnitario, desconto: descontoItem, total };
       });
       // Serviços na mesma venda: cada sessão vira um serviço vendido ligado à venda (a conta a receber é a da venda).
@@ -66,7 +66,7 @@ export class VendasService {
         if (!servico || !servico.ativo) throw new BadRequestException("Serviço inválido ou inativo.");
         if (!servico.preco.equals(i.precoUnitario)) throw new ConflictException("O preço de " + servico.nome + " foi alterado. Atualize o serviço na venda.");
         const bruto = new Dinheiro(i.precoUnitario).times(i.quantidade).toDecimalPlaces(2), desconto = new Dinheiro(i.desconto ?? "0");
-        if (desconto.greaterThanOrEqualTo(bruto)) throw new BadRequestException("O desconto de " + servico.nome + " deve ser menor que o total do serviço.");
+        if (desconto.greaterThan(bruto) || (!opcoes?.precosReservados && desconto.equals(bruto))) throw new BadRequestException("O desconto de " + servico.nome + " deve ser menor que o total do serviço.");
         const sessoes = ratearValor(bruto.minus(desconto), Array.from({ length: i.quantidade }, () => new Dinheiro(1)));
         return { servico, bruto, desconto, sessoes };
       });

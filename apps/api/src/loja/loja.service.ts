@@ -32,12 +32,13 @@ import {
   type FormaPagamentoManual,
   type LojaProdutoDTO,
   type CheckoutServicoInput,
+  type CupomAplicadoDTO,
 } from "@sistema/shared";
 import { DatabaseService } from "../database.service";
 import { AuthService, type Identity, tokenHash } from "../auth/auth.service";
 import { PASSWORD_OPTIONS } from "../auth/config";
 import { EstoqueService } from "../gestao/estoque.service";
-import { ComercialService, Dinheiro } from "../comercial/comercial.service";
+import { ComercialService, Dinheiro, ratearValor } from "../comercial/comercial.service";
 import { VendasService } from "../comercial/vendas.service";
 import { FinanceiroService } from "../comercial/financeiro.service";
 import {
@@ -46,6 +47,7 @@ import {
 } from "../operacoes/servicos.service";
 import { FiscalService } from "../operacoes/fiscal.service";
 import { dataLoja, horaLoja } from "../gestao/data-loja";
+import { CuponsService } from "./cupons.service";
 
 // Pagamento combinado: a cliente tem 3 dias para pagar antes de o pedido expirar e o estoque voltar.
 const PRAZO_PAGAMENTO_MANUAL = 72 * 3600_000;
@@ -105,6 +107,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
     @Inject(ServicosService) private readonly servicos: ServicosService,
     @Inject(FinanceiroService) private readonly financeiro: FinanceiroService,
     @Inject(FiscalService) private readonly fiscal: FiscalService,
+    @Inject(CuponsService) private readonly cupons: CuponsService,
   ) {}
   async onModuleInit() {
     this.dummyHash = await argon2.hash(randomBytes(32), {
@@ -778,6 +781,27 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
     );
     return { subtotal: result.subtotal.toFixed(2), fretes: result.fretes };
   }
+  /** Mostra no carrinho o desconto e o brinde do cupom, antes de pagar. */
+  async aplicarCupom(
+    sessao: ClienteSession,
+    input: { codigo: string; itens: { produtoId: string; quantidade: number }[] },
+    ip = "local",
+  ): Promise<CupomAplicadoDTO> {
+    await this.auth.limitar("cupom:" + sessao.clienteId, ip);
+    return this.db.client.$transaction(async (tx) => {
+      const produtos = await tx.produto.findMany({
+        where: { empresaId: sessao.empresaId, id: { in: input.itens.map((item) => item.produtoId) }, ativo: true, complemento: { publicadoLoja: true } },
+        select: { id: true, precoVenda: true },
+      });
+      const subtotal = input.itens.reduce((soma, item) => {
+        const produto = produtos.find((p) => p.id === item.produtoId);
+        if (!produto) throw new BadRequestException("Um produto ficou indisponível. Atualize seu carrinho.");
+        return soma.plus(new Dinheiro(produto.precoVenda.toString()).times(item.quantidade));
+      }, new Dinheiro(0));
+      const r = await this.cupons.avaliarTx(tx, sessao.empresaId, sessao.clienteId, input.codigo, subtotal, input.itens);
+      return { codigo: r.cupom.codigo, descricao: r.cupom.descricao, desconto: r.desconto.toFixed(2), brinde: r.brinde };
+    });
+  }
   async checkout(
     sessao: ClienteSession,
     input: CheckoutLojaInput,
@@ -894,7 +918,11 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
               "Estoque insuficiente para " + item.nome + ".",
             );
         }
-        const total = cotacao.subtotal.plus(frete.valor);
+        const aplicado = input.cupom
+          ? await this.cupons.avaliarTx(tx, sessao.empresaId, sessao.clienteId, input.cupom, cotacao.subtotal, input.itens)
+          : null;
+        const desconto = aplicado?.desconto ?? new Dinheiro(0);
+        const total = cotacao.subtotal.minus(desconto).plus(frete.valor);
         if (total.greaterThan("9999999999.99"))
           throw new BadRequestException("O total excede o limite permitido.");
         const expiresAt = new Date(Date.now() + prazoPagamento(input.gateway));
@@ -915,11 +943,23 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
             formaPagamento: input.formaPagamento ?? null,
             cpfNaNota: input.cpfNaNota,
             notaPorEmail: input.notaPorEmail,
+            cupomId: aplicado?.cupom.id ?? null,
+            cupomCodigo: aplicado?.cupom.codigo ?? null,
+            desconto,
+            brinde: aplicado?.brinde ?? Prisma.DbNull,
             expiresAt,
           },
         });
+        // Brinde de produto também fica reservado (somado, se o mesmo produto já está no carrinho).
+        const reservar = input.itens.map((item) => ({ ...item }));
+        if (aplicado?.brinde?.tipo === "PRODUTO") {
+          const brindeId = aplicado.brinde.id;
+          const mesmo = reservar.find((item) => item.produtoId === brindeId);
+          if (mesmo) mesmo.quantidade += 1;
+          else reservar.push({ produtoId: brindeId, quantidade: 1 });
+        }
         await tx.reservaEstoque.createMany({
-          data: input.itens.map((item) => ({
+          data: reservar.map((item) => ({
             empresaId: sessao.empresaId,
             produtoId: item.produtoId,
             pedidoId: pedido.id,
@@ -938,6 +978,7 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
               clienteId: sessao.clienteId,
               total: total.toFixed(2),
               gateway: input.gateway,
+              cupom: aplicado?.cupom.codigo ?? null,
             },
           },
         });
@@ -1045,6 +1086,9 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
           : row.status,
       subtotal: row.subtotal.toFixed(2),
       frete: row.frete.toFixed(2),
+      desconto: row.desconto.toFixed(2),
+      cupom: row.cupomCodigo,
+      brinde: row.brinde as { tipo: string; id: string; nome: string } | null,
       total: row.total.toFixed(2),
       itens,
       endereco: row.endereco,
@@ -1423,20 +1467,30 @@ export class LojaService implements OnModuleInit, OnModuleDestroy {
             await tx.reservaEstoque.deleteMany({
               where: { empresaId: pedido.empresaId, pedidoId: atual.id },
             });
+            // Cupom: o desconto vai para cada produto; o brinde entra com desconto do valor todo.
+            const descontos = ratearValor(atual.desconto, itens.map((item) => new Dinheiro(item.total)));
+            const brinde = atual.brinde as { tipo: "PRODUTO" | "SERVICO"; id: string } | null;
+            const brindeProduto = brinde?.tipo === "PRODUTO" ? await tx.produto.findFirst({ where: { empresaId: pedido.empresaId, id: brinde.id } }) : null;
+            const brindeServico = brinde?.tipo === "SERVICO" ? await tx.servico.findFirst({ where: { empresaId: pedido.empresaId, id: brinde.id } }) : null;
             const input = vendaSchema.parse({
               chaveOperacao: randomUUID(),
               clienteId: atual.clienteId,
-              itens: itens.map((item) => ({
-                produtoId: item.produtoId,
-                quantidade: String(item.quantidade),
-                precoUnitario: item.precoUnitario,
-              })),
+              itens: [
+                ...itens.map((item, index) => ({
+                  produtoId: item.produtoId,
+                  quantidade: String(item.quantidade),
+                  precoUnitario: item.precoUnitario,
+                  desconto: descontos[index].toFixed(2),
+                })),
+                ...(brindeProduto ? [{ produtoId: brindeProduto.id, quantidade: "1", precoUnitario: brindeProduto.precoVenda.toFixed(2), desconto: brindeProduto.precoVenda.toFixed(2) }] : []),
+              ],
+              servicos: brindeServico ? [{ servicoId: brindeServico.id, quantidade: 1, precoUnitario: brindeServico.preco.toFixed(2), desconto: brindeServico.preco.toFixed(2) }] : [],
               recebimento: {
                 contaId: config.contaOnlineId,
                 forma: pagamento.forma,
                 valor: atual.total.toFixed(2),
               },
-              observacao: "Pedido online " + atual.numero,
+              observacao: "Pedido online " + atual.numero + (atual.cupomCodigo ? " · cupom " + atual.cupomCodigo : ""),
             });
             vendaId = await this.vendas.criarTx(tx, user, input, {
               frete: atual.frete.toFixed(2),

@@ -26,6 +26,7 @@ import {
   lojaLoginSchema,
   lojaCatalogoSchema,
   checkoutSchema,
+  aplicarCupomSchema,
   freteConsultaSchema,
   gestaoId,
   checkoutServicoSchema,
@@ -136,6 +137,13 @@ export class LojaController {
     const result = await this.service.encerrar(await this.service.sessao(req));
     res.clearCookie(clienteCookie(), cookieOptions());
     return result;
+  }
+  @Post("cupom") async cupom(@Req() req: Request, @Body() body: unknown) {
+    return this.service.aplicarCupom(
+      await this.service.sessao(req),
+      validar(aplicarCupomSchema, body),
+      req.ip ?? "local",
+    );
   }
   @Post("checkout") async checkout(@Req() req: Request, @Body() body: unknown) {
     return this.service.checkout(

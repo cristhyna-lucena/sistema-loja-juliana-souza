@@ -2,6 +2,7 @@ import { z } from "zod";
 import { clienteSchema, gestaoId } from "./gestao";
 import { enderecoSchema, FORMAS_PAGAMENTO_MANUAL } from "./administracao";
 import { operacaoId } from "./operacoes";
+import { codigoCupomSchema } from "./cupons";
 export const lojaLoginSchema = z.strictObject({
   email: z
     .email()
@@ -57,6 +58,7 @@ export const checkoutSchema = z.strictObject({
     .regex(/^(GRATIS|RETIRADA|COMBINAR|\d{5}|FRENET:[A-Za-z0-9._-]{1,40})$/),
   cpfNaNota: z.boolean(),
   notaPorEmail: z.boolean(),
+  cupom: codigoCupomSchema.optional(),
 }).refine(exigeFormaNoManual, {
   message: "Escolha a forma de pagamento.",
   path: ["formaPagamento"],
@@ -90,3 +92,4 @@ export const checkoutServicoSchema = z.strictObject({
   path: ["formaPagamento"],
 });
 export type CheckoutServicoInput = z.infer<typeof checkoutServicoSchema>;
+export const aplicarCupomSchema = z.strictObject({ codigo: codigoCupomSchema, itens: carrinhoSchema });

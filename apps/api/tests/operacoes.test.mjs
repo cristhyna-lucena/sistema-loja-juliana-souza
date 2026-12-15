@@ -9,7 +9,7 @@ import { startIntegrationWorker } from "@sistema/integracoes";
 import {
   compraSchema,
   servicoSchema,
-  checkoutSchema,
+  checkoutSchema, cupomSchema,
   checkoutServicoSchema,
   vendaSchema,
 } from "@sistema/shared";
@@ -22,6 +22,7 @@ import { ServicosService } from "../dist/operacoes/servicos.service.js";
 import { FinanceiroExtraService } from "../dist/operacoes/financeiro-extra.service.js";
 import { AdministracaoService } from "../dist/operacoes/administracao.service.js";
 import { LojaService } from "../dist/loja/loja.service.js";
+import { CuponsService } from "../dist/loja/cupons.service.js";
 import { dataLoja } from "../dist/gestao/data-loja.js";
 import { FiscalService } from "../dist/operacoes/fiscal.service.js";
 import { PedidosService } from "../dist/operacoes/pedidos.service.js";
@@ -102,6 +103,7 @@ test(
       const administracao = new AdministracaoService(database, comercial),
         vendas = new VendasService(database, comercial, estoque, financeiro);
       const fiscal = new FiscalService(database, comercial);
+      const cupons = new CuponsService(database, comercial, estoque);
       const loja = new LojaService(
         database,
         { limitar: async () => {} },
@@ -111,6 +113,7 @@ test(
         servicos,
         financeiro,
         fiscal,
+        cupons,
       );
       const pedidos = new PedidosService(database, comercial, vendas, servicos);
       const fornecedor = await db.fornecedor.create({
@@ -1271,6 +1274,57 @@ test(
                 retiradaAtiva: config.retiradaAtiva,
               },
             });
+          }
+        },
+      );
+      await t.test(
+        "Cupom do site: desconto, brinde de produto e de serviço, limites e validade",
+        async () => {
+          const novoProduto = async (sku, preco, saldo) => {
+            const p = await db.produto.create({ data: { empresaId: empresa.id, nome: sku, sku, unidade: "UN", precoVenda: preco, complemento: { create: { publicadoLoja: true, slug: sku.toLowerCase() } } } });
+            await db.movimentoEstoque.create({ data: { empresaId: empresa.id, produtoId: p.id, tipo: "ENTRADA", quantidade: saldo, motivo: "Saldo inicial QA", chaveOperacao: randomUUID() } });
+            return p;
+          };
+          const vendido = await novoProduto("CUPOM-VENDA", "50.00", "10"), mimo = await novoProduto("CUPOM-BRINDE", "15.00", "3");
+          const spa = await db.servico.create({ data: { empresaId: empresa.id, nome: "Spa QA", preco: "100.00", duracaoMin: 30 } });
+          const natal = await cupons.criar(user, cupomSchema.parse({ codigo: "natal10", tipoDesconto: "PERCENTUAL", valorDesconto: "10", brindeProdutoId: mimo.id, limiteUsos: 2 }));
+          assert.equal(natal.codigo, "NATAL10");
+          await assert.rejects(cupons.criar(user, cupomSchema.parse({ codigo: "NATAL10", tipoDesconto: "VALOR", valorDesconto: "5" })), /Já existe/);
+          await cupons.criar(user, cupomSchema.parse({ codigo: "SPA5", tipoDesconto: "VALOR", valorDesconto: "5", brindeServicoId: spa.id }));
+          const ontem = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+          await cupons.criar(user, cupomSchema.parse({ codigo: "VELHO", tipoDesconto: "VALOR", valorDesconto: "5", validoAte: ontem }));
+          await cupons.criar(user, cupomSchema.parse({ codigo: "MINIMO", tipoDesconto: "VALOR", valorDesconto: "5", pedidoMinimo: "500" }));
+          const config = await db.configuracaoEmpresa.findUniqueOrThrow({ where: { empresaId: empresa.id } });
+          await db.configuracaoEmpresa.update({ where: { empresaId: empresa.id }, data: { pagamentoManualAtivo: true, pagamentoManualFormas: ["PIX"], retiradaAtiva: true } });
+          try {
+            const itens = [{ produtoId: vendido.id, quantidade: 2 }];
+            const previa = await loja.aplicarCupom(sessao, { codigo: "NATAL10", itens });
+            assert.deepEqual([previa.desconto, previa.brinde?.nome], ["10.00", "CUPOM-BRINDE"]);
+            await assert.rejects(loja.aplicarCupom(sessao, { codigo: "NAOEXISTE", itens }), /inválido/);
+            await assert.rejects(loja.aplicarCupom(sessao, { codigo: "VELHO", itens }), /venceu/);
+            await assert.rejects(loja.aplicarCupom(sessao, { codigo: "MINIMO", itens }), /a partir de R\$ 500,00/);
+            const base = { itens, endereco: { cep: "78000000", logradouro: "Rua QA", numero: "1", bairro: "Centro", cidade: "Cuiabá", uf: "MT", codigoIbge: "5103403" }, gateway: "MANUAL", formaPagamento: "PIX", servicoFrete: "RETIRADA", cpfNaNota: false, notaPorEmail: false };
+            const criado = await loja.checkout(sessao, checkoutSchema.parse({ ...chave(), ...base, cupom: "natal10" }));
+            const visto = await loja.pedido(sessao, criado.id);
+            assert.deepEqual([visto.total, visto.desconto, visto.cupom, visto.brinde?.nome], ["90.00", "10.00", "NATAL10", "CUPOM-BRINDE"]);
+            assert.equal((await db.reservaEstoque.findFirstOrThrow({ where: { pedidoId: criado.id, produtoId: mimo.id } })).quantidade.toFixed(0), "1");
+            await assert.rejects(loja.checkout(sessao, checkoutSchema.parse({ ...chave(), ...base, cupom: "NATAL10" })), /já usou/);
+            await loja.confirmarPagamentoManual(user, criado.id);
+            const pago = await db.pedidoOnline.findUniqueOrThrow({ where: { id: criado.id } });
+            const venda = await db.venda.findUniqueOrThrow({ where: { id: pago.vendaId }, include: { itens: { orderBy: { nome: "asc" } } } });
+            assert.deepEqual([venda.total.toFixed(2), venda.desconto.toFixed(2)], ["90.00", "25.00"]);
+            assert.deepEqual(venda.itens.map((i) => [i.nome, i.desconto.toFixed(2)]), [["CUPOM-BRINDE", "15.00"], ["CUPOM-VENDA", "10.00"]]);
+            const saldoBrinde = await db.movimentoEstoque.aggregate({ where: { produtoId: mimo.id }, _sum: { quantidade: true } });
+            assert.equal(saldoBrinde._sum.quantidade.toFixed(0), "2");
+            const comSpa = await loja.checkout(sessao, checkoutSchema.parse({ ...chave(), ...base, cupom: "SPA5" }));
+            assert.equal((await loja.pedido(sessao, comSpa.id)).total, "95.00");
+            await loja.confirmarPagamentoManual(user, comSpa.id);
+            const vendaSpa = (await db.pedidoOnline.findUniqueOrThrow({ where: { id: comSpa.id } })).vendaId;
+            const sessaoSpa = await db.voucher.findFirstOrThrow({ where: { vendaId: vendaSpa } });
+            assert.deepEqual([sessaoSpa.servicoNome, sessaoSpa.valor.toFixed(2)], ["Spa QA", "0.00"]);
+            assert.equal((await cupons.listar(empresa.id)).find((c) => c.codigo === "NATAL10").usos, 1);
+          } finally {
+            await db.configuracaoEmpresa.update({ where: { empresaId: empresa.id }, data: { pagamentoManualAtivo: config.pagamentoManualAtivo, pagamentoManualFormas: config.pagamentoManualFormas, retiradaAtiva: config.retiradaAtiva } });
           }
         },
       );

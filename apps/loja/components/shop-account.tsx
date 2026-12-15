@@ -316,6 +316,9 @@ type Pedido = {
   total: string;
   subtotal: string;
   frete: string;
+  desconto?: string;
+  cupom?: string | null;
+  brinde?: { nome: string } | null;
   checkoutUrl: string | null;
   gateway: string;
   formaPagamento: FormaPagamentoManual | null;
@@ -363,6 +366,10 @@ export function ShopOrder({ id }: { id: string }) {
               </p>
             ))}
             <p>Produtos {formatPrice(pedido.subtotal)}</p>
+            {pedido.cupom && pedido.desconto && pedido.desconto !== "0.00" && (
+              <p>Cupom {pedido.cupom} · − {formatPrice(pedido.desconto)}</p>
+            )}
+            {pedido.brinde && <p>Brinde: {pedido.brinde.nome}</p>}
             <p>Frete {formatPrice(pedido.frete)}</p>
             <strong className="shop-price">
               Total {formatPrice(pedido.total)}

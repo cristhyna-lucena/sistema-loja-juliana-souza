@@ -42,6 +42,9 @@ export class PedidosService {
       total: pedido.total.toFixed(2),
       subtotal: pedido.subtotal.toFixed(2),
       frete: pedido.frete.toFixed(2),
+      desconto: pedido.desconto.toFixed(2),
+      cupom: pedido.cupomCodigo,
+      brinde: pedido.brinde as { tipo: string; id: string; nome: string } | null,
       cliente,
       notas,
     };

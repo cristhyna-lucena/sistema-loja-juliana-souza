@@ -6,6 +6,7 @@ import {
   formatPrice,
   checkoutSchema,
   type CheckoutLojaInput,
+  type CupomAplicadoDTO,
   type FormaPagamentoManual,
   type LojaProdutoDTO,
 } from "@sistema/shared";
@@ -59,6 +60,28 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
     [notaPorEmail, setNotaPorEmail] = useState(true),
     [busy, setBusy] = useState(false),
     [pending, setPending] = useState<CheckoutLojaInput | null>(null);
+  const [cupomTexto, setCupomTexto] = useState(""),
+    [cupom, setCupom] = useState<CupomAplicadoDTO | null>(null),
+    [cupomErro, setCupomErro] = useState(""),
+    [cupomBusy, setCupomBusy] = useState(false);
+  const carrinhoChave = JSON.stringify(cart.itens);
+  // Carrinho mudou: o desconto precisa ser calculado de novo.
+  useEffect(() => { setCupom(null); }, [carrinhoChave]);
+  async function aplicarCupom() {
+    const codigo = cupomTexto.trim().toUpperCase();
+    if (!codigo) return;
+    setCupomBusy(true);
+    setCupomErro("");
+    try {
+      setCupom(await shopRequest<CupomAplicadoDTO>("cupom", { codigo, itens: cart.itens.map(({ produtoId, quantidade }) => ({ produtoId, quantidade })) }));
+    } catch (error) {
+      setCupom(null);
+      if (error instanceof ShopError && error.status === 401) router.push("/entrar?retorno=checkout");
+      else setCupomErro(error instanceof Error ? error.message : "Não foi possível aplicar o cupom.");
+    } finally {
+      setCupomBusy(false);
+    }
+  }
   const running = useRef(false),
     [quoteBusy, setQuoteBusy] = useState(false);
   const cartSignature = JSON.stringify(cart.itens);
@@ -192,6 +215,7 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
       servicoFrete,
       cpfNaNota,
       notaPorEmail,
+      ...(cupom ? { cupom: cupom.codigo } : {}),
     };
     try {
       sessionStorage.setItem(pendingKey, JSON.stringify(input));
@@ -467,9 +491,29 @@ export function ShopCheckout({ checkout = false }: { checkout?: boolean }) {
                 </>
               )}
             </fieldset>
+            <div className="shop-cupom">
+              <label htmlFor="cupom">Cupom de desconto</label>
+              <div className="shop-inline">
+                <input id="cupom" value={cupomTexto} maxLength={30} placeholder="Digite o código" disabled={busy || cupomBusy}
+                  onChange={(event) => { setCupomTexto(event.target.value.toUpperCase()); setCupomErro(""); }} />
+                {cupom ? (
+                  <button type="button" className="shop-secondary" onClick={() => { setCupom(null); setCupomTexto(""); }}>Remover</button>
+                ) : (
+                  <button type="button" className="shop-secondary" disabled={!cupomTexto.trim() || cupomBusy} onClick={aplicarCupom}>{cupomBusy ? "Aplicando…" : "Aplicar"}</button>
+                )}
+              </div>
+              {cupomErro && <p role="alert">{cupomErro}</p>}
+              {cupom && (
+                <p role="status">
+                  Cupom {cupom.codigo} aplicado{cupom.descricao ? " (" + cupom.descricao + ")" : ""}
+                  {cupom.desconto !== "0.00" ? ": − " + formatPrice(cupom.desconto) + " nos produtos" : ""}
+                  {cupom.brinde ? (cupom.desconto !== "0.00" ? " + " : ": ") + "brinde " + cupom.brinde.nome : ""}
+                </p>
+              )}
+            </div>
             {entrega && (
               <p className="shop-price">
-                Total {formatCentavos(totalCentavos + centavos(entrega.valor))}
+                Total {formatCentavos(totalCentavos - (cupom ? centavos(cupom.desconto) : 0n) + centavos(entrega.valor))}
               </p>
             )}
             {pending && (

@@ -30,6 +30,8 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path: string
     [new RegExp("^administracao/produtos/"+trecho+"$"), ["GET", "POST"]],
     [/^financeiro\/(categorias|fechamentos)$/, ["GET", "POST"]],
     [/^financeiro\/transferencias$/, ["GET", "POST"]],
+    [/^financeiro\/ajustes-saldo$/, ["GET", "POST"]],
+    [new RegExp("^financeiro/ajustes-saldo/"+trecho+"/estornar$"), ["POST"]],
     [/^financeiro\/parcelamentos$/, ["POST"]],
     [new RegExp("^financeiro/transferencias/"+trecho+"/estornar$"), ["POST"]],
     [new RegExp("^financeiro/lancamentos/"+trecho+"/conciliar$"), ["POST"]],

@@ -9,7 +9,7 @@ const imagemId = z
   .regex(/^[a-z0-9]{20,40}$/)
   .nullable()
   .default(null);
-// Vídeo: só endereços https do YouTube ou do Instagram.
+// Vídeo: só endereços https do YouTube, do Instagram ou do TikTok (tocam no próprio site).
 const linkVideo = z
   .string()
   .trim()
@@ -17,8 +17,8 @@ const linkVideo = z
   .refine(
     (value) =>
       !value ||
-      /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com)\//.test(value),
-    "Use um link https do YouTube ou do Instagram.",
+      /^https:\/\/(www\.)?(youtube\.com|youtu\.be|instagram\.com|tiktok\.com)\//.test(value),
+    "Use um link https do YouTube, do Instagram ou do TikTok.",
   )
   .default("");
 

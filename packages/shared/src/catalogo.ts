@@ -4,6 +4,7 @@ const id = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/, "Identificador inválido.")
 export const precoSchema = z.string().trim().regex(/^\d{1,10}([.,]\d{1,2})?$/, "Informe um preço não negativo, com até duas casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(2, "0"); });
 export const custoSchema = z.string().trim().regex(/^\d{1,8}([.,]\d{1,4})?$/, "Informe um custo não negativo, com até quatro casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(4, "0"); });
 export const estoqueMinimoSchema = z.string().trim().regex(/^\d{1,9}([.,]\d{1,3})?$/, "Informe uma quantidade não negativa, com até três casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(3, "0"); });
+export const percentualSchema = z.string().trim().regex(/^\d{1,2}([.,]\d{1,2})?$/, "Informe um percentual de 0 a 99,99, com até duas casas decimais.").transform(value => { const [inteiro, decimal = ""] = value.replace(",", ".").split("."); return BigInt(inteiro).toString() + "." + decimal.padEnd(2, "0"); });
 const produtoCampos = z.strictObject({
   nome, descricao: z.string().trim().max(5000, "Use até 5000 caracteres.").nullable().transform(value => value || null),
   sku: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9._\/-]{0,63}$/, "Use até 64 letras sem acentos, números, ponto, barra, hífen ou sublinhado."),
@@ -11,8 +12,10 @@ const produtoCampos = z.strictObject({
   unidade: z.enum(["UN", "ML", "G", "L", "KG"]),
   precoVenda: precoSchema, categoriaId: id.nullable(), ativo: z.boolean(),
   custoCompra: custoSchema.nullable(), estoqueMinimo: estoqueMinimoSchema,
+  custoFrete: custoSchema.nullable(), custoEmbalagem: custoSchema.nullable(),
+  impostoPercentual: percentualSchema.nullable(), margemLucroPercentual: percentualSchema.nullable(),
 });
-export const produtoSchema = produtoCampos.extend({ custoCompra: custoSchema.nullable().default(null), estoqueMinimo: estoqueMinimoSchema.default("0.000") });
+export const produtoSchema = produtoCampos.extend({ custoCompra: custoSchema.nullable().default(null), estoqueMinimo: estoqueMinimoSchema.default("0.000"), custoFrete: custoSchema.nullable().default(null), custoEmbalagem: custoSchema.nullable().default(null), impostoPercentual: percentualSchema.nullable().default(null), margemLucroPercentual: percentualSchema.nullable().default(null) });
 export const categoriaSchema = z.strictObject({ nome, ativa: z.boolean() });
 const versao = z.number().int().positive();
 export const produtoEdicaoSchema = produtoCampos.partial().extend({ versao }).refine(value => Object.keys(value).length > 1, "Informe uma alteração.");
@@ -32,3 +35,19 @@ export type CategoriaDTO = { id: string; nome: string; ativa: boolean; versao: n
 export type ProdutoDTO = Omit<ProdutoInput, "categoriaId"> & { id: string; categoriaId: string | null; categoria: CategoriaDTO | null; custoMedio: string | null; imagemPrincipal?: {id:string;alt:string}; versao: number };
 export type Pagina<T> = { itens: T[]; total: number; page: number; pageSize: number; pages: number };
 export function formatPrice(value: string) { const [whole, cents = "00"] = value.split("."); return "R$\u00a0" + whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + cents.padEnd(2, "0"); }
+
+/** Formação de preço: custos em R$ e percentuais sobre o preço de venda (texto com vírgula ou ponto; vazio = 0). */
+export type PrecificacaoEntrada = { custoCompra?: string | null; custoFrete?: string | null; custoEmbalagem?: string | null; impostoPercentual?: string | null; margemLucroPercentual?: string | null; precoVenda?: string | null };
+export type PrecificacaoResultado = { custoTotal: number; precoSugerido: number | null; lucroNoPreco: number | null; margemNoPreco: number | null };
+const numero = (valor?: string | null) => { const n = Number(String(valor ?? "").trim().replace(",", ".")); return Number.isFinite(n) && n > 0 ? n : 0; };
+const centavos = (valor: number) => Math.round(valor * 100) / 100;
+export function calcularPrecificacao(entrada: PrecificacaoEntrada): PrecificacaoResultado {
+  const custoTotal = numero(entrada.custoCompra) + numero(entrada.custoFrete) + numero(entrada.custoEmbalagem);
+  const imposto = numero(entrada.impostoPercentual) / 100;
+  const divisor = 1 - imposto - numero(entrada.margemLucroPercentual) / 100;
+  const precoSugerido = custoTotal > 0 && divisor > 0 ? Math.ceil(custoTotal / divisor * 100 - 1e-6) / 100 : null;
+  const preco = numero(entrada.precoVenda);
+  const lucroNoPreco = preco > 0 && custoTotal > 0 ? centavos(preco - preco * imposto - custoTotal) : null;
+  const margemNoPreco = lucroNoPreco === null ? null : centavos(lucroNoPreco / preco * 100);
+  return { custoTotal: centavos(custoTotal), precoSugerido, lucroNoPreco, margemNoPreco };
+}

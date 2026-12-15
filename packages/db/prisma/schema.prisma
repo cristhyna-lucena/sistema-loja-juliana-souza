@@ -125,6 +125,10 @@ model Produto {
   unidade String
   precoVenda Decimal @db.Decimal(12,2)
   custoCompra Decimal? @db.Decimal(12,4)
+  custoFrete Decimal? @db.Decimal(12,4)
+  custoEmbalagem Decimal? @db.Decimal(12,4)
+  impostoPercentual Decimal? @db.Decimal(5,2)
+  margemLucroPercentual Decimal? @db.Decimal(5,2)
   estoqueMinimo Decimal @default(0) @db.Decimal(12,3)
   custoMedio Decimal? @default(0) @db.Decimal(12,4)
   valorEstoque Decimal? @default(0) @db.Decimal(28,7)

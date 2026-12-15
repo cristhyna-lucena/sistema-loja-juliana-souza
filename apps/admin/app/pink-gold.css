@@ -186,3 +186,8 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .site-imagem img { width: 150px; height: 150px; object-fit: contain; background: #fff; border: 1px solid #ead7d1; border-radius: 12px; }
 .site-salvar { position: sticky; bottom: 0; background: linear-gradient(transparent, #fff8f6 30%); padding: .8rem 0; z-index: 2; }
 @media (max-width: 640px) { .site-imagem { grid-template-columns: 1fr; } }
+.produto-form .form-grid>.span-full.precificacao:has(>h3){grid-column:1/-1;order:0;border-top:1px solid #ead5dd;padding-top:18px;margin-top:8px}
+.precificacao h3{font-size:15px;color:#843e58;margin:0 0 4px}
+.precificacao-resumo{align-self:end;padding:12px 14px;border:1px solid #ead5dd;border-radius:10px;background:#fff8f9;font-size:12px;line-height:1.8}
+.precificacao-resumo p{margin:0}.precificacao-resumo button{margin-top:8px;width:100%}
+.precificacao-resumo strong.danger{color:#a44842}

@@ -45,6 +45,7 @@ model Empresa {
   notasRecebidas NotaRecebida[]
   notasEmitidas NotaEmitida[]
   pedidosOnline PedidoOnline[]
+  cupons Cupom[]
   interessesNovidade InteresseNovidade[]
   conteudoSite ConteudoSite?
   imagensSite ImagemSite[]
@@ -726,12 +727,41 @@ model PedidoOnline {
   eventos Json?
   cpfNaNota Boolean @default(false)
   notaPorEmail Boolean @default(true)
+  /// Cupom usado na compra (código guardado como foi aplicado), desconto dos produtos e brinde.
+  cupomId String?
+  cupomCodigo String?
+  desconto Decimal @default(0) @db.Decimal(12,2)
+  brinde Json?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  cupom Cupom? @relation(fields: [empresaId, cupomId], references: [empresaId, id], onDelete: Restrict)
   reservas ReservaEstoque[]
   @@unique([empresaId, chaveOperacao])
   @@unique([empresaId, id])
   @@index([empresaId, clienteId])
+}
+/// Cupom do site: desconto (% ou R$) e/ou brinde (um produto ou uma sessão de serviço).
+model Cupom {
+  id String @id @default(cuid())
+  empresaId String
+  codigo String
+  descricao String?
+  tipoDesconto String?
+  valorDesconto Decimal? @db.Decimal(12,2)
+  brindeProdutoId String?
+  brindeServicoId String?
+  pedidoMinimo Decimal @default(0) @db.Decimal(12,2)
+  validoDe DateTime? @db.Date
+  validoAte DateTime? @db.Date
+  limiteUsos Int?
+  usosPorCliente Int @default(1)
+  ativo Boolean @default(true)
+  versao Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  pedidos PedidoOnline[]
+  @@unique([empresaId, codigo])
+  @@unique([empresaId, id])
 }
 model ReservaEstoque {
   id String @id @default(cuid())

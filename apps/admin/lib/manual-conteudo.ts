@@ -482,7 +482,7 @@ export const MANUAL: SecaoManual[] = [
         "Para cancelar uma conta, estorne antes as baixas e clique em Cancelar conta.",
       ] },
       { titulo: "Conferência financeira", texto: "Financeiro → Conferência financeira reúne as rotinas de controle:", passos: [
-        "Ajustar saldo da conta: em Financeiro clique em Ajustar saldo da conta. Escolha a conta (ex.: NUBANK), Colocar saldo (+) ou Retirar saldo (−), o valor, a data e a justificativa (ex.: saldo que já estava no banco). O ajuste já fica baixado e não conta como receita nem despesa nos relatórios.",
+        "Ajustar saldo da conta: em Financeiro clique no botão Ajustar saldo (na linha de botões, ao lado de Contas financeiras). Escolha a conta (ex.: NUBANK), Colocar saldo (+) ou Retirar saldo (−), o valor, a data e a justificativa (ex.: saldo que já estava no banco). O ajuste já fica baixado e não conta como receita nem despesa nos relatórios.",
         "Errou um ajuste? Em Ajustes de saldo registrados clique em Estornar ajuste e informe o motivo: o saldo volta ao que era.",
         "Transferir entre contas: ex.: depositar o dinheiro do caixa no banco. Escolha origem, destino, valor, data e motivo e clique em Registrar transferência.",
         "Conferir e fechar caixa: no fim do dia, informe o Dinheiro contado (R$). O sistema mostra Esperado, Contado e Diferença.",

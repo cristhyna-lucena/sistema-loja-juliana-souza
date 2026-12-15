@@ -10,6 +10,7 @@ import {
   diaLocal,
 } from "../lib/comercial-client";
 import { CommercialFeedback } from "./comercial-common";
+import { NotaProdutoPicker } from "./nota-produto-picker";
 import { gestaoRequest } from "../lib/gestao-client";
 
 type Compra = {
@@ -152,13 +153,12 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
   const [observacao, setObservacao] = useState("");
   const [despesas, setDespesas] = useState("0"),
     [descontoCompra, setDescontoCompra] = useState("0");
-  const [opcoesNota, setOpcoesNota] = useState<ProdutoDTO[]>([]);
   useEffect(() => {
     if (!notaId) return;
     let active = true;
     async function carregarNota() {
       try {
-        const [nota, catalogo, fornecedoresNota] = await Promise.all([
+        const [nota, fornecedoresNota] = await Promise.all([
           gestaoRequest<{
             xml: string | null;
             dados: {
@@ -184,9 +184,6 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
               parcelas: { valor: string; vencimento: string }[];
             };
           }>("fiscal/recebidas/" + notaId),
-          catalogRequest<Pagina<ProdutoDTO>>(
-            "produtos?status=ativos&pageSize=100",
-          ),
           gestaoRequest<{ itens: { id: string; cpfCnpj: string }[] }>(
             "fornecedores?status=ativos&pageSize=100",
           ),
@@ -215,7 +212,6 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
         setNumero(nota.dados.numero);
         setChaveNota(nota.dados.chave);
         setEmissao(nota.dados.emitidaEm);
-        setOpcoesNota(catalogo.itens);
         setItens(
           nota.dados.itens.flatMap((item) => {
             const vinculo = vinculos.find(
@@ -424,24 +420,14 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
               <h3>{item.nome}</h3>
               {notaId && (
                 <div>
-                  <label htmlFor={"vinculo-produto" + index}>
-                    Produto do estoque
-                  </label>
-                  <select
-                    id={"vinculo-produto" + index}
-                    required
-                    value={item.produtoId}
-                    onChange={(event) =>
-                      alterar(index, "produtoId", event.target.value)
+                  <NotaProdutoPicker
+                    index={index}
+                    item={item}
+                    produtoId={item.produtoId}
+                    onSelect={(produto) =>
+                      alterar(index, "produtoId", produto?.id ?? "")
                     }
-                  >
-                    <option value="">Selecione o produto correspondente</option>
-                    {opcoesNota.map((produto) => (
-                      <option key={produto.id} value={produto.id}>
-                        {produto.nome} · {produto.sku}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
               )}
               <div className="form-grid">

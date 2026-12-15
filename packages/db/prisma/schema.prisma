@@ -482,6 +482,7 @@ model Servico {
   duracaoMin Int
   codigoMunicipal String?
   codigoListaServico String?
+  codigoNbs String?
   aliquotaIss Decimal? @db.Decimal(7,4)
   publicadoLoja Boolean @default(false)
   validadeDias Int @default(365)

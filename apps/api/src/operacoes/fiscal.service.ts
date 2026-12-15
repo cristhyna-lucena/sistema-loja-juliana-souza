@@ -288,8 +288,15 @@ export class FiscalService {
                 where: { empresaId: user.empresaId, id: voucher.clienteId },
               })
             : null;
+          // Códigos digitados na hora têm prioridade; senão valem os do cadastro do serviço.
+          const inputNfse: EmitirNotaInput = {
+            ...input,
+            codigoListaServico: input.codigoListaServico ?? voucher?.servico.codigoListaServico ?? undefined,
+            codigoNbs: input.codigoNbs ?? voucher?.servico.codigoNbs ?? undefined,
+            aliquotaIss: input.aliquotaIss ?? (voucher?.servico.aliquotaIss ? voucher.servico.aliquotaIss.toString() : undefined),
+          };
           if ((config.integracoes as { nfseNacional?: boolean } | null)?.nfseNacional) {
-            payload = await this.payloadNfseNacional(tx, user.empresaId, empresa.cnpj, config, endereco.data.codigoIbge, voucher, cliente, input);
+            payload = await this.payloadNfseNacional(tx, user.empresaId, empresa.cnpj, config, endereco.data.codigoIbge, voucher, cliente, inputNfse);
           } else {
           if (
             !voucher ||

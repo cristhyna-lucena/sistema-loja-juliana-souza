@@ -11,6 +11,7 @@ import {
 } from "../lib/comercial-client";
 import { gestaoRequest } from "../lib/gestao-client";
 import { CommercialFeedback } from "./comercial-common";
+import { EmitirNotaRapida } from "./emitir-nota-rapida";
 
 type Servico = {
   id: string;
@@ -20,6 +21,7 @@ type Servico = {
   duracaoMin: number;
   codigoMunicipal: string | null;
   codigoListaServico: string | null;
+  codigoNbs: string | null;
   aliquotaIss: string | null;
   publicadoLoja: boolean;
   validadeDias: number;
@@ -125,6 +127,7 @@ export function ServicesList() {
 export function ServiceForm({ id }: { id?: string }) {
   const [publicadoLoja, setPublicadoLoja] = useState(false),
     [codigoLista, setCodigoLista] = useState(""),
+    [codigoNbs, setCodigoNbs] = useState(""),
     [aliquotaIss, setAliquotaIss] = useState("");
   const router = useRouter(),
     action = useComercialAction();
@@ -154,6 +157,7 @@ export function ServiceForm({ id }: { id?: string }) {
         setDuracao(row.duracaoMin);
         setCodigo(row.codigoMunicipal ?? "");
         setCodigoLista(row.codigoListaServico ?? "");
+        setCodigoNbs(row.codigoNbs ?? "");
         setAliquotaIss(row.aliquotaIss ?? "");
         setPublicadoLoja(row.publicadoLoja);
         setValidade(row.validadeDias);
@@ -199,6 +203,7 @@ export function ServiceForm({ id }: { id?: string }) {
       duracaoMin: duracao,
       codigoMunicipal: codigo || null,
       codigoListaServico: codigoLista || null,
+      codigoNbs: codigoNbs || null,
       aliquotaIss: aliquotaIss || null,
       publicadoLoja,
       validadeDias: validade,
@@ -307,16 +312,26 @@ export function ServiceForm({ id }: { id?: string }) {
           <div className="form-grid">
             <div>
               <label htmlFor="codigo-lista-servico">
-                Item da lista de serviços (00.00)
+                Código do serviço na nota (00.00.00)
               </label>
               <input
                 id="codigo-lista-servico"
+                placeholder="Ex.: 06.02.01"
                 value={codigoLista}
                 onChange={(event) => setCodigoLista(event.target.value)}
               />
             </div>
             <div>
-              <label htmlFor="iss-servico">Alíquota ISS (%)</label>
+              <label htmlFor="nbs-servico">Código NBS</label>
+              <input
+                id="nbs-servico"
+                placeholder="Ex.: 1.2602.30.00"
+                value={codigoNbs}
+                onChange={(event) => setCodigoNbs(event.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="iss-servico">Alíquota da nota (%)</label>
               <input
                 id="iss-servico"
                 inputMode="decimal"
@@ -421,7 +436,9 @@ export function VouchersPanel() {
     [page, setPage] = useState(1),
     [servicoId, setServicoId] = useState(""),
     [clienteId, setClienteId] = useState(""),
-    [vencimento, setVencimento] = useState(diaLocal());
+    [vencimento, setVencimento] = useState(diaLocal()),
+    [emitirNota, setEmitirNota] = useState(false),
+    [notaVoucher, setNotaVoucher] = useState<{ id: string; auto: boolean } | null>(null);
   const [motivo, setMotivo] = useState(""),
     [selected, setSelected] = useState<{
       id: string;
@@ -439,7 +456,9 @@ export function VouchersPanel() {
   const action = useComercialAction();
   async function vender(event: FormEvent) {
     event.preventDefault();
-    if (await action.run("vouchers", { servicoId, clienteId, vencimento })) {
+    const voucher = await action.run<{ id: string }>("vouchers", { servicoId, clienteId, vencimento });
+    if (voucher) {
+      if (emitirNota) setNotaVoucher({ id: voucher.id, auto: true });
       data.reload();
       setServicoId("");
       setClienteId("");
@@ -513,11 +532,18 @@ export function VouchersPanel() {
               />
             </div>
           </div>
+          <label className="checkbox-label">
+            <input type="checkbox" checked={emitirNota} onChange={(event) => setEmitirNota(event.target.checked)} />
+            Emitir nota fiscal de serviço (NFS-e) ao gerar
+          </label>
           <button disabled={action.busy}>
             Gerar voucher e conta a receber
           </button>
         </fieldset>
       </form>
+      {notaVoucher && (
+        <EmitirNotaRapida key={notaVoucher.id} modelo="NFSE" voucherId={notaVoucher.id} automatico={notaVoucher.auto} />
+      )}
       <CommercialFeedback error={action.error} uncertain={action.uncertain} />
       {[data.error, servicos.error, clientes.error]
         .filter(Boolean)
@@ -579,6 +605,18 @@ export function VouchersPanel() {
                         }
                       >
                         Registrar atendimento
+                      </button>
+                    )}
+                    {item.status !== "CANCELADO" && (
+                      <button
+                        className="secondary"
+                        disabled={action.locked}
+                        onClick={() => {
+                          setNotaVoucher({ id: item.id, auto: false });
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                      >
+                        Emitir NFS-e
                       </button>
                     )}
                     {item.status !== "CANCELADO" && (

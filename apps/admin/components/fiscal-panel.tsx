@@ -239,7 +239,7 @@ export function FiscalPanel({
         ...(modelo === "NFSE"
           ? {
               voucherId: origemId,
-              codigoListaServico,
+              ...(codigoListaServico ? { codigoListaServico } : {}),
               ...(aliquotaIss ? { aliquotaIss } : {}),
               ...(codigoNbs ? { codigoNbs } : {}),
             }
@@ -578,18 +578,21 @@ export function FiscalPanel({
               {modelo === "NFSE" && (
                 <>
                   <label htmlFor="lista-servico">
-                    Código do serviço (NFS-e Nacional: 00.00.00, ex.: 06.03.01)
+                    Código do serviço (00.00.00, ex.: 06.02.01)
                   </label>
+                  <p className="muted">
+                    Deixe os três campos em branco para usar os códigos do cadastro do serviço.
+                  </p>
                   <input
                     id="lista-servico"
-                    required
+                    placeholder="Do cadastro do serviço"
                     value={codigoListaServico}
                     onChange={(event) =>
                       setCodigoListaServico(event.target.value)
                     }
                   />
                   <label htmlFor="codigo-nbs">
-                    Código NBS (só NFS-e Nacional, ex.: 1.2602.10.00)
+                    Código NBS (ex.: 1.2602.30.00)
                   </label>
                   <input
                     id="codigo-nbs"

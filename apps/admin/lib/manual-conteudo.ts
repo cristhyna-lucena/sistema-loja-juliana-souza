@@ -283,12 +283,13 @@ export const MANUAL: SecaoManual[] = [
         "Digite o Número do lote (vem impresso na embalagem) e a Validade (opcional).",
         "Clique para cadastrar. Depois registre a entrada nesse lote.",
       ] },
-      { titulo: "Registrar entrada, saída ou ajuste", passos: [
-        "Parte Registrar movimentação → Tipo de movimento: Entrada, Saída ou Ajuste.",
-        "Entrada: informe a quantidade e o Custo unitário da entrada (R$). Sem custo, o custo médio fica pendente.",
-        "Saída: perda, quebra, uso próprio, brinde. Escolha o lote: a saída usa só o saldo dele.",
-        "Ajuste: corrige o saldo depois de uma contagem física.",
-        "Escreva o Motivo da movimentação (mínimo três letras) e confirme.",
+      { titulo: "Colocar, tirar ou corrigir a quantidade", passos: [
+        "Na tela de estoque do produto, parte Mexer no estoque, clique no que quer fazer:",
+        "Colocar no estoque: digite quantas unidades vão entrar (ex.: 10). Se quiser, informe o Custo unitário da entrada; em branco, usa o custo de referência do produto.",
+        "Tirar do estoque: digite quantas unidades vão sair (ex.: 2), sem sinal de menos. Ex.: quebrou, venceu, uso próprio, brinde.",
+        "Corrigir pela contagem: conte a prateleira e digite o total que tem (ex.: 47). O sistema mostra quanto tem hoje e calcula sozinho a diferença.",
+        "O Motivo é opcional. Clique no botão verde para confirmar.",
+        "Produto com lote: escolha o Lote da movimentação (o campo só aparece se o produto tiver lote).",
       ], dicas: ["Vendas e compras já movimentam o estoque sozinhas. Use a movimentação manual só para o que não passou por venda ou compra."] },
       { titulo: "Desfazer uma movimentação", passos: [
         "No Histórico de movimentações, clique em Estornar na linha errada.",

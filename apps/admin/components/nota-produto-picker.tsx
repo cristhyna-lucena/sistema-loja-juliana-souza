@@ -14,7 +14,7 @@ export function skuSugerido(codigo: string, nome: string) {
 export function custoPorUnidade(custoUnitario: string, fator: string) {
   const custo = Number(custoUnitario.replace(",", ".")), f = Number(fator.replace(",", "."));
   if (!Number.isFinite(custo) || custo < 0 || !Number.isFinite(f) || f <= 0) return "";
-  return (Math.round((custo / f) * 10000) / 10000).toFixed(4).replace(/\.?0+$/, "").replace(".", ",");
+  return (Math.round((custo / f) * 100) / 100).toFixed(2).replace(".", ",");
 }
 // Primeiras palavras da descrição da nota, para sugerir produtos parecidos.
 export function termoDaDescricao(descricao: string) {

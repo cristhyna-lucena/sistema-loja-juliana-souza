@@ -9,7 +9,7 @@ import {
   useComercialData,
   diaLocal,
 } from "../lib/comercial-client";
-import { gestaoRequest } from "../lib/gestao-client";
+import { gestaoRequest, quantidadeCampo } from "../lib/gestao-client";
 import { CommercialFeedback } from "./comercial-common";
 import { EmitirNotaRapida } from "./emitir-nota-rapida";
 
@@ -168,7 +168,7 @@ export function ServiceForm({ id }: { id?: string }) {
           row.insumos.map((item) => ({
             produtoId: item.produtoId,
             nome: item.produto.nome + " · " + item.produto.unidade,
-            quantidade: item.quantidade,
+            quantidade: quantidadeCampo(item.quantidade),
           })),
         );
       })

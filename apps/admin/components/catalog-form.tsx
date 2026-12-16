@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { categoriaSchema, produtoSchema, formatPrice, calcularPrecificacao, ratearImpostoDaNota, type CategoriaDTO, type ProdutoDTO } from "@sistema/shared";
 import { catalogRequest, CatalogError } from "../lib/catalogo-client";
 import { Icon } from "./icon";
-import { formatCusto, quantidadeCampo } from "../lib/gestao-client";
+import { formatCusto, quantidadeCampo, valorCampo } from "../lib/gestao-client";
 export function CatalogForm({ kind, initial, categorias = [], soFormulario = false }: { kind: "produtos" | "categorias"; initial?: ProdutoDTO | CategoriaDTO; categorias?: CategoriaDTO[]; soFormulario?: boolean }) {
   const products = kind === "produtos";
   const product = products ? initial as ProdutoDTO | undefined : undefined;
@@ -15,10 +15,10 @@ export function CatalogForm({ kind, initial, categorias = [], soFormulario = fal
   const [descricao, setDescricao] = useState(product?.descricao ?? "");
   const [sku, setSku] = useState(product?.sku ?? "");
   const [preco, setPreco] = useState(product?.precoVenda.replace(".", ",") ?? "");
-  const [custoCompra, setCustoCompra] = useState(product?.custoCompra?.replace(".", ",") ?? "");
-  const [custoFrete, setCustoFrete] = useState(product?.custoFrete?.replace(".", ",") ?? "");
-  const [custoEmbalagem, setCustoEmbalagem] = useState(product?.custoEmbalagem?.replace(".", ",") ?? "");
-  const [impostoCompra, setImpostoCompra] = useState(product?.custoImpostoCompra?.replace(".", ",") ?? "");
+  const [custoCompra, setCustoCompra] = useState(product?.custoCompra ? valorCampo(product.custoCompra) : "");
+  const [custoFrete, setCustoFrete] = useState(product?.custoFrete ? valorCampo(product.custoFrete) : "");
+  const [custoEmbalagem, setCustoEmbalagem] = useState(product?.custoEmbalagem ? valorCampo(product.custoEmbalagem) : "");
+  const [impostoCompra, setImpostoCompra] = useState(product?.custoImpostoCompra ? valorCampo(product.custoImpostoCompra) : "");
   const [notaImposto, setNotaImposto] = useState(""), [notaProdutos, setNotaProdutos] = useState(""), [notaUnitario, setNotaUnitario] = useState("");
   const rateio = ratearImpostoDaNota({ valorUnitario: notaUnitario || custoCompra, impostoNota: notaImposto, totalProdutosNota: notaProdutos });
   const [imposto, setImposto] = useState(product?.impostoPercentual?.replace(".", ",") ?? "");

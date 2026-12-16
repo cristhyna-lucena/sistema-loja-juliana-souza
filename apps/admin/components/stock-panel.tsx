@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loteSchema, movimentoSchema, estornoSchema, formatPrice, type Pagina, type ProdutoDTO } from "@sistema/shared";
-import { gestaoRequest, formatQuantidade, formatCusto, type SaldoDTO, type MovimentoDTO } from "../lib/gestao-client";
+import { gestaoRequest, formatQuantidade, formatCusto, valorCampo, type SaldoDTO, type MovimentoDTO } from "../lib/gestao-client";
 import { CatalogError } from "../lib/catalogo-client";
 
 const tipos = { ENTRADA: "Entrada", SAIDA: "Saída", AJUSTE: "Ajuste", ESTORNO: "Estorno" };
@@ -33,7 +33,7 @@ export function StockPanel({ produto }: { produto: ProdutoDTO }) {
   const [loadError, setLoadError] = useState(""), [error, setError] = useState(""), [success, setSuccess] = useState("");
   const [modo, setModo] = useState<Modo>("COLOCAR"), [quantidade, setQuantidade] = useState(""), [loteId, setLoteId] = useState(""), [motivo, setMotivo] = useState("");
   const [numero, setNumero] = useState(""), [validade, setValidade] = useState("");
-  const [custoUnitario, setCustoUnitario] = useState(produto.custoCompra?.replace(".", ",") ?? "");
+  const [custoUnitario, setCustoUnitario] = useState(produto.custoCompra ? valorCampo(produto.custoCompra) : "");
   const [selecionado, setSelecionado] = useState<MovimentoDTO | null>(null), [motivoEstorno, setMotivoEstorno] = useState("");
   // Mantém a chave em caso de resposta perdida. Outra operação recebe outra chave.
   const operacao = useRef<{ assinatura: string; chave: string } | null>(null);

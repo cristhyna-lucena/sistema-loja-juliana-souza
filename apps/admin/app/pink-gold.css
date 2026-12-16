@@ -195,3 +195,6 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .nota-produto-lista{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}.nota-produto-lista button{width:100%;justify-content:flex-start;text-align:left;font-weight:400}
 .nota-produto-obrigatorio{position:absolute!important;left:0;bottom:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0}
 .nota-produto-novo{border:1px dashed #e2b9c8;border-radius:12px;padding:14px 16px;background:#fffaf8}.nota-produto-novo h4{margin:0 0 4px;font-size:14px;color:#843e58}
+.compra-pendente{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-weight:600}
+.compra-item-pendente{border:2px solid #f0b46a!important}
+.nota-produto-existente{margin:8px 0;padding:10px 14px;border-radius:10px;background:#eef8f1;color:#1f5c35}.nota-produto-existente p{margin:0 0 8px}

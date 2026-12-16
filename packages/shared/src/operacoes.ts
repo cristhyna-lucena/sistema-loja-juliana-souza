@@ -33,7 +33,12 @@ export const compraSchema = z.strictObject({
   itens: z
     .array(
       z.strictObject({
-        produtoId: gestaoId,
+        produtoId: z
+          .string()
+          .regex(
+            /^[A-Za-z0-9_-]{1,80}$/,
+            "Escolha ou cadastre o produto do estoque de cada item da compra.",
+          ),
         codigoFornecedor: texto,
         quantidade: quantidadePositiva,
         fatorConversao: quantidadePositiva.default("1.000"),

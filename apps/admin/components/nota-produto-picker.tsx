@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { produtoSchema, formatPrice, type ProdutoDTO, type Pagina } from "@sistema/shared";
 import { catalogRequest, CatalogError } from "../lib/catalogo-client";
 
@@ -19,6 +19,16 @@ export function custoPorUnidade(custoUnitario: string, fator: string) {
 // Primeiras palavras da descrição da nota, para sugerir produtos parecidos.
 export function termoDaDescricao(descricao: string) {
   return descricao.split(/\s+/).filter(p => p.length > 2 && !/^\d/.test(p)).slice(0, 2).join(" ");
+}
+
+// Produto ativo com exatamente este SKU (a busca da API acha por trecho; aqui só vale o SKU igual).
+export async function produtoPorSku(sku: string): Promise<ProdutoDTO | null> {
+  const alvo = sku.trim().toUpperCase();
+  if (!alvo) return null;
+  try {
+    const r = await catalogRequest<Pagina<ProdutoDTO>>("produtos?status=ativos&pageSize=20&q=" + encodeURIComponent(alvo));
+    return r.itens.find(p => p.sku.toUpperCase() === alvo) ?? null;
+  } catch { return null; }
 }
 
 export function NotaProdutoPicker({ index, item, produtoId, onSelect }: { index: number; item: ItemNota; produtoId: string; onSelect: (produto: ProdutoDTO | null) => void }) {
@@ -54,11 +64,26 @@ export function NotaProdutoPicker({ index, item, produtoId, onSelect }: { index:
     return () => { ativo = false; clearTimeout(timer); };
   }, [busca, produtoId, criando]);
 
+  // Item sem vínculo: se já existe produto com o SKU igual ao código do fornecedor, usa ele sozinho.
+  const [automatico, setAutomatico] = useState(false);
+  const tentouAutomatico = useRef(false);
+  useEffect(() => {
+    if (produtoId || tentouAutomatico.current) return;
+    tentouAutomatico.current = true;
+    let ativo = true;
+    produtoPorSku(skuSugerido(item.codigoFornecedor, item.nome)).then(p => {
+      if (ativo && p) { setAutomatico(true); escolher(p); }
+    });
+    return () => { ativo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [produtoId]);
+
   function escolher(produto: ProdutoDTO) { setSelecionado(produto); setCriando(false); onSelect(produto); }
 
   if (produtoId) return <div className="nota-produto">
     <p className="nota-produto-escolhido">Produto do estoque: <strong>{selecionado ? selecionado.nome + " · " + selecionado.sku : "carregando…"}</strong></p>
-    <button type="button" className="secondary" onClick={() => { setSelecionado(null); setBusca(termoDaDescricao(item.nome)); onSelect(null); }}>Trocar produto</button>
+    {automatico && <p className="muted">Encontrado pelo código do fornecedor. Se não for este, clique em Trocar produto.</p>}
+    <button type="button" className="secondary" onClick={() => { setSelecionado(null); setAutomatico(false); setBusca(termoDaDescricao(item.nome)); onSelect(null); }}>Trocar produto</button>
   </div>;
 
   if (criando) return <NovoProdutoDaNota index={index} item={item} onCancel={() => setCriando(false)} onCreated={escolher} />;
@@ -83,11 +108,15 @@ function NovoProdutoDaNota({ index, item, onCancel, onCreated }: { index: number
   const [preco, setPreco] = useState("");
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState("");
+  const [existente, setExistente] = useState<ProdutoDTO | null>(null);
   async function salvar() {
-    setErro("");
+    setErro(""); setExistente(null);
     const parsed = produtoSchema.safeParse({ nome, descricao: null, sku, precoVenda: preco, custoCompra: custo.trim() || null, tipo: "REVENDA", unidade, categoriaId: null, ativo: true });
     if (!parsed.success) { setErro(parsed.error.issues.map(i => i.message).join(" ")); return; }
     setBusy(true);
+    // SKU já cadastrado: em vez de erro, oferece usar o produto que já existe.
+    const jaExiste = await produtoPorSku(parsed.data.sku);
+    if (jaExiste) { setExistente(jaExiste); setBusy(false); return; }
     try {
       const criado = await catalogRequest<ProdutoDTO>("produtos", { method: "POST", body: JSON.stringify(parsed.data) });
       onCreated(criado);
@@ -96,8 +125,12 @@ function NovoProdutoDaNota({ index, item, onCancel, onCreated }: { index: number
       setBusy(false);
     }
   }
+  // Enter num campo deste quadro cadastra o produto, não envia a compra inteira.
+  function aoTeclar(e: KeyboardEvent) {
+    if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); if (!busy) void salvar(); }
+  }
   const id = (campo: string) => "novo-" + campo + index;
-  return <div className="nota-produto nota-produto-novo">
+  return <div className="nota-produto nota-produto-novo" onKeyDown={aoTeclar}>
     <h4>Cadastrar novo produto a partir deste item</h4>
     <p className="muted">Ele entra ativo e sem categoria. Depois você completa fotos, categoria e formação de preço em Produtos.</p>
     <div className="form-grid">
@@ -108,6 +141,10 @@ function NovoProdutoDaNota({ index, item, onCancel, onCreated }: { index: number
       <div><label htmlFor={id("preco")}>Preço de venda (R$)</label><input id={id("preco")} inputMode="decimal" value={preco} onChange={e => setPreco(e.target.value)} maxLength={13} placeholder="0,00" /></div>
     </div>
     {erro && <p role="alert">{erro}</p>}
+    {existente && <div role="alert" className="nota-produto-existente">
+      <p>Já existe um produto com o SKU {existente.sku}: <strong>{existente.nome}</strong>.</p>
+      <button type="button" onClick={() => onCreated(existente)}>Usar este produto neste item</button>
+    </div>}
     <div className="form-actions"><button type="button" disabled={busy} onClick={salvar}>{busy ? "Cadastrando…" : "Cadastrar e usar neste item"}</button><button type="button" className="secondary" onClick={onCancel}>Voltar para a busca</button></div>
   </div>;
 }

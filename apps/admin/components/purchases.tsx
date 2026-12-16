@@ -290,8 +290,30 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
       rows.map((row, n) => (n === index ? { ...row, [field]: value } : row)),
     );
   }
+  // Itens ainda sem produto do estoque (o servidor recusaria com "Identificador inválido").
+  const semProduto = itens
+    .map((item, index) => ({ item, numero: index + 1 }))
+    .filter(({ item }) => !item.produtoId);
+  const [aviso, setAviso] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault();
+    setAviso("");
+    if (!fornecedorId) {
+      setAviso("Escolha o fornecedor da compra.");
+      return;
+    }
+    if (semProduto.length) {
+      const primeiro = semProduto[0];
+      setAviso(
+        "Escolha ou cadastre o produto do estoque para: " +
+          semProduto.map(({ item, numero }) => numero + " (" + item.nome + ")").join(", ") +
+          ".",
+      );
+      document
+        .getElementById("item-compra" + (primeiro.numero - 1))
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const payload = {
       fornecedorId,
       numero,
@@ -326,6 +348,7 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
           </p>
         </div>
       </div>
+      {!notaId && (
       <section className="dashboard-card">
         <h2>Adicionar produtos</h2>
         <label htmlFor="produto-compra">Buscar produto</label>
@@ -370,6 +393,7 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
           </div>
         ))}
       </section>
+      )}
       <form className="catalog-form" onSubmit={submit}>
         <fieldset disabled={action.locked}>
           <div className="form-grid">
@@ -424,8 +448,29 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
             </div>
           </div>
           <h2>Itens da compra</h2>
+          {notaId && itens.length > 0 && (
+            <p
+              className={semProduto.length ? "compra-pendente" : "muted"}
+              role="status"
+            >
+              {semProduto.length
+                ? semProduto.length === 1
+                  ? "Falta escolher o produto do estoque de 1 item."
+                  : "Falta escolher o produto do estoque de " +
+                    semProduto.length +
+                    " itens."
+                : "Todos os itens estão ligados a um produto do estoque. Confira as parcelas e confirme a compra."}
+            </p>
+          )}
           {itens.map((item, index) => (
-            <section className="dashboard-card" key={index}>
+            <section
+              className={
+                "dashboard-card" +
+                (notaId && !item.produtoId ? " compra-item-pendente" : "")
+              }
+              key={index}
+              id={"item-compra" + index}
+            >
               <h3>{item.nome}</h3>
               {notaId && (
                 <div>
@@ -577,6 +622,9 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
             onChange={(event) => setObservacao(event.target.value)}
           />
         </fieldset>
+        {aviso && (semProduto.length > 0 || !fornecedorId) && (
+          <p role="alert">{aviso}</p>
+        )}
         <CommercialFeedback error={action.error} uncertain={action.uncertain} />
         {fornecedores.error && <p role="alert">{fornecedores.error}</p>}
         <div className="form-actions">

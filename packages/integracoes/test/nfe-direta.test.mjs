@@ -143,3 +143,10 @@ test("DANFE: cupom NFC-e de 80 mm e DANFE A4 com várias páginas", async () => 
   const pdfNfe = await PDFDocument.load(await gerarDanfe(`<nfeProc versao="4.00">${nfe.xml}${prot(nfe.chave)}</nfeProc>`));
   assert.equal(pdfNfe.getPageCount(), 2);
 });
+
+test("NFC-e com substituição tributária (CSOSN 500) leva CEST e grupo ICMSSN500", () => {
+  const item = { ...ITEM, cfop: "5405", cest: "20.021.00", icms_situacao_tributaria: "500" };
+  const { xml } = montarNota({ ...NFCE, itens: [item] }, { ambiente: "producao", emitidaEm: AGORA, codigoNumerico: 12345678 });
+  assert.match(xml, /<NCM>33059000<\/NCM><CEST>2002100<\/CEST><CFOP>5405<\/CFOP>/);
+  assert.match(xml, /<ICMS><ICMSSN500><orig>0<\/orig><CSOSN>500<\/CSOSN><\/ICMSSN500><\/ICMS>/);
+});

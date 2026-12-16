@@ -48,7 +48,10 @@ const QRCODE: Record<string, { producao: [string, string]; homologacao: [string,
 export const somenteDigitos = (valor: string) => valor.replace(/\D/g, "");
 /** Texto seguro para XML (sem quebras e com os 5 caracteres especiais escapados). */
 export function xmlTexto(valor: unknown, maximo = 500) {
+  // Sem acentos: a SEFAZ-MT recusou nota com "MÁSCARA" (rejeição 402, codificação diferente de UTF-8).
   return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maximo)

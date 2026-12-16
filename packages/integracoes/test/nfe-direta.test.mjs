@@ -155,3 +155,10 @@ test("NFC-e paga com Pix leva o grupo card (evita rejeição 391)", () => {
   const { xml } = montarNota({ ...NFCE, pagamentos: [{ tPag: "17", valor: "49.80" }] }, { ambiente: "producao", emitidaEm: AGORA, codigoNumerico: 12345678 });
   assert.match(xml, /<detPag><tPag>17<\/tPag><vPag>49\.80<\/vPag><card><tpIntegra>2<\/tpIntegra><\/card><\/detPag>/);
 });
+
+test("NFC-e sai sem acentos nos textos (evita rejeição 402)", () => {
+  const item = { ...ITEM, descricao: "MÁSCARA RITUAL DOS CACHOS 500ML ção" };
+  const { xml } = montarNota({ ...NFCE, itens: [item] }, { ambiente: "producao", emitidaEm: AGORA, codigoNumerico: 12345678 });
+  assert.match(xml, /<xProd>MASCARA RITUAL DOS CACHOS 500ML cao<\/xProd>/);
+  assert.doesNotMatch(xml, /[^\x00-\x7F]/);
+});

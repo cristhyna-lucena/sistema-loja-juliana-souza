@@ -79,7 +79,7 @@ export const enviarSoap: EnvioSoap = (url, acao, envelope, certificado) =>
         // Servidores das SEFAZ estaduais usam SSL da ICP-Brasil (fora da lista padrão do Node).
         ca: AUTORIDADES_SEFAZ,
         timeout: 30000,
-        headers: { "Content-Type": `application/soap+xml; charset=utf-8; action="${acao}"` },
+        headers: { "Content-Type": `application/soap+xml; charset=utf-8; action="${acao}"`, "Content-Length": Buffer.byteLength(envelope, "utf8") },
       },
       (res) => {
         const partes: Buffer[] = [];
@@ -103,7 +103,8 @@ export const enviarSoap: EnvioSoap = (url, acao, envelope, certificado) =>
     );
     req.on("timeout", () => req.destroy(new Error("timeout")));
     req.on("error", () => reject(new IntegrationError("SEFAZ", 503, true)));
-    req.end(envelope);
+    // Corpo em bytes UTF-8 com tamanho exato (sem envio em pedaços).
+    req.end(Buffer.from(envelope, "utf8"));
   });
 
 export type AmbienteFiscal = "producao" | "homologacao" | string;

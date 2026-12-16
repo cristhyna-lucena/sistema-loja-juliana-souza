@@ -451,6 +451,8 @@ export class FiscalService {
               codigo_produto: item.sku,
               descricao: item.nome,
               codigo_ncm: fiscal.ncm,
+              // Produto com substituição tributária (CSOSN 500): a SEFAZ exige o CEST.
+              cest: fiscal.cest,
               cfop: interestadual ? fiscal.cfopInterestadual : fiscal.cfopVenda,
               unidade_comercial: item.unidade,
               quantidade_comercial: item.quantidade.toFixed(3),

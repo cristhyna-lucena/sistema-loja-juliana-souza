@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { categoriaSchema, produtoSchema, formatPrice, calcularPrecificacao, ratearImpostoDaNota, type CategoriaDTO, type ProdutoDTO } from "@sistema/shared";
 import { catalogRequest, CatalogError } from "../lib/catalogo-client";
 import { Icon } from "./icon";
-import { formatCusto } from "../lib/gestao-client";
+import { formatCusto, quantidadeCampo } from "../lib/gestao-client";
 export function CatalogForm({ kind, initial, categorias = [], soFormulario = false }: { kind: "produtos" | "categorias"; initial?: ProdutoDTO | CategoriaDTO; categorias?: CategoriaDTO[]; soFormulario?: boolean }) {
   const products = kind === "produtos";
   const product = products ? initial as ProdutoDTO | undefined : undefined;
@@ -25,7 +25,7 @@ export function CatalogForm({ kind, initial, categorias = [], soFormulario = fal
   const [margem, setMargem] = useState(product?.margemLucroPercentual?.replace(".", ",") ?? "");
   const calculo = calcularPrecificacao({ custoCompra, custoFrete, custoEmbalagem, custoImpostoCompra: impostoCompra, impostoPercentual: imposto, margemLucroPercentual: margem, precoVenda: preco });
   const precoSugeridoTexto = calculo.precoSugerido === null ? "" : calculo.precoSugerido.toFixed(2).replace(".", ",");
-  const [estoqueMinimo, setEstoqueMinimo] = useState(product?.estoqueMinimo?.replace(".", ",") ?? "0");
+  const [estoqueMinimo, setEstoqueMinimo] = useState(product?.estoqueMinimo ? quantidadeCampo(product.estoqueMinimo) : "0");
   const [tipo, setTipo] = useState(product?.tipo ?? "REVENDA");
   const [unidade, setUnidade] = useState(product?.unidade ?? "UN");
   const [categoriaId, setCategoriaId] = useState(product?.categoriaId ?? "");

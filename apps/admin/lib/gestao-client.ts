@@ -15,3 +15,5 @@ export type MovimentoDTO = { id: string; loteId: string | null; tipo: "ENTRADA" 
 export function formatQuantidade(value: string) { const negativo = value.startsWith("-"); const [inteiro, decimal = ""] = value.replace(/^-/, "").split("."); const casas = decimal.replace(/0+$/, ""); return (negativo ? "-" : "") + inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (casas ? "," + casas : ""); }
 // Custo com até 4 casas, mostrado com 2 quando as outras são zero: 15.9000 → R$ 15,90; 1.2345 → R$ 1,2345.
 export function formatCusto(value: string) { const [inteiro, decimal = ""] = value.split("."); const casas = decimal.replace(/0+$/, "").padEnd(2, "0"); return "R$\u00a0" + inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + casas; }
+// Quantidade para campo de edição: "5.000" → "5", "2.500" → "2,5" (sem zeros que parecem milhar).
+export function quantidadeCampo(value: string) { const v = value.includes(".") ? value.replace(/0+$/, "").replace(/\.$/, "") : value; return v.replace(".", ","); }

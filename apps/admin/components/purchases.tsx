@@ -11,7 +11,7 @@ import {
 } from "../lib/comercial-client";
 import { CommercialFeedback } from "./comercial-common";
 import { NotaProdutoPicker } from "./nota-produto-picker";
-import { gestaoRequest, formatQuantidade, formatCusto } from "../lib/gestao-client";
+import { gestaoRequest, formatQuantidade, formatCusto, quantidadeCampo } from "../lib/gestao-client";
 
 type Compra = {
   id: string;
@@ -230,7 +230,7 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
               produtoId: vinculo?.produtoId ?? "",
               nome: item.descricao,
               codigoFornecedor: item.codigoFornecedor,
-              fatorConversao: vinculo?.fatorConversao ?? "1",
+              fatorConversao: vinculo?.fatorConversao ? quantidadeCampo(vinculo.fatorConversao) : "1",
               custoUnitario: decimal(item.custoUnitario),
             };
             return item.lotes.length

@@ -11,6 +11,8 @@ import { Prisma } from "@sistema/db";
 import {
   MediaStorage,
   PhotoValidationError,
+  createVideoQueue,
+  enqueueVideo,
   processSiteImage,
 } from "@sistema/media";
 import {
@@ -26,6 +28,7 @@ import { DatabaseService } from "../database.service";
 @Injectable()
 export class ConteudoSiteService {
   private storage?: MediaStorage;
+  private videoQueue?: ReturnType<typeof createVideoQueue>;
   constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
   private files() {
     try {
@@ -143,6 +146,8 @@ export class ConteudoSiteService {
       const info = await this.files().head(this.chaveVideo(user.empresaId, id));
       if (!info.ContentLength || !String(info.ContentType ?? "").startsWith("video/"))
         throw new BadRequestException("O arquivo enviado não é um vídeo.");
+      // Converte em segundo plano para H.264 (vídeo de celular em HEVC fica preto no computador).
+      try { this.videoQueue ??= createVideoQueue(); await enqueueVideo(this.videoQueue, user.empresaId, id); } catch {}
       return { id, bytes: info.ContentLength };
     } catch (error) {
       if (error instanceof BadRequestException) throw error;

@@ -113,7 +113,7 @@ export const MANUAL: SecaoManual[] = [
       ], dicas: [
         "O vídeo enviado é o que aparece. O Link do vídeo (YouTube, Instagram ou TikTok) só é usado quando não há vídeo enviado.",
         "Vídeo do Instagram com música muitas vezes não toca fora do Instagram: prefira enviar o arquivo.",
-        "Vídeo de iPhone que não tocar no computador: mande para você mesma pelo WhatsApp, salve e envie de novo (ele vira MP4).",
+        "Vídeo gravado no celular em formato HEVC (H.265) é convertido sozinho pelo sistema para um formato que toca em qualquer aparelho. Leva alguns minutos depois de salvar; nesse meio-tempo, no computador, o vídeo pode aparecer preto ou só com som.",
         "Remover vídeo tira o vídeo do quadro (depois clique em Salvar).",
         "Vídeo gravado em pé, em tela cheia num tablet ou computador deitado, fica com faixas pretas dos lados: é normal. Para ocupar a tela toda, vire o aparelho em pé.",
       ] },

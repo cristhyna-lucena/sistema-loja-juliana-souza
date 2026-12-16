@@ -109,12 +109,13 @@ export const MANUAL: SecaoManual[] = [
         "Conteúdo do site → aba Vídeos.",
         "Em cada Vídeo, em Vídeo enviado, clique em Escolher arquivo e escolha o vídeo do celular ou do computador (MP4, MOV ou WebM, até 250 MB).",
         "Espere a barra chegar a 100%: a prévia aparece. Clique em Salvar conteúdo do site.",
-        "No site, o quadro mostra o vídeo rodando sozinho, sem som. Clicando, abre grande e com som.",
+        "No site, o quadro mostra o vídeo rodando sozinho, sem som. Clicando, abre numa janela do tamanho do vídeo, com som e com o texto escrito embaixo.",
       ], dicas: [
         "O vídeo enviado é o que aparece. O Link do vídeo (YouTube, Instagram ou TikTok) só é usado quando não há vídeo enviado.",
         "Vídeo do Instagram com música muitas vezes não toca fora do Instagram: prefira enviar o arquivo.",
         "Vídeo de iPhone que não tocar no computador: mande para você mesma pelo WhatsApp, salve e envie de novo (ele vira MP4).",
         "Remover vídeo tira o vídeo do quadro (depois clique em Salvar).",
+        "Vídeo gravado em pé, em tela cheia num tablet ou computador deitado, fica com faixas pretas dos lados: é normal. Para ocupar a tela toda, vire o aparelho em pé.",
       ] },
       { titulo: "Carrossel do topo (slides)", passos: [
         "Aba Topo da página. O Slide 1 é o principal; clique em Adicionar slide para criar mais (até 4 além do principal).",

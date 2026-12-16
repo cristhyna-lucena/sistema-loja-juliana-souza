@@ -11,7 +11,7 @@ import {
 } from "../lib/comercial-client";
 import { CommercialFeedback } from "./comercial-common";
 import { NotaProdutoPicker } from "./nota-produto-picker";
-import { gestaoRequest } from "../lib/gestao-client";
+import { gestaoRequest, formatQuantidade, formatCusto } from "../lib/gestao-client";
 
 type Compra = {
   id: string;
@@ -317,8 +317,9 @@ export function PurchaseForm({ notaId }: { notaId?: string }) {
     const payload = {
       fornecedorId,
       numero,
-      despesas,
-      desconto: descontoCompra,
+      // Campo apagado conta como zero (antes dava "Informe um valor não negativo").
+      despesas: despesas.trim() || "0",
+      desconto: descontoCompra.trim() || "0",
       chaveNota: chaveNota || null,
       emitidaEm: emissao,
       observacao: observacao || null,
@@ -683,9 +684,9 @@ export function PurchaseDetail({ id }: { id: string }) {
             {compra.itens.map((item) => (
               <tr key={item.id}>
                 <td>{item.descricao}</td>
-                <td>{item.quantidade}</td>
-                <td>{item.fatorConversao}</td>
-                <td>{item.custoUnitario}</td>
+                <td>{formatQuantidade(item.quantidade)}</td>
+                <td>{formatQuantidade(item.fatorConversao)}</td>
+                <td>{formatCusto(item.custoUnitario)}</td>
                 <td>{formatPrice(item.total)}</td>
               </tr>
             ))}

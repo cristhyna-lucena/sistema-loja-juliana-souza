@@ -283,6 +283,20 @@ export class FiscalService {
             },
             include: { servico: true },
           });
+          // Sessões do mesmo serviço vendidas juntas saem numa NFS-e só, com o valor somado.
+          const grupo = voucher?.vendaId
+            ? await tx.voucher.findMany({
+                where: { empresaId: user.empresaId, vendaId: voucher.vendaId, servicoId: voucher.servicoId, status: { not: "CANCELADO" } },
+                select: { id: true, valor: true },
+              })
+            : voucher ? [{ id: voucher.id, valor: voucher.valor }] : [];
+          if (grupo.length > 1 && await tx.notaEmitida.count({ where: { empresaId: user.empresaId, voucherId: { in: grupo.map(v => v.id) }, status: { notIn: ["CANCELADA", "ERRO"] } } }))
+            throw new ConflictException("Já existe uma nota ativa para as sessões deste serviço nesta venda.");
+          const notaVoucher = voucher && {
+            ...voucher,
+            valor: grupo.reduce((s, v) => s.plus(v.valor), new Prisma.Decimal(0)),
+            servicoNome: grupo.length > 1 ? voucher.servicoNome + " (" + grupo.length + " sessões)" : voucher.servicoNome,
+          };
           const cliente = voucher
             ? await tx.cliente.findFirst({
                 where: { empresaId: user.empresaId, id: voucher.clienteId },
@@ -296,7 +310,7 @@ export class FiscalService {
             aliquotaIss: input.aliquotaIss ?? (voucher?.servico.aliquotaIss ? voucher.servico.aliquotaIss.toString() : undefined),
           };
           if ((config.integracoes as { nfseNacional?: boolean } | null)?.nfseNacional) {
-            payload = await this.payloadNfseNacional(tx, user.empresaId, empresa.cnpj, config, endereco.data.codigoIbge, voucher, cliente, inputNfse);
+            payload = await this.payloadNfseNacional(tx, user.empresaId, empresa.cnpj, config, endereco.data.codigoIbge, notaVoucher, cliente, inputNfse);
           } else {
           if (
             !voucher ||
@@ -323,8 +337,8 @@ export class FiscalService {
               ...(cliente.email ? { email: cliente.email } : {}),
             },
             servico: {
-              discriminacao: voucher.servicoNome,
-              valor_servicos: voucher.valor.toFixed(2),
+              discriminacao: notaVoucher!.servicoNome,
+              valor_servicos: notaVoucher!.valor.toFixed(2),
               item_lista_servico: input.codigoListaServico,
               codigo_tributario_municipio: voucher.servico.codigoMunicipal,
               aliquota: input.aliquotaIss,

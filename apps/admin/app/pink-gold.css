@@ -199,3 +199,4 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .compra-item-pendente{border:2px solid #f0b46a!important}
 .nota-produto-existente{margin:8px 0;padding:10px 14px;border-radius:10px;background:#eef8f1;color:#1f5c35}.nota-produto-existente p{margin:0 0 8px}
 .stock-modos{display:flex;flex-wrap:wrap;gap:8px}.stock-modo{flex:1 1 160px}.stock-modo.ativo{box-shadow:0 0 0 2px #843e58 inset}
+.stock-qtd{display:inline-flex;flex-direction:column;line-height:1.2;white-space:nowrap}.stock-qtd strong{font-size:16px}.stock-qtd small{font-size:12px;font-weight:600}.stock-zero{color:#b3261e}.stock-baixo{color:#9a5b00}

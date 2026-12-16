@@ -7,9 +7,10 @@ export function diaLocal() { return new Intl.DateTimeFormat("en-CA", { timeZone:
 export function centavos(v: string) { if (!/^\d{1,10}([.,]\d{1,2})?$/.test(v.trim())) throw new Error("Valor inválido."); const [i,d=""] = v.trim().replace(",", ".").split("."); return BigInt(i)*100n+BigInt(d.padEnd(2,"0")); }
 export function textoValor(v: bigint) { const abs=v<0n?-v:v; return (v<0n?"-":"")+(abs/100n).toString()+"."+(abs%100n).toString().padStart(2,"0"); }
 export function subtotalItem(quantidade: string, preco: string) { if (!/^\d{1,9}([.,]\d{1,3})?$/.test(quantidade.trim())) return 0n; const [i,d=""]=quantidade.trim().replace(",", ".").split("."); return ((BigInt(i)*1000n+BigInt(d.padEnd(3,"0")))*centavos(preco)+500n)/1000n; }
-export function useComercialData<T>(path: string) {
+/** Com path nulo não busca nada (ex.: campo de busca ainda vazio). */
+export function useComercialData<T>(path: string | null) {
   const [data,setData]=useState<T|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[tick,setTick]=useState(0);
-  useEffect(()=>{const controller=new AbortController();setLoading(true);setError("");gestaoRequest<T>(path,{signal:controller.signal}).then(v=>{if(!controller.signal.aborted)setData(v);}).catch(e=>{if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Não foi possível carregar os dados.");}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[path,tick]);
+  useEffect(()=>{if(path===null){setData(null);setLoading(false);setError("");return;}const controller=new AbortController();setLoading(true);setError("");gestaoRequest<T>(path,{signal:controller.signal}).then(v=>{if(!controller.signal.aborted)setData(v);}).catch(e=>{if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Não foi possível carregar os dados.");}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[path,tick]);
   return {data,loading,error,reload:()=>setTick(v=>v+1)};
 }
 export function useComercialAction() {

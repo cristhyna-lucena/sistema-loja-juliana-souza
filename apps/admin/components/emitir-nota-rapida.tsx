@@ -5,7 +5,7 @@ import { gestaoRequest } from "../lib/gestao-client";
 import { CommercialFeedback } from "./comercial-common";
 
 type Modelo = "NFCE" | "NFE" | "NFSE";
-type Nota = { id: string; modelo: string; status: string; mensagem: string | null; danfeUrl: string | null };
+type Nota = { id: string; modelo: string; status: string; mensagem: string | null; danfeUrl: string | null; vendaId?: string | null; voucherId?: string | null };
 const nomes: Record<Modelo, string> = { NFCE: "NFC-e", NFE: "NF-e", NFSE: "NFS-e" };
 const situacao: Record<string, string> = {
   PENDENTE: "Enviando…",
@@ -17,7 +17,7 @@ const situacao: Record<string, string> = {
 };
 
 /** Emite a nota fiscal direto da venda (NFC-e/NF-e) ou do voucher (NFS-e) e acompanha até sair o DANFE. */
-export function EmitirNotaRapida({ modelo, vendaId, voucherId, automatico = false }: { modelo: Modelo; vendaId?: string; voucherId?: string; automatico?: boolean }) {
+export function EmitirNotaRapida({ modelo, vendaId, voucherId, voucherIds, automatico = false }: { modelo: Modelo; vendaId?: string; voucherId?: string; voucherIds?: string[]; automatico?: boolean }) {
   const action = useComercialAction();
   const [nota, setNota] = useState<Nota | null>(null);
   const disparou = useRef(false);
@@ -30,11 +30,18 @@ export function EmitirNotaRapida({ modelo, vendaId, voucherId, automatico = fals
     if (criada) setNota({ id: criada.id, modelo: criada.modelo, status: criada.status, mensagem: null, danfeUrl: null });
   }
 
+  // Ao abrir, procura nota já emitida para esta venda/estas sessões; só oferece (ou dispara) a emissão se não houver.
   useEffect(() => {
-    if (automatico && !disparou.current) {
-      disparou.current = true;
-      void emitir();
-    }
+    if (disparou.current) return;
+    disparou.current = true;
+    const sessoes = voucherIds ?? (voucherId ? [voucherId] : []);
+    gestaoRequest<{ itens: Nota[] }>("fiscal/emitidas?page=1&pageSize=100")
+      .then((pagina) => pagina.itens.find((item) => item.modelo === modelo && !["CANCELADA", "ERRO", "REJEITADA"].includes(item.status) && (modelo === "NFSE" ? sessoes.includes(item.voucherId ?? "") : item.vendaId === vendaId)) ?? null)
+      .catch(() => null)
+      .then((existente) => {
+        if (existente) setNota(existente);
+        else if (automatico) void emitir();
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [automatico]);
 

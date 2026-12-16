@@ -44,6 +44,7 @@ model Empresa {
   fechamentos FechamentoCaixa[]
   notasRecebidas NotaRecebida[]
   notasEmitidas NotaEmitida[]
+  inutilizacoes InutilizacaoNumeracao[]
   pedidosOnline PedidoOnline[]
   cupons Cupom[]
   interessesNovidade InteresseNovidade[]
@@ -629,6 +630,27 @@ model NotaRecebida {
   empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
   @@unique([empresaId, chave])
   @@unique([empresaId, id])
+}
+/// Números de NF-e/NFC-e pulados (nota recusada ou não enviada) inutilizados na SEFAZ.
+model InutilizacaoNumeracao {
+  id String @id @default(cuid())
+  empresaId String
+  modelo String
+  serie Int
+  inicio Int
+  fim Int
+  justificativa String
+  ambiente String
+  status String @default("PENDENTE")
+  protocolo String?
+  xml String?
+  mensagem String?
+  usuarioId String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  @@unique([empresaId, id])
+  @@index([empresaId, modelo, serie])
 }
 model NotaEmitida {
   id String @id @default(cuid())

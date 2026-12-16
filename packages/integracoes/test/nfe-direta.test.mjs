@@ -155,3 +155,21 @@ test("NFC-e paga com Pix leva o grupo card (evita rejeição 391)", () => {
   const { xml } = montarNota({ ...NFCE, pagamentos: [{ tPag: "17", valor: "49.80" }] }, { ambiente: "producao", emitidaEm: AGORA, codigoNumerico: 12345678 });
   assert.match(xml, /<detPag><tPag>17<\/tPag><vPag>49\.80<\/vPag><card><tpIntegra>2<\/tpIntegra><\/card><\/detPag>/);
 });
+
+test("inutilização: Id, campos, assinatura e resposta 102 homologada", async () => {
+  const { montarInutilizacao, inutilizar } = await import("../dist/index.js");
+  const pedido = montarInutilizacao({ uf: "MT", cnpj: "33.995.235/0001-10", modelo: "NFCE", serie: 1, inicio: 2, fim: 3, justificativa: "Notas recusadas pela SEFAZ & numeração pulada", ano: 2026 }, "producao", CERT);
+  assert.match(pedido, /<infInut Id="ID51263399523500011065001000000002000000003">/);
+  assert.match(pedido, /<tpAmb>1<\/tpAmb><xServ>INUTILIZAR<\/xServ><cUF>51<\/cUF><ano>26<\/ano><CNPJ>33995235000110<\/CNPJ><mod>65<\/mod><serie>1<\/serie><nNFIni>2<\/nNFIni><nNFFin>3<\/nNFFin>/);
+  assert.match(pedido, /<xJust>Notas recusadas pela SEFAZ &amp; numeração pulada<\/xJust>/);
+  assert.match(pedido, /<Signature[\s\S]*URI="#ID51263399523500011065001000000002000000003"/);
+  let chamada;
+  const envio = async (url, acao, env) => { chamada = { url, acao, env }; return `<soap:Envelope><soap:Body><nfeResultMsg><retInutNFe versao="4.00"><infInut><tpAmb>1</tpAmb><cStat>102</cStat><xMotivo>Inutilizacao de numero homologado</xMotivo><nProt>151260000000099</nProt></infInut></retInutNFe></nfeResultMsg></soap:Body></soap:Envelope>`; };
+  const r = await inutilizar(pedido, { uf: "MT", modelo: "NFCE", ambiente: "producao", certificado: CERT }, envio);
+  assert.equal(chamada.url, "https://nfce.sefaz.mt.gov.br/nfcews/services/NfeInutilizacao4");
+  assert.equal(chamada.acao, "http://www.portalfiscal.inf.br/nfe/wsdl/NFeInutilizacao4/nfeInutilizacaoNF");
+  assert.ok(r.homologada); assert.equal(r.protocolo, "151260000000099");
+  assert.match(r.xml, /^<\?xml[^>]*><procInutNFe [^>]*><inutNFe[\s\S]*<\/inutNFe><retInutNFe/);
+  assert.throws(() => montarInutilizacao({ uf: "MT", cnpj: "33995235000110", modelo: "NFCE", serie: 1, inicio: 3, fim: 2, justificativa: "Notas recusadas pela SEFAZ", ano: 2026 }, "producao", CERT));
+  assert.throws(() => montarInutilizacao({ uf: "MT", cnpj: "33995235000110", modelo: "NFCE", serie: 1, inicio: 2, fim: 3, justificativa: "curta", ano: 2026 }, "producao", CERT));
+});

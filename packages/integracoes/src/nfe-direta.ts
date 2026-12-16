@@ -11,7 +11,7 @@ export const codigoModelo = (modelo: ModeloNota) => (modelo === "NFCE" ? "65" : 
 const producao = (ambiente: AmbienteFiscal) => ambiente === "producao";
 const tpAmb = (ambiente: AmbienteFiscal) => (producao(ambiente) ? "1" : "2");
 
-type Servico = "NFeAutorizacao4" | "NFeConsultaProtocolo4" | "NFeRecepcaoEvento4" | "NFeStatusServico4";
+type Servico = "NFeAutorizacao4" | "NFeConsultaProtocolo4" | "NFeRecepcaoEvento4" | "NFeStatusServico4" | "NFeInutilizacao4";
 /** Caminho do serviço em cada SEFAZ (MT usa nomes próprios). */
 const BASES: Record<string, Record<ModeloNota, { producao: string; homologacao: string }>> = {
   MT: {
@@ -30,6 +30,7 @@ const NOMES_MT: Record<Servico, string> = {
   NFeConsultaProtocolo4: "NfeConsulta4",
   NFeRecepcaoEvento4: "RecepcaoEvento4",
   NFeStatusServico4: "NfeStatusServico4",
+  NFeInutilizacao4: "NfeInutilizacao4",
 };
 export function urlServico(uf: string, modelo: ModeloNota, ambiente: AmbienteFiscal, servico: Servico) {
   const base = BASES[uf.toUpperCase()]?.[modelo];
@@ -309,6 +310,7 @@ const ACOES: Record<Servico, string> = {
   NFeConsultaProtocolo4: "nfeConsultaNF",
   NFeRecepcaoEvento4: "nfeRecepcaoEvento",
   NFeStatusServico4: "nfeStatusServicoNF",
+  NFeInutilizacao4: "nfeInutilizacaoNF",
 };
 export async function chamar(
   servico: Servico,
@@ -409,4 +411,41 @@ export async function enviarEvento(
     ? `<?xml version="1.0" encoding="UTF-8"?><procEventoNFe xmlns="${NFE_NAMESPACE}" versao="1.00">${eventoAssinado.replace(/^<\?xml[^>]*>/, "")}${ret}</procEventoNFe>`
     : "";
   return { registrado, cStat, motivo, protocolo: valor(ret, "nProt"), xml };
+}
+
+export type Inutilizacao = { uf: string; cnpj: string; modelo: ModeloNota; serie: number; inicio: number; fim: number; justificativa: string; ano: number };
+
+/** Pedido de inutilização (infInut) assinado. Id = ID + cUF + ano + CNPJ + modelo + série(3) + início(9) + fim(9). */
+export function montarInutilizacao(d: Inutilizacao, ambiente: AmbienteFiscal, certificado: CertificadoA1) {
+  const cUF = CODIGO_UF[d.uf.toUpperCase()];
+  if (!cUF) throw new IntegrationError(`SEFAZ (UF ${d.uf} desconhecida)`, 422, false);
+  const cnpj = somenteDigitos(d.cnpj);
+  const justificativa = String(d.justificativa ?? "").replace(/\s+/g, " ").trim().slice(0, 255);
+  if (justificativa.length < 15) throw new IntegrationError("SEFAZ (justificativa precisa de pelo menos 15 letras)", 400, false);
+  if (!Number.isInteger(d.inicio) || !Number.isInteger(d.fim) || d.inicio < 1 || d.fim < d.inicio || d.fim > 999_999_999)
+    throw new IntegrationError("SEFAZ (faixa de números inválida)", 400, false);
+  const ano = String(d.ano % 100).padStart(2, "0");
+  const mod = codigoModelo(d.modelo);
+  const id = `ID${cUF}${ano}${cnpj}${mod}${String(d.serie).padStart(3, "0")}${String(d.inicio).padStart(9, "0")}${String(d.fim).padStart(9, "0")}`;
+  const xml =
+    `<inutNFe xmlns="${NFE_NAMESPACE}" versao="4.00"><infInut Id="${id}"><tpAmb>${tpAmb(ambiente)}</tpAmb><xServ>INUTILIZAR</xServ>` +
+    `<cUF>${cUF}</cUF><ano>${ano}</ano><CNPJ>${cnpj}</CNPJ><mod>${mod}</mod><serie>${d.serie}</serie>` +
+    `<nNFIni>${d.inicio}</nNFIni><nNFFin>${d.fim}</nNFFin>${tag("xJust", justificativa)}</infInut></inutNFe>`;
+  return assinarXml(xml, "infInut", certificado);
+}
+
+/** Envia a inutilização; 102 = homologada. Devolve o procInutNFe para guardar. */
+export async function inutilizar(
+  pedidoAssinado: string,
+  o: { uf: string; modelo: ModeloNota; ambiente: AmbienteFiscal; certificado: CertificadoA1 },
+  envio: EnvioSoap = enviarSoap,
+) {
+  const pedido = pedidoAssinado.replace(/^<\?xml[^>]*>/, "");
+  const resposta = await chamar("NFeInutilizacao4", pedido, o, envio);
+  const ret = trecho(resposta, "retInutNFe");
+  const cStat = valor(ret, "cStat") || valor(resposta, "cStat");
+  const motivo = valor(ret, "xMotivo") || valor(resposta, "xMotivo");
+  const homologada = cStat === "102";
+  const xml = homologada ? `<?xml version="1.0" encoding="UTF-8"?><procInutNFe xmlns="${NFE_NAMESPACE}" versao="4.00">${pedido}${ret}</procInutNFe>` : "";
+  return { homologada, cStat, motivo, protocolo: valor(ret, "nProt"), xml };
 }

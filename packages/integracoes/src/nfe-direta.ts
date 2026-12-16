@@ -260,7 +260,8 @@ export function montarNota(d: DadosNota, o: OpcoesMontagem): { chave: string; xm
       .map(
         (p) =>
           `<detPag><tPag>${p.tPag}</tPag>${p.tPag === "99" ? tag("xPag", p.descricao || "Outros") : ""}<vPag>${dinheiro(p.valor)}</vPag>` +
-          (["03", "04"].includes(p.tPag) ? "<card><tpIntegra>2</tpIntegra></card>" : "") +
+          // Cartão e Pix: a SEFAZ exige o grupo card (rejeição 391); tpIntegra 2 = maquininha/Pix sem integração.
+          (["03", "04", "17"].includes(p.tPag) ? "<card><tpIntegra>2</tpIntegra></card>" : "") +
           `</detPag>`,
       )
       .join("")}${troco > 0 ? `<vTroco>${dinheiro(troco)}</vTroco>` : ""}</pag>`;

@@ -150,3 +150,8 @@ test("NFC-e com substituição tributária (CSOSN 500) leva CEST e grupo ICMSSN5
   assert.match(xml, /<NCM>33059000<\/NCM><CEST>2002100<\/CEST><CFOP>5405<\/CFOP>/);
   assert.match(xml, /<ICMS><ICMSSN500><orig>0<\/orig><CSOSN>500<\/CSOSN><\/ICMSSN500><\/ICMS>/);
 });
+
+test("NFC-e paga com Pix leva o grupo card (evita rejeição 391)", () => {
+  const { xml } = montarNota({ ...NFCE, pagamentos: [{ tPag: "17", valor: "49.80" }] }, { ambiente: "producao", emitidaEm: AGORA, codigoNumerico: 12345678 });
+  assert.match(xml, /<detPag><tPag>17<\/tPag><vPag>49\.80<\/vPag><card><tpIntegra>2<\/tpIntegra><\/card><\/detPag>/);
+});

@@ -59,7 +59,10 @@ export class CatalogoService {
       this.db.client.produto.findMany({ where, include: { categoria: true, imagens: { where: { removidaEm: null, hash: { not: null } }, orderBy: [{ordem:"asc"},{id:"asc"}], take: 1, select: {id:true,alt:true} } }, orderBy: [{ nome: "asc" }, { id: "asc" }], skip: (query.page - 1) * query.pageSize, take: query.pageSize }),
       this.db.client.produto.count({ where }),
     ]);
-    return { itens: rows.map(row => this.produtoDTO(row)), total, page: query.page, pageSize: query.pageSize, pages: Math.max(1, Math.ceil(total / query.pageSize)) };
+    // Saldo em estoque de cada produto da página (soma das movimentações, igual à tela de estoque do produto).
+    const saldos = rows.length ? await this.db.client.movimentoEstoque.groupBy({ by: ["produtoId"], where: { empresaId, produtoId: { in: rows.map(row => row.id) } }, _sum: { quantidade: true } }) : [];
+    const saldoDe = (id: string) => saldos.find(g => g.produtoId === id)?._sum.quantidade?.toFixed(3) ?? "0.000";
+    return { itens: rows.map(row => ({ ...this.produtoDTO(row), saldo: saldoDe(row.id) })), total, page: query.page, pageSize: query.pageSize, pages: Math.max(1, Math.ceil(total / query.pageSize)) };
   }
   async produto(empresaId: string, id: string) {
     const row = await this.db.client.produto.findFirst({ where: { id, empresaId }, include: { categoria: true } });

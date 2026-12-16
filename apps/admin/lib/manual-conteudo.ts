@@ -276,6 +276,7 @@ export const MANUAL: SecaoManual[] = [
     blocos: [
       { titulo: "Ver o estoque de um produto", passos: [
         "Menu Operação → Estoque (ou, na lista de produtos, Gerenciar estoque).",
+        "Na própria lista (Estoque ou Produtos), a coluna Em estoque mostra quanto tem de cada produto. Em vermelho: Sem estoque. Em laranja: Estoque baixo (no mínimo ou abaixo).",
         "Aparecem Saldo total, Saldo por lote, Custo médio atual, Valor em estoque e o Histórico de movimentações.",
       ] },
       { titulo: "Cadastrar um lote (produtos com validade)", passos: [

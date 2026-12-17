@@ -201,3 +201,29 @@ input:not([type=checkbox]):focus,textarea:focus,select:focus{border-color:#e98ab
 .stock-modos{display:flex;flex-wrap:wrap;gap:8px}.stock-modo{flex:1 1 160px}.stock-modo.ativo{box-shadow:0 0 0 2px #843e58 inset}
 .stock-qtd{display:inline-flex;flex-direction:column;line-height:1.2;white-space:nowrap}.stock-qtd strong{font-size:16px}.stock-qtd small{font-size:12px;font-weight:600}.stock-zero{color:#b3261e}.stock-baixo{color:#9a5b00}
 .metric-label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.info-dica{display:inline-grid;place-items:center;width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1px solid var(--accent);background:#fff;color:var(--accent);font:italic 700 12px/1 Georgia,serif;cursor:pointer;flex:none}.info-dica:hover,.info-dica[aria-expanded=true]{background:var(--accent);color:#fff}.info-dica:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.info-dica-texto{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--ink);background:var(--sage);border-radius:8px;padding:8px 10px;margin-top:4px}
+
+/* Menu lateral recolhível (desktop) */
+.menu-toggle{border:1px solid #ecc6d2;background:#fff;color:#c2185b;margin-right:14px;flex:none}
+.menu-toggle:hover{background:#fdeef3}
+.menu-toggle svg{transform:rotate(180deg);transition:transform .2s}
+.app-frame.is-collapsed .menu-toggle svg{transform:none}
+.topbar-leading{display:flex;align-items:center}
+.brand-mini{display:none}
+.app-frame{transition:grid-template-columns .2s}
+.app-frame.is-collapsed{grid-template-columns:78px minmax(0,1fr)}
+.app-frame.is-collapsed .app-sidebar{padding-inline:12px;overflow-x:hidden}
+.app-frame.is-collapsed .workspace-brand{margin:0 auto 18px;display:grid;place-items:center}
+.app-frame.is-collapsed .workspace-brand .brand-logo{display:none}
+.app-frame.is-collapsed .brand-mini{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#e91e7a,#c2185b);color:#fff;font-weight:700;letter-spacing:.04em}
+.app-frame.is-collapsed .nav-group,.app-frame.is-collapsed .sidebar-note,.app-frame.is-collapsed .sidebar-bottom,.app-frame.is-collapsed .nav-disclosure-chevron,.app-frame.is-collapsed .nav-active-dot,.app-frame.is-collapsed .operation-submenu{display:none!important}
+.app-frame.is-collapsed .sidebar-nav .nav-link{justify-content:center;padding-inline:0;gap:0}
+.app-frame.is-collapsed .sidebar-nav .nav-link>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app-frame.is-collapsed .sidebar-nav .nav-entry+.nav-entry{margin-top:4px}
+@media(max-width:760px){.menu-toggle{display:none}}
+@media(prefers-reduced-motion:reduce){.app-frame,.menu-toggle svg{transition:none}}
+
+/* Nova venda: lista de produtos com rolagem própria */
+.commercial-options.sale-options{max-height:min(460px,55vh);overflow-y:auto;overscroll-behavior:contain;padding-right:8px;margin-right:-8px;scrollbar-width:thin;scrollbar-color:#e7a9bf transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.commercial-options.sale-options:focus-visible{outline:3px solid #f4b6cb;outline-offset:2px}
+.commercial-options.sale-options::-webkit-scrollbar{width:8px}
+.commercial-options.sale-options::-webkit-scrollbar-thumb{background:#e7a9bf;border-radius:8px}

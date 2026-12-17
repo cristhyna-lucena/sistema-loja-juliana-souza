@@ -364,11 +364,11 @@ export const MANUAL: SecaoManual[] = [
         "Operação → Vendas → Nova venda.",
         "Em Escolher produtos e serviços, busque pelo nome (ou SKU) e clique em Adicionar. Aparecem produtos e serviços: dá para pôr os dois na mesma venda.",
         "Em Itens da venda, ajuste a quantidade (ou o número de Sessões do serviço) e, se quiser, o Desconto (R$) de cada linha. O valor da linha já aparece com o desconto.",
-        "Em Cliente e pagamento, busque a cliente (nome, CPF/CNPJ ou e-mail) ou deixe Consumidor não identificado. Não tem cadastro? Cadastrar cliente.",
+        "Em Cliente da venda, digite o nome, CPF/CNPJ ou e-mail e escolha a cliente na lista (para mudar, clique em Trocar cliente). Sem cliente escolhida, a venda fica como Consumidor não identificado. Não tem cadastro? Cadastrar cliente.",
         "Desconto geral da venda (R$), opcional: só aparece quando a venda não tem serviço. Com serviço, use o desconto de cada linha.",
         "Condição de pagamento: Receber total agora, Receber parte agora ou Receber depois (com Vencimento do saldo).",
         "Escolha a Conta financeira (Caixa, Banco…) e a Forma de pagamento: Dinheiro, Pix, Cartão de crédito, Cartão de débito, Transferência ou Boleto.",
-        "Quer a nota? Marque Emitir nota fiscal ao confirmar: sai a NFC-e dos produtos e uma NFS-e para cada sessão de serviço.",
+        "Quer a nota? Marque Emitir nota fiscal ao confirmar: sai a NFC-e dos produtos e uma NFS-e para cada serviço (as sessões do mesmo serviço saem somadas numa nota só).",
         "Marque Confirmei o recebimento do valor informado e clique em Confirmar venda.",
       ], dicas: [
         "Venda com serviço exige a cliente cadastrada com CPF (a nota de serviço sai no nome dela). Cada sessão vira um serviço vendido, que aparece em Atendimentos para marcar como atendido.",
@@ -556,7 +556,7 @@ export const MANUAL: SecaoManual[] = [
       { titulo: "Jeito mais rápido: emitir a nota na própria venda", passos: [
         "Produto (e serviço junto): em Vendas → Nova venda, monte a venda e marque Emitir nota fiscal ao confirmar. Ao clicar em Confirmar venda, a NFC-e é emitida e aparece o link Abrir / imprimir DANFE.",
         "Esqueceu de marcar? Abra a venda (Vendas → a venda) e, na parte Nota fiscal, clique em Emitir nota fiscal (NFC-e).",
-        "Serviço: venda em Vendas → Nova venda e marque Emitir nota fiscal ao confirmar. Sai uma NFS-e por sessão.",
+        "Serviço: venda em Vendas → Nova venda e marque Emitir nota fiscal ao confirmar. Sai uma NFS-e por serviço, com as sessões somadas numa nota só.",
         "Serviço já vendido? Em Atendimentos clique em Emitir NFS-e e depois em Emitir nota fiscal (NFS-e).",
         "A tela Fiscal continua servindo para consultar, baixar XML, cancelar e exportar as notas para a contadora.",
       ], dicas: ["Cada nota emitida é real e vai para a Receita. Marque a caixinha só quando a venda for de verdade.", "Se a nota for rejeitada, o motivo aparece na hora e também em Fiscal → Notas emitidas."] },
@@ -579,12 +579,12 @@ export const MANUAL: SecaoManual[] = [
         "Na NFS-e, preencha também o Código do serviço (NFS-e Nacional).",
         "Clique em Solicitar emissão. A mensagem “Solicitação enviada para a fila” aparece e em poucos segundos a nota fica Autorizada em Notas emitidas.",
       ], dicas: [
-        "Clique em Atualizar notas para ver a situação mais recente.",
+        "Para ver a situação mais recente, recarregue a página (F5 no computador ou puxe a tela para baixo no celular).",
         "Pedidos do site: dá para emitir pelo próprio pedido, em Emitir e acompanhar nota fiscal.",
         "A numeração é automática e segue a sequência configurada em Configurações.",
       ] },
       { titulo: "Situações da nota", tabela: { cabecalho: ["Situação", "O que fazer"], linhas: [
-        ["Na fila", "Aguarde alguns segundos e clique em Atualizar notas."],
+        ["Na fila", "Aguarde alguns segundos e recarregue a página."],
         ["Em processamento", "A SEFAZ ainda não respondeu. Use Consultar para perguntar de novo (o sistema também pergunta sozinho depois de 10 minutos)."],
         ["Autorizada", "Nota válida. Entregue o DANFE à cliente."],
         ["Requer revisão", "A SEFAZ recusou. Leia a coluna Retorno (ex.: NCM inválido, CPF errado), corrija o cadastro e emita de novo."],

@@ -510,7 +510,7 @@ export const MANUAL: SecaoManual[] = [
     resumo: "Caixa, contas a pagar e receber, contas financeiras, transferências e fechamento do caixa.",
     blocos: [
       { titulo: "As três áreas do Financeiro", tabela: { cabecalho: ["Área", "Para que serve"], linhas: [
-        ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual."],
+        ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual. Entradas, Saídas e Resultado mostram só vendas e contas pagas ou recebidas: ajuste de saldo (ex.: saldo inicial do mês) e transferência entre contas aparecem na lista e mudam o Saldo atual, mas não entram nesses três totais."],
         ["Pagar e receber", "Contas a pagar (fornecedores, aluguel, luz) e a receber (vendas a prazo, serviços vendidos, parcelas)."],
         ["Contas financeiras", "Onde o dinheiro fica: Caixa (dinheiro da loja) e Banco (conta bancária, Pix, maquininha)."],
       ] } },
@@ -533,7 +533,7 @@ export const MANUAL: SecaoManual[] = [
         "Para cancelar uma conta, estorne antes as baixas e clique em Cancelar conta.",
       ] },
       { titulo: "Conferência financeira", texto: "Financeiro → Conferência financeira reúne as rotinas de controle:", passos: [
-        "Ajustar saldo da conta: em Financeiro clique no botão Ajustar saldo (na linha de botões, ao lado de Contas financeiras). Escolha a conta (ex.: NUBANK), Colocar saldo (+) ou Retirar saldo (−), o valor, a data e a justificativa (ex.: saldo que já estava no banco). O ajuste já fica baixado e não conta como receita nem despesa nos relatórios.",
+        "Ajustar saldo da conta: em Financeiro clique no botão Ajustar saldo (na linha de botões, ao lado de Contas financeiras). Escolha a conta (ex.: NUBANK), Colocar saldo (+) ou Retirar saldo (−), o valor, a data e a justificativa (ex.: saldo que já estava no banco). O ajuste já fica baixado e não conta como receita nem despesa no Caixa e nos relatórios: só muda o saldo da conta.",
         "Errou um ajuste? Em Ajustes de saldo registrados clique em Estornar ajuste e informe o motivo: o saldo volta ao que era.",
         "Transferir entre contas: ex.: depositar o dinheiro do caixa no banco. Escolha origem, destino, valor, data e motivo e clique em Registrar transferência.",
         "Conferir e fechar caixa: no fim do dia, informe o Dinheiro contado (R$). O sistema mostra Esperado, Contado e Diferença.",

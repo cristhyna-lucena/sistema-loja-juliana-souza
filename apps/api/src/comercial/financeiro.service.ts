@@ -136,8 +136,10 @@ export class FinanceiroService {
       const where = { empresaId, ...(query.contaId ? { contaId: query.contaId } : {}), data: { gte: new Date(de + "T00:00:00Z"), lte: new Date(ate + "T00:00:00Z") } };
       const itens = await tx.lancamentoFinanceiro.findMany({ where, include: lancamentoInclude, orderBy: [{ data: "desc" }, { createdAt: "desc" }, { id: "desc" }], skip: (query.page-1)*query.pageSize, take: query.pageSize });
       const total = await tx.lancamentoFinanceiro.count({ where });
-      const entradas = await tx.lancamentoFinanceiro.aggregate({ where: { ...where, valor: { gt: 0 } }, _sum: { valor: true } });
-      const saidas = await tx.lancamentoFinanceiro.aggregate({ where: { ...where, valor: { lt: 0 } }, _sum: { valor: true } });
+      // Ajuste de saldo e transferência entre contas mexem no saldo, mas não são receita nem despesa (igual aos Relatórios).
+      const movimento = { titulo: { OR: [{ origemTipo: null }, { origemTipo: { notIn: ["AJUSTE_SALDO", "TRANSFERENCIA"] } }] } };
+      const entradas = await tx.lancamentoFinanceiro.aggregate({ where: { ...where, ...movimento, valor: { gt: 0 } }, _sum: { valor: true } });
+      const saidas = await tx.lancamentoFinanceiro.aggregate({ where: { ...where, ...movimento, valor: { lt: 0 } }, _sum: { valor: true } });
       const saldo = await tx.lancamentoFinanceiro.aggregate({ where: { empresaId, ...(query.contaId ? { contaId: query.contaId } : {}) }, _sum: { valor: true } });
       const pendentes = await tx.$queryRaw<{ tipo: string; valor: Prisma.Decimal }[]>`SELECT t.tipo::text, SUM(t.valor-COALESCE(p.pago,0)) AS valor FROM "TituloFinanceiro" t LEFT JOIN (SELECT "tituloId", SUM(valor)*CASE WHEN SUM(valor)>=0 THEN 1 ELSE -1 END AS pago FROM "LancamentoFinanceiro" WHERE "empresaId"=${empresaId} GROUP BY "tituloId") p ON p."tituloId"=t.id WHERE t."empresaId"=${empresaId} AND t."canceladoEm" IS NULL AND t.vencimento BETWEEN ${de}::date AND ${ate}::date GROUP BY t.tipo`;
       const entrada = new Dinheiro(entradas._sum.valor?.toString() ?? "0"), saida = new Dinheiro(saidas._sum.valor?.toString() ?? "0").negated();

@@ -346,6 +346,7 @@ test(
         async () => {
           const relatorios = new RelatoriosService(database);
           const antes = await relatorios.resumo(empresa.id, { de: hoje, ate: hoje });
+          const caixaAntes = (await financeiro.caixa(empresa.id, { de: hoje, ate: hoje, page: 1, pageSize: 20 })).resumo;
           const entrada = { ...chave(), contaId: banco.id, tipo: "ENTRADA", valor: "7000.00", data: hoje, motivo: "Saldo inicial do banco" };
           const titulo = await extra.ajustarSaldo(user, entrada);
           await extra.ajustarSaldo(user, entrada);
@@ -356,6 +357,10 @@ test(
           const depois = await relatorios.resumo(empresa.id, { de: hoje, ate: hoje });
           assert.equal(depois.entradas, antes.entradas);
           assert.equal(depois.saidas, antes.saidas);
+          const caixaDepois = (await financeiro.caixa(empresa.id, { de: hoje, ate: hoje, page: 1, pageSize: 20 })).resumo;
+          assert.equal(caixaDepois.entradas, caixaAntes.entradas);
+          assert.equal(caixaDepois.saidas, caixaAntes.saidas);
+          assert.notEqual(caixaDepois.saldoAtual, caixaAntes.saldoAtual);
           const lista = await extra.ajustesSaldo(empresa.id);
           assert.equal(lista.length, 2);
           assert.equal(lista.find((a) => a.tipo === "ENTRADA").conta, banco.nome);

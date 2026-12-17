@@ -510,7 +510,7 @@ export const MANUAL: SecaoManual[] = [
     resumo: "Caixa, contas a pagar e receber, contas financeiras, transferências e fechamento do caixa.",
     blocos: [
       { titulo: "As três áreas do Financeiro", tabela: { cabecalho: ["Área", "Para que serve"], linhas: [
-        ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual. Entradas, Saídas e Resultado mostram só vendas e contas pagas ou recebidas: ajuste de saldo (ex.: saldo inicial do mês) e transferência entre contas aparecem na lista e mudam o Saldo atual, mas não entram nesses três totais."],
+        ["Caixa e fluxo", "Todos os lançamentos (entradas e saídas) do período, com Resumo financeiro: entradas, saídas, resultado e saldo atual. Entradas, Saídas e Resultado mostram só vendas e contas pagas ou recebidas: ajuste de saldo (ex.: saldo inicial do mês) e transferência entre contas aparecem na lista e mudam o Saldo atual, mas não entram nesses três totais. Toque no i ao lado do nome de cada quadro para ver o que ele soma."],
         ["Pagar e receber", "Contas a pagar (fornecedores, aluguel, luz) e a receber (vendas a prazo, serviços vendidos, parcelas)."],
         ["Contas financeiras", "Onde o dinheiro fica: Caixa (dinheiro da loja) e Banco (conta bancária, Pix, maquininha)."],
       ] } },

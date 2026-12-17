@@ -671,6 +671,7 @@ export const MANUAL: SecaoManual[] = [
         "Menu Relatórios. Escolha Data inicial e Data final e clique em Consultar período.",
         "Veja Vendas confirmadas, Ticket médio, Entradas, Saídas, Resultado de caixa, A pagar e A receber, Custo dos produtos vendidos e Valor atual do estoque avaliado.",
         "Tabelas Vendas por dia e Caixa realizado por dia.",
+        "Toque no i ao lado do nome de cada quadro ou tabela para ver o que ele soma.",
         "Exportar fluxo em CSV: baixa o caixa do período para abrir no Excel ou mandar à contadora.",
       ], dicas: ["“Custo pendente” aparece quando há entradas de estoque sem custo: corrija a entrada para o lucro ficar certo."] },
     ],

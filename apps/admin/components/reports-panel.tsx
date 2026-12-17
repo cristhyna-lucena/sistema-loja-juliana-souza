@@ -3,6 +3,21 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { formatPrice } from "@sistema/shared";
 import { useComercialData, diaLocal } from "../lib/comercial-client";
+import { InfoDica } from "./info-dica";
+
+const dicasRelatorio: Record<string, string> = {
+  "Vendas confirmadas": "Soma do total das vendas confirmadas no período, já com desconto (produtos e serviços). Venda cancelada não entra. É o valor vendido, recebido ou não.",
+  "Ticket médio": "Valor médio de cada venda: vendas confirmadas dividido pela quantidade de vendas do período.",
+  "Entradas no período": "Dinheiro que entrou nas contas no período: vendas recebidas e contas a receber pagas. Não conta saldo inicial, ajuste de saldo nem transferência entre contas.",
+  "Saídas no período": "Dinheiro que saiu das contas no período: fornecedores e despesas pagas. Não conta ajuste de saldo nem transferência entre contas.",
+  "Resultado de caixa": "Entradas menos saídas do período. Mostra se a loja recebeu mais do que pagou nesse intervalo.",
+  "A pagar no período": "Contas que ainda faltam pagar, com vencimento no período (ex.: boleto de fornecedor).",
+  "A receber no período": "Valores que ainda vão entrar, com vencimento no período (ex.: venda para receber depois).",
+  "Custo dos produtos vendidos": "Quanto custaram (pelo custo médio das compras) os produtos que saíram nas vendas do período. Vendas confirmadas menos esse custo dá uma ideia do lucro bruto dos produtos.",
+  "Valor atual do estoque avaliado": "Quanto vale hoje todo o estoque pelo custo médio de compra. Não depende do período escolhido.",
+  "Vendas por dia": "Quantidade e total das vendas confirmadas em cada dia do período.",
+  "Caixa realizado por dia": "Dinheiro que entrou e saiu das contas em cada dia, pela data do pagamento. Não conta ajuste de saldo nem transferência entre contas.",
+};
 
 type Relatorio = {
   totalVendas: string;
@@ -143,7 +158,10 @@ export function ReportsPanel() {
               ] as const
             ).map(([label, valor]) => (
               <article className="metric-card" key={label}>
-                <p>{label}</p>
+                <p className="metric-label">
+                  {label}
+                  <InfoDica titulo={label} texto={dicasRelatorio[label]} />
+                </p>
                 <strong className="stock-cost">
                   {valor === null ? "Custo pendente" : formatPrice(valor)}
                 </strong>
@@ -157,7 +175,7 @@ export function ReportsPanel() {
               pendente.
             </p>
           )}
-          <h2>Vendas por dia</h2>
+          <h2 className="metric-label">Vendas por dia<InfoDica titulo="Vendas por dia" texto={dicasRelatorio["Vendas por dia"]} /></h2>
           <div className="table-scroll">
             <table>
               <thead>
@@ -178,7 +196,7 @@ export function ReportsPanel() {
               </tbody>
             </table>
           </div>
-          <h2>Caixa realizado por dia</h2>
+          <h2 className="metric-label">Caixa realizado por dia<InfoDica titulo="Caixa realizado por dia" texto={dicasRelatorio["Caixa realizado por dia"]} /></h2>
           <div className="table-scroll">
             <table>
               <thead>
